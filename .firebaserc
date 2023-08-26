@@ -1,0 +1,14 @@
+{
+  "targets": {
+    "login-6cce8": {
+      "hosting": {
+        "slack-firestore": [
+          "login-6cce8"
+        ]
+      }
+    }
+  },
+  "projects": {
+    "default": "login-6cce8"
+  }
+}
