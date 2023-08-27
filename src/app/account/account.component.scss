@@ -27,6 +27,8 @@
 
 
 
+
+
 mat-card {
     width: 550px;
     border-radius: 32px;
@@ -191,17 +193,50 @@ mat-checkbox {
     left: 0;
     bottom: 0;
     background: linear-gradient(1.46deg, #313AE6 1.22%, #797EF3 98.76%);
-    animation: bg-animation 2s ease-in-out forwards;
-    animation-delay: 2s;
+    animation: bg-animation 500ms ease-in-out forwards;
+    animation-delay: 1.5s;
 
 
 }
 
 
+.logo-img-cont {
+    position: relative;
+    height: 150px;
+
+    img {
+        width: 65%;
+        height: 100%;
+        object-fit: cover;
+        overflow: hidden;
+        z-index: 10;
+    }
+
+    .title {
+        width: 0;
+        height: 100%;
+        font-size: 68px;
+        position: absolute;
+        left: 500px;
+        top: 0;
+        z-index: 0;
+        opacity: 0;
+        animation: title-animation 280ms ease-in-out forwards;
+        animation-delay: 1s;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+    }
+
+}
+
+
+
 
 .animation-cont {
 
-   z-index: 101;
+    z-index: 101;
 
     .intro-logo-title {
         width: 600px;
@@ -209,35 +244,10 @@ mat-checkbox {
         position: absolute;
         right: 0;
         bottom: 64px;
-        animation: logo-title-animation 3000ms ease-in-out forwards;
+        animation: logo-title-animation 1900ms ease-in-out forwards;
         animation-delay: 0.5s;
         overflow: hidden;
 
-        img {
-            position: absolute;
-            width: 50%;
-            height: 100%;
-            object-fit: cover;
-            left: 0;
-            top: 0;
-            z-index: 10;
-        }
-
-        .title {
-            width: 0;
-            height: 100%;
-            font-size: 70px;
-            position: absolute;
-           left: 0;
-           top: 0;
-           z-index: 0;
-           animation: title-animation 500ms ease-in-out forwards ;
-            animation-delay: 1s;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            
-        }
 
     }
 }
@@ -255,16 +265,14 @@ mat-checkbox {
 
 @keyframes title-animation {
     from {
-        width: 50%;
         opacity: 0;
-  color: white;
+        color: white;
     }
 
     to {
-       width: 100%;
-     
+        width: 10%;
 
-
+        opacity: 1;
     }
 }
 
@@ -273,7 +281,7 @@ mat-checkbox {
     0% {
         transform: translateX(0);
         color: white;
-       
+
     }
 
     35% {
@@ -282,7 +290,7 @@ mat-checkbox {
     }
 
     100% {
-    transform: translateX(calc(-100vw + 470px)) translateY(calc(-100vh + 230px)) scale(0.4);
+        transform: translateX(calc(-100vw + 470px)) translateY(calc(-100vh + 230px)) scale(0.4);
         color: black;
     }
 }
