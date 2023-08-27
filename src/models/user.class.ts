@@ -1,25 +1,28 @@
 export class User {
-    id: number; // Neue Eigenschaft für die Benutzer-ID
+    id: number; 
     name: string;
     email: string;
     password: string;
     loggedIn: boolean;
+    profile: any;
 
     constructor(obj?: any) {
-        this.id = obj ? obj.id : ''; // Initialisierung der ID
+        this.id = obj ? obj.id : ''; 
         this.name = obj ? obj.name : '';
         this.email = obj ? obj.email : '';
         this.password = obj ? obj.password : '';
-        this.loggedIn = obj ? obj.loggedIn : false; // Standardwert auf false
+        this.loggedIn = obj ? obj.loggedIn : false; 
+        this.profile = obj ? obj.profile : '';
     }
 
     public toJSON() {
         return {
-            id: this.id, // Die ID wird nun in das JSON aufgenommen
+            id: this.id, 
             name: this.name,
             email: this.email,
             password: this.password,
-            loggedIn: this.loggedIn
+            loggedIn: this.loggedIn,
+            profile: this.profile
         };
     }
 }

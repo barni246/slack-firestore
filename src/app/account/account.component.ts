@@ -33,7 +33,8 @@ export class AccountComponent {
         name: this.user.name,
         email: this.user.email,
         password: this.user.password,
-        loggedIn: false
+        loggedIn: false,
+        profile: this.user.profile
       });
       userForm.resetForm();
       this.isValidName = true;
