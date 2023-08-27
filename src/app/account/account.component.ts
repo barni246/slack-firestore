@@ -2,6 +2,16 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Firestore, collection, doc, getDoc, getDocs, setDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { NgForm } from '@angular/forms';
+import {ThemePalette} from '@angular/material/core';
+
+
+export interface Task {
+  name: string;
+  completed: boolean;
+  color: ThemePalette;
+  subtasks?: Task[];
+}
+
 
 @Component({
   selector: 'app-account',
@@ -22,6 +32,18 @@ export class AccountComponent {
   namePattern: RegExp = /^[a-zA-Z\süöäßÜÖÄ]*$/;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
+  isChecked: boolean = false;
+
+  task: Task = {
+    name: 'Indeterminate',
+    completed: false,
+    color: 'primary',
+    subtasks: [
+      {name: 'Primary', completed: false, color: 'primary'},
+      {name: 'Accent', completed: false, color: 'accent'},
+      {name: 'Warn', completed: false, color: 'warn'},
+    ],
+  };
 
 
 
@@ -35,11 +57,13 @@ export class AccountComponent {
         password: this.user.password,
         loggedIn: false,
         profile: this.user.profile
-      });
+      });      
       userForm.resetForm();
       this.isValidName = true;
       this.isValidEmail = true;
       this.isValidPassword = true;
+      this.isChecked = false;
+      
     }
   }
 
@@ -105,6 +129,12 @@ export class AccountComponent {
       this.isValidName = false;
     }
   }
+
+
+
+  
+
+
 
 }
 

@@ -1,32 +1,124 @@
 .account-cont {
-   display: flex;
-   justify-content: center;
-   align-items: center;
-   width: 100vw;
-   max-width: 100%;
-   min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    max-width: 100%;
+    min-height: 100vh;
+    background-color: #ECEEFE;
+    position: relative;
+
+    .get-users {
+        position: absolute;
+        bottom: 16px;
+        right: 50%;
+        cursor: pointer;
+    }
+
+    .logo {
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        width: 150px;
+        height: auto;
+    }
+
+}
+
+
+
+mat-card {
+    width: 550px;
+    border-radius: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 64px;
+}
+
+
+mat-card-header {
+    text-align: center;
+    color: #444DF2;
+    --mat-card-title-text-size: 45px;
+    position: relative;
+
+}
+
+
+.mat-mdc-card-title {
+    margin: 32px !important;
+}
+
+
+mat-card-subtitle {
+    color: black;
+    text-align: center;
+    font-weight: 400;
+
+}
+
+mat-card-actions {
+    position: absolute;
+    left: 12px;
+    top: 25px;
+}
+
+.mat-mdc-button>.mat-icon {
+    font-size: 1.4rem;
+    border-radius: 100%;
+}
+
+.mat-mdc-button-base {
+    border-radius: 100%;
+    height: 65px;
+    width: 50px;
 }
 
 form {
-    background-color: rgb(200, 200, 200);
-     display: flex;
+    display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 32px ;
-    padding: 64px;
-    width: 250px;
+    gap: 48px;
+    padding-top: 64px;
+    padding-bottom: 32px;
+
+    img {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        object-fit: contain;
+        left: 35px;
+        top: 18px;
+    }
+
 
     input {
+
         outline: none;
-        font-size: 18px;
-        padding: 5px 10px;
-        width: 100%;
+        height: 48px;
+        font-size: 16px;
+        padding-left: 80px;
+        border: unset;
+        border-radius: 25px;
+        background-color: #ECEEFE;
+
     }
 
     button {
-        padding: 3px 8px;
-        font-size: 20px;
+        padding: 10px 24px;
+        font-size: 18px;
         border: unset;
+        border-radius: 24px;
+        background-color: #444DF2;
+        color: white;
+        position: absolute;
+        bottom: 32px;
+        right: 38px;
+    }
+
+    .button-disabled {
+        background-color: #8a8ff1;
     }
 
     .button-active {
@@ -35,8 +127,23 @@ form {
 }
 
 .email-cont,
-.password-cont {
-   position: relative;
+.password-cont,
+.name-cont {
+    position: relative;
+    width: 478px;
+    height: auto;
+    display: flex;
+    justify-content: center;
+
+    input {
+        width: 100%;
+        border: 1px transparent solid;
+        cursor: pointer;
+    }
+
+    input:hover {
+        border: 1px gray solid;
+    }
 
     .warning {
         display: block !important;
@@ -45,5 +152,150 @@ form {
         left: 3px;
         font-size: 16px;
         color: red;
+    }
+}
+
+mat-checkbox {
+
+    display: flex;
+    justify-content: flex-start;
+    padding-bottom: 64px;
+    margin-left: -170px;
+
+    a {
+        color: #444DF2;
+        font-size: 15px;
+        text-decoration: none;
+    }
+
+
+}
+
+.mat-mdc-checkbox {
+    border-color: #444DF2;
+    outline: #444DF2;
+}
+
+
+
+.mat-mdc-checkbox label {
+    cursor: default !important;
+}
+
+
+.intro-cont {
+    position: absolute;
+    z-index: 100;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    background: linear-gradient(1.46deg, #313AE6 1.22%, #797EF3 98.76%);
+    animation: bg-animation 2s ease-in-out forwards;
+    animation-delay: 2s;
+
+
+}
+
+
+
+.animation-cont {
+
+   z-index: 101;
+
+    .intro-logo-title {
+        width: 600px;
+        height: 160px;
+        position: absolute;
+        right: 0;
+        bottom: 64px;
+        animation: logo-title-animation 3000ms ease-in-out forwards;
+        animation-delay: 0.5s;
+        overflow: hidden;
+
+        img {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            object-fit: cover;
+            left: 0;
+            top: 0;
+            z-index: 10;
+        }
+
+        .title {
+            width: 0;
+            height: 100%;
+            font-size: 70px;
+            position: absolute;
+           left: 0;
+           top: 0;
+           z-index: 0;
+           animation: title-animation 500ms ease-in-out forwards ;
+            animation-delay: 1s;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            
+        }
+
+    }
+}
+
+// @keyframes logo-animation {
+//     from {
+//         transform: translateX(0);
+//     }
+
+//     to {
+//         transform: translateX(-200px);
+//     }
+// }
+
+
+@keyframes title-animation {
+    from {
+        width: 50%;
+        opacity: 0;
+  color: white;
+    }
+
+    to {
+       width: 100%;
+     
+
+
+    }
+}
+
+
+@keyframes logo-title-animation {
+    0% {
+        transform: translateX(0);
+        color: white;
+       
+    }
+
+    35% {
+        transform: translateX(-200px);
+        color: white;
+    }
+
+    100% {
+    transform: translateX(calc(-100vw + 470px)) translateY(calc(-100vh + 230px)) scale(0.4);
+        color: black;
+    }
+}
+
+
+
+@keyframes bg-animation {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        display: none;
     }
 }

@@ -1,26 +1,74 @@
 <div class="account-cont">
+    <button class="get-users" (click)="getUsers()">Get users</button>
+    <!-- <img class="logo" src="./assets/img/logo.png"> -->
+    <div class="intro-cont">
 
-    <form (ngSubmit)="saveUser(accountForm)" #accountForm='ngForm'>
-        <h2>Konto erstellen</h2>
-        <input [(ngModel)]="user.name" (ngModelChange)="checkUserName()" type="text" name="name"
-            placeholder="Name und Nachname" autocomplete="on">
-        <div class="email-cont">
-            <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
-                placeholder="E-mail" autocomplete="on">
-            <div style="display: none;" [class.warning]="isEmailExist">Bereits existiert!</div>
+    </div>
+
+
+
+    <div class="animation-cont">
+
+        <div class="intro-logo-title">
+            <img src="./assets/img/logo-intro.png">
+
+            <div class="title">DABubble</div>
+
         </div>
+    </div>
 
-        <div class="password-cont">
-            <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()" type="password" name="password"
-                placeholder="Password" autocomplete="on">
-            <div style="display: none;" [class.warning]="isPasswordExist">Bereits existiert!</div>
-        </div>
 
-        <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
-            [disabled]="isValidName || isValidEmail || isValidPassword" type="submit">Save user</button>
-    </form>
 
-    <button (click)="getUsers()">get users</button>
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>Konto erstellen</mat-card-title>
+            <mat-card-subtitle>Mit deinem Namen und deiner E-mail-Adresse hast <br> du dein neues
+                DABubble-Konto.</mat-card-subtitle>
+        </mat-card-header>
+
+
+        <form (ngSubmit)="saveUser(accountForm)" #accountForm='ngForm'>
+            <div class="name-cont">
+                <input [(ngModel)]="user.name" (ngModelChange)="checkUserName()" type="text" name="name"
+                    placeholder="Name und Nachname" autocomplete="on">
+                <img src="./assets/img/person.png">
+            </div>
+
+            <div class="email-cont">
+                <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
+                    placeholder="E-mail" autocomplete="on">
+                <div style="display: none;" [class.warning]="isEmailExist">Existiert bereits!</div>
+                <img src="./assets/img/mail.png">
+            </div>
+
+            <div class="password-cont">
+                <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()" type="password" name="password"
+                    placeholder="Password" autocomplete="on">
+                <div style="display: none;" [class.warning]="isPasswordExist">Existiert bereits!</div>
+                <img src="./assets/img/lock.png">
+            </div>
+
+            <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
+                [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
+                [class.button-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
+                type="submit">Weiter</button>
+        </form>
+
+
+        <mat-checkbox class="custom-checkbox" [color]="task.color" [(ngModel)]="isChecked">
+
+            <label>Ich stimme der</label><a href="#"> Datenschuterklärung </a><label>zu.</label>
+        </mat-checkbox>
+
+        <mat-card-actions>
+            <button mat-button>
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+        </mat-card-actions>
+    </mat-card>
+
+
+
 
 
 </div>
