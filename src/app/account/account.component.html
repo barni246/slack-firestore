@@ -1,7 +1,5 @@
 <div class="account-cont">
 
-
-
     <form (ngSubmit)="saveUser(accountForm)" #accountForm='ngForm'>
         <h2>Konto erstellen</h2>
         <input [(ngModel)]="user.name" (ngModelChange)="checkUserName()" type="text" name="name"
@@ -20,43 +18,9 @@
 
         <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
             [disabled]="isValidName || isValidEmail || isValidPassword" type="submit">Save user</button>
-
     </form>
 
     <button (click)="getUsers()">get users</button>
 
 
 </div>
-
-
-
-
-<!-- <div class="account-cont">
-
-
-
-    <form (ngSubmit)="saveUser(accountForm)" #accountForm='ngForm'>
-        <h2>Konto erstellen</h2>
-        <input [(ngModel)]="user.name" (ngModelChange)="checkUserName()" type="text" name="name"
-            placeholder="Name und Nachname" autocomplete="on">
-        <div class="email-cont">
-            <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
-                placeholder="E-mail" autocomplete="on">
-            <div style="display: none;" [class.warning]="isEmailExist">Bereits existiert!</div>
-        </div>
-
-        <div class="password-cont">
-            <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()" type="password" name="password"
-                placeholder="Password" autocomplete="on">
-            <div style="display: none;" [class.warning]="isPasswordExist">Bereits existiert!</div>
-        </div>
-
-        <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
-            [disabled]="isValidName || isValidEmail || isValidPassword" type="submit">Save user</button>
-
-    </form>
-
-    <button (click)="getUsers()">get users</button>
-
-
-</div> -->
