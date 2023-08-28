@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Firestore, collection, doc, getDoc, getDocs, setDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { NgForm } from '@angular/forms';
-import {ThemePalette} from '@angular/material/core';
+import { ThemePalette } from '@angular/material/core';
 import { AccountServiceService } from '../account-service.service';
 
 
@@ -19,7 +19,7 @@ export interface Task {
   templateUrl: './account.component.html',
   styleUrls: ['./account.component.scss']
 })
-export class AccountComponent {
+export class AccountComponent implements OnInit {
 
   loggedIn!: boolean;
   isEmailExist: boolean = false;
@@ -41,25 +41,82 @@ export class AccountComponent {
     completed: false,
     color: 'primary',
     subtasks: [
-      {name: 'Primary', completed: false, color: 'primary'},
-      {name: 'Accent', completed: false, color: 'accent'},
-      {name: 'Warn', completed: false, color: 'warn'},
+      { name: 'Primary', completed: false, color: 'primary' },
+      { name: 'Accent', completed: false, color: 'accent' },
+      { name: 'Warn', completed: false, color: 'warn' },
     ],
   };
 
-  constructor( public accountService: AccountServiceService ) {
 
-    this.accountService.eventEmittler.subscribe(() => {
-    });
- }
- 
- checkIntro() {
-   this.accountService.isIntro = false;
- }
+
+  ngOnInit(): void {
+  }
+
+
+  constructor(public accountService: AccountServiceService) {
+
+    const lastBooleanIndex = this.accountService.currentBoolean.length - 1;
+    const lastUserIndex = this.accountService.currentUser.length - 1;
+  
+    if (lastBooleanIndex >= 0) {
+      const lastBoolean = this.accountService.currentBoolean[lastBooleanIndex];
+      this.isName = lastBoolean.isName;
+      this.isValidEmail = lastBoolean.isValidName;
+      this.isValidPassword = lastBoolean.isValidPassword;
+      this.isPasswordExist = lastBoolean.isPasswordExist;
+      this.isEmailExist = lastBoolean.isEmailExist;
+      this.isValidEmail = lastBoolean.isValidEmail;
+      this.isChecked = lastBoolean.isChecked;
+    }
+  
+    if (lastUserIndex >= 0) {
+      const lastUser = this.accountService.currentUser[lastUserIndex];
+      this.user.name = lastUser.name;
+      this.user.email = lastUser.email;
+      this.user.password = lastUser.password;
+    }
+
+    this.checkUserName();
+    this.checkUserEmail();
+    this.checkUserPassword();
+  }
+  
+
+
+
+
+
+
+//   constructor(public accountService: AccountServiceService) {
+// let indexBoolean = this.accountService.currentBoolean.length - 1;
+// let indexUserData = this.accountService.currentUser.length - 1;
+
+//     if (this.accountService.currentBoolean.length > 0) {
+//       this.isName = this.accountService.currentBoolean[indexBoolean].isName;
+//       this.isValidEmail = this.accountService.currentBoolean[indexBoolean].isVakidName;
+//       this.isValidPassword = this.accountService.currentBoolean[indexBoolean].isValidPassword;
+//       this.isPasswordExist = this.accountService.currentBoolean[indexBoolean].isPasswordExist;
+//       this.isEmailExist = this.accountService.currentBoolean[indexBoolean].isEmailExist;
+//       this.isValidEmail = this.accountService.currentBoolean[indexBoolean].isValidEmail;
+//       this.isChecked = this.accountService.currentBoolean[indexBoolean].isChecked;      
+//     }
+//     if (this.accountService.currentUser.length > 0) {
+//       this.user.name = this.accountService.currentUser[indexUserData].name;
+//       this.user.email = this.accountService.currentUser[indexUserData].email;
+//       this.user.password = this.accountService.currentUser[indexUserData].password;
+
+
+//     }
+
+//   }
+
+  checkIntro() {
+    this.accountService.isIntro = false;
+  }
 
   async saveUser(userForm: NgForm) {
-    if (this.isName && 
-      !this.isEmailExist && 
+    if (this.isName &&
+      !this.isEmailExist &&
       !this.isPasswordExist &&
       this.isProfile) {
       const collRef = collection(this.firestore, "user");
@@ -70,13 +127,13 @@ export class AccountComponent {
         password: this.user.password,
         loggedIn: false,
         profile: this.user.profile
-      });      
+      });
       userForm.resetForm();
       this.isValidName = true;
       this.isValidEmail = true;
       this.isValidPassword = true;
       this.isChecked = false;
-      
+
     }
   }
 
@@ -145,7 +202,29 @@ export class AccountComponent {
 
 
 
-  
+  saveCurrentUser() {
+
+    let currentUser = {
+      name: this.user.name,
+      email: this.user.email,
+      password: this.user.password
+    };
+    let currentBoolean = {
+      isName: this.isName,
+      isValidName: this.isValidEmail,
+      isValidPassword: this.isValidPassword,
+      isPasswordExist: this.isPasswordExist,
+      isEmailExist: this.isEmailExist,
+      isValidEmail: this.isValidEmail,
+      isChecked: this.isChecked
+    };
+    this.accountService.currentUser.push(currentUser);
+    this.accountService.currentBoolean.push(currentBoolean);
+
+  }
+
+
+
 
 
 

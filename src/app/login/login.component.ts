@@ -16,4 +16,6 @@ constructor( public accountService: AccountServiceService ) {
 checkIntro() {
   this.isIntro = false;
 }
+
+
 }

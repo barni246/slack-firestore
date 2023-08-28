@@ -1,8 +1,15 @@
 <div class="account-cont">
     <button class="get-users" (click)="getUsers()">Get users</button>
     <!-- <img class="logo" src="./assets/img/logo.png"> -->
-    
 
+
+    <div  class="logo-img-cont-always">
+        <img src="./assets/img/logo-intro.png">
+        <div class="title">DABubble</div>
+    </div>
+    
+   <button (click)="saveCurrentUser()" style="position: absolute; right: 30px; top: 30px; cursor: pointer; border: 2px red solid;"
+     [routerLink]="'/profile'" >Weiter zu Profile</button>
 
 
     <mat-card>

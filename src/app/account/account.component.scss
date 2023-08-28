@@ -25,6 +25,34 @@
 
 }
 
+.logo-img-cont-always {
+    position: absolute;
+
+    left: 0px;
+    top: 30px;
+    display: flex;
+
+    img {
+        height: 70px;
+        width: auto;
+        object-fit: cover;
+        position: relative;
+    }
+
+    .title {
+        font-size: 35px;
+        position: absolute;
+        color: black;
+        top: 35%;
+        right: -50px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+    }
+
+}
+
 
 
 

@@ -1,10 +1,13 @@
-import { Injectable, EventEmitter } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccountServiceService {
-isIntro = true;
+  currentUser: any = [];
+  currentBoolean: any = [];
+  isIntro = true;
+
+
   constructor() { }
-  eventEmittler: EventEmitter<void> = new EventEmitter<void>();
 }
