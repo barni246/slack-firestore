@@ -3,6 +3,7 @@ import { Firestore, collection, doc, getDoc, getDocs, setDoc } from '@angular/fi
 import { User } from 'src/models/user.class';
 import { NgForm } from '@angular/forms';
 import {ThemePalette} from '@angular/material/core';
+import { AccountServiceService } from '../account-service.service';
 
 
 export interface Task {
@@ -33,6 +34,7 @@ export class AccountComponent {
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
   isChecked: boolean = false;
+  isProfile = false; // Es wird beim Profile verändert und dann saveUser() wieder aufgerufen
 
   task: Task = {
     name: 'Indeterminate',
@@ -45,10 +47,21 @@ export class AccountComponent {
     ],
   };
 
+  constructor( public accountService: AccountServiceService ) {
 
+    this.accountService.eventEmittler.subscribe(() => {
+    });
+ }
+ 
+ checkIntro() {
+   this.accountService.isIntro = false;
+ }
 
   async saveUser(userForm: NgForm) {
-    if (this.isName && !this.isEmailExist && !this.isPasswordExist) {
+    if (this.isName && 
+      !this.isEmailExist && 
+      !this.isPasswordExist &&
+      this.isProfile) {
       const collRef = collection(this.firestore, "user");
       const newUserDocRef = doc(collRef);
       await setDoc(newUserDocRef, {

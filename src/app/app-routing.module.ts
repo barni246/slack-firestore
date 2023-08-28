@@ -1,7 +1,14 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AccountComponent } from './account/account.component';
+import { AccountProfileComponent } from './account-profile/account-profile.component';
+import { LoginComponent } from './login/login.component';
 
-const routes: Routes = [];
+const routes: Routes = [
+  { path: '', component: LoginComponent},
+  { path: 'account', component: AccountComponent},
+  { path: 'profile', component: AccountProfileComponent}
+];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-account-profile',
@@ -6,5 +7,7 @@ import { Component } from '@angular/core';
   styleUrls: ['./account-profile.component.scss']
 })
 export class AccountProfileComponent {
+constructor(private accountService: AccountServiceService) {
 
+}
 }

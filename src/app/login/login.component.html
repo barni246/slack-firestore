@@ -1,0 +1,27 @@
+<div  style="position: relative; width: 100vw; height: 100vh;">
+
+    <div  (click)="checkIntro()" [routerLink]="'/account'">Create account</div>
+    <div (click)="checkIntro()" >LOGIN</div>
+
+    <div [style.display]="isIntro ? 'block' : 'none' " class="intro-cont"> </div>
+
+
+
+    <div [style.display]="isIntro ? 'block' : 'none' " class="animation-cont">
+
+        <div class="intro-logo-title">
+            <div class="logo-img-cont">
+                <img src="./assets/img/logo-intro.png">
+                <div class="title">DABubble</div>
+            </div>
+            
+
+            
+
+        </div>
+    </div>
+
+</div>
+
+
+

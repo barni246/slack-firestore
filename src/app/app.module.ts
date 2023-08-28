@@ -18,6 +18,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import { AccountProfileComponent } from './account-profile/account-profile.component';
+import { LoginComponent } from './login/login.component';
 
 
 
@@ -25,7 +26,8 @@ import { AccountProfileComponent } from './account-profile/account-profile.compo
   declarations: [
     AppComponent,
     AccountComponent,
-    AccountProfileComponent
+    AccountProfileComponent,
+    LoginComponent
   ],
   imports: [
     BrowserModule,

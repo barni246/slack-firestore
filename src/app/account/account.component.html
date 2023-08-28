@@ -1,25 +1,7 @@
 <div class="account-cont">
     <button class="get-users" (click)="getUsers()">Get users</button>
     <!-- <img class="logo" src="./assets/img/logo.png"> -->
-    <div class="intro-cont">
-
-    </div>
-
-
-
-    <div class="animation-cont">
-
-        <div class="intro-logo-title">
-            <div class="logo-img-cont">
-                <img src="./assets/img/logo-intro.png">
-                <div class="title">DABubble</div>
-            </div>
-            
-
-            
-
-        </div>
-    </div>
+    
 
 
 
@@ -52,7 +34,7 @@
                 <img src="./assets/img/lock.png">
             </div>
 
-            <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
+            <button [routerLink]="'/profile'" [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
                 [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
                 [class.button-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
                 type="submit">Weiter</button>
@@ -65,7 +47,7 @@
         </mat-checkbox>
 
         <mat-card-actions>
-            <button mat-button>
+            <button (click)="checkIntro()" [routerLink]="'/'" mat-button>
                 <mat-icon>arrow_back</mat-icon>
             </button>
         </mat-card-actions>
