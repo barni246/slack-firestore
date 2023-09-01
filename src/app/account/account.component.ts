@@ -82,34 +82,6 @@ export class AccountComponent implements OnInit {
   }
   
 
-
-
-
-
-
-//   constructor(public accountService: AccountServiceService) {
-// let indexBoolean = this.accountService.currentBoolean.length - 1;
-// let indexUserData = this.accountService.currentUser.length - 1;
-
-//     if (this.accountService.currentBoolean.length > 0) {
-//       this.isName = this.accountService.currentBoolean[indexBoolean].isName;
-//       this.isValidEmail = this.accountService.currentBoolean[indexBoolean].isVakidName;
-//       this.isValidPassword = this.accountService.currentBoolean[indexBoolean].isValidPassword;
-//       this.isPasswordExist = this.accountService.currentBoolean[indexBoolean].isPasswordExist;
-//       this.isEmailExist = this.accountService.currentBoolean[indexBoolean].isEmailExist;
-//       this.isValidEmail = this.accountService.currentBoolean[indexBoolean].isValidEmail;
-//       this.isChecked = this.accountService.currentBoolean[indexBoolean].isChecked;      
-//     }
-//     if (this.accountService.currentUser.length > 0) {
-//       this.user.name = this.accountService.currentUser[indexUserData].name;
-//       this.user.email = this.accountService.currentUser[indexUserData].email;
-//       this.user.password = this.accountService.currentUser[indexUserData].password;
-
-
-//     }
-
-//   }
-
   checkIntro() {
     this.accountService.isIntro = false;
   }
@@ -117,8 +89,7 @@ export class AccountComponent implements OnInit {
   async saveUser(userForm: NgForm) {
     if (this.isName &&
       !this.isEmailExist &&
-      !this.isPasswordExist &&
-      this.isProfile) {
+      !this.isPasswordExist) {  // this.isProfile
       const collRef = collection(this.firestore, "user");
       const newUserDocRef = doc(collRef);
       await setDoc(newUserDocRef, {

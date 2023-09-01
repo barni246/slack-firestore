@@ -6,9 +6,16 @@
           "login-6cce8"
         ]
       }
+    },
+    "test-9642e": {
+      "hosting": {
+        "slack-firestore": [
+          "test-9642e"
+        ]
+      }
     }
   },
   "projects": {
-    "default": "login-6cce8"
+    "default": "test-9642e"
   }
 }

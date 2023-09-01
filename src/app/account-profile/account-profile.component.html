@@ -20,6 +20,16 @@
 
     <mat-card-subtitle>Name und Nachname</mat-card-subtitle>
   </mat-card-header>
+
+<div class="file-input-container">
+  <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input">
+  <label for="fileInput" class="custom-file-label">Profilbild hochladen</label>
+</div>
+
+<div class="image-container" *ngIf="imageUrl">
+<img [src]="imageUrl" >
+</div>
+
   <mat-card-actions>
     <button mat-button>LIKE</button>
     <button mat-button>SHARE</button>

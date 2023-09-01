@@ -41,7 +41,7 @@
                 <img src="./assets/img/lock.png">
             </div>
 
-            <button [routerLink]="'/profile'" [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
+            <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
                 [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
                 [class.button-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
                 type="submit">Weiter</button>

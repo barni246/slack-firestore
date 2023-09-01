@@ -63,3 +63,35 @@ mat-card-subtitle {
     }
 
 }
+
+.file-input-container {
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+    padding: 10px;
+}
+
+.custom-file-input {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+}
+
+.custom-file-label {
+    background-color: #3498db;
+    color: white;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 12px;
+    &:hover {
+        background-color: #2980b9;
+    }
+}
+
+.image-container img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 100%;
+}
