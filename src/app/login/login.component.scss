@@ -12,6 +12,34 @@
 
 }
 
+.logo-img-cont-always {
+    position: absolute;
+    left: 0px;
+    top: 30px;
+    display: flex;
+    display: none;
+
+    img {
+        height: 70px;
+        width: auto;
+        object-fit: cover;
+        position: relative;
+    }
+
+    .title {
+        font-size: 35px;
+        position: absolute;
+        color: black;
+        top: 35%;
+        right: -50px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+    }
+
+}
+
 
 .logo-img-cont {
     position: relative;
@@ -47,33 +75,32 @@
 
 
 
-.logo-img-cont-always {
-    position: absolute;
+// .logo-img-cont-always {
+//     position: absolute;
 
-    left: 0px;
-    top: 30px;
-    display: flex;
+//     left: 0px;
+//     top: 30px;
 
-    img {
-        height: 70px;
-        width: auto;
-        object-fit: cover;
-        position: relative;
-    }
+//     img {
+//         height: 70px;
+//         width: auto;
+//         object-fit: cover;
+//         position: relative;
+//     }
 
-    .title {
-        font-size: 35px;
-        position: absolute;
-        color: black;
-        top: 35%;
-        right: -50px;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
+//     .title {
+//         font-size: 35px;
+//         position: absolute;
+//         color: black;
+//         top: 35%;
+//         right: -50px;
+//         display: flex;
+//         align-items: center;
+//         justify-content: flex-end;
 
-    }
+//     }
 
-}
+// }
 
 
 
@@ -84,6 +111,7 @@
     position: absolute;
     right: 0;
     bottom: 64px;
+    animation: container-none 3000ms forwards;
 
     .intro-logo-title {
         width: 600px;
@@ -96,6 +124,23 @@
 
     }
 }
+
+@keyframes container-none {
+    0% {
+z-index: 101;
+    }
+    50% {
+z-index: 101;
+    }
+    75% {
+        z-index: 101;
+            }
+    100% {
+        z-index: 0;
+            }
+}
+
+
 
 
 
@@ -167,27 +212,167 @@
 
 
 mat-card {
-    width: 500px;
+    width: 550px;
     height: 650px;
     border-radius: 32px;
 }
 
 mat-card-header {
-    text-align: center;
+    //border: 1px red solid;
     color: #444DF2;
     --mat-card-title-text-size: 42px;
     position: relative;
+    display: flex;
+    flex-direction: column;
 
+}
+
+mat-card-header-title {
+   
 }
 
 .mat-mdc-card-title {
     margin: 32px !important;
+     text-align: center;
 }
 
 
 mat-card-subtitle {
     color: black;
     text-align: center;
-    font-weight: 400;
+    font-weight: 300;
 
 }
+
+
+
+
+.email-cont,
+.password-cont {
+    position: relative;
+    width: 478px;
+    height: auto;
+    display: flex;
+    justify-content: center;
+
+    input {
+        width: 100%;
+        border: 1px transparent solid;
+        cursor: pointer;
+    }
+
+    input:hover {
+        border: 1px gray solid;
+    }
+
+    .warning {
+        display: block !important;
+        position: absolute;
+        bottom: -20px;
+        left: 3px;
+        font-size: 16px;
+        color: red;
+    }
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+    padding-top: 64px;
+    padding-bottom: 32px;
+
+    img {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        object-fit: contain;
+        left: 35px;
+        top: 18px;
+    }
+
+
+    input {
+
+        outline: none;
+        height: 48px;
+        font-size: 16px;
+        padding-left: 80px;
+        border: unset;
+        border-radius: 25px;
+        background-color: #ECEEFE;
+
+    }
+
+}
+
+.password-forgot {
+    text-align: center;
+    color: #797EF3;
+    cursor: pointer;
+
+}
+
+.oder {
+    scale: 0.85;
+    padding: 10px 0;
+}
+
+
+.google-login {
+    scale: 0.89;
+    cursor: pointer;
+    border-radius: 35px;
+    border: 1px transparent solid;
+    &:hover {
+        border: 1px gray solid; 
+    }
+   
+}
+
+.login-btn {
+        padding: 10px 24px;
+        font-size: 18px;
+        border: unset;
+        border-radius: 24px;
+        background-color: #444DF2;
+        color: white;
+        position: absolute;
+        bottom: 32px;
+        left: 100px;
+        cursor: pointer;
+        z-index: 10;
+
+    }
+
+.guest-login-btn {
+    padding: 10px 24px;
+    font-size: 18px;
+    border: unset;
+    border-radius: 24px;
+    color: #444DF2;
+    border: 1px solid #797EF3;
+    background-color: white;
+    position: absolute;
+    bottom: 32px;
+    right: 100px;
+    z-index: 10;
+    cursor: pointer;
+}
+
+.to-account {
+    position: absolute;
+    top: 32px;
+    right: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    div {
+        color: #797EF3;
+        cursor: pointer; 
+    }
+}
+
+

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { User } from 'src/models/user.class';
 import { AccountServiceService } from '../account-service.service';
 
 @Component({
@@ -8,6 +9,7 @@ import { AccountServiceService } from '../account-service.service';
 })
 export class LoginComponent {
 isIntro = true;
+user = new User();
 
 constructor( public accountService: AccountServiceService ) {
    this.isIntro = accountService.isIntro;
@@ -15,6 +17,10 @@ constructor( public accountService: AccountServiceService ) {
 
 checkIntro() {
   this.isIntro = false;
+}
+
+login() {
+  
 }
 
 

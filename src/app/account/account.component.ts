@@ -1,9 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { Firestore, collection, doc, getDoc, getDocs, setDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { NgForm } from '@angular/forms';
 import { ThemePalette } from '@angular/material/core';
 import { AccountServiceService } from '../account-service.service';
+import { query, QuerySnapshot, where } from 'firebase/firestore';
 
 
 export interface Task {
@@ -34,7 +35,11 @@ export class AccountComponent implements OnInit {
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
   isChecked: boolean = false;
-  isProfile = false; // Es wird beim Profile verändert und dann saveUser() wieder aufgerufen
+  uID: any;
+  numberOfUsers: number;
+
+  @ViewChild('accountForm', { static: false }) accountForm: NgForm;
+
 
   task: Task = {
     name: 'Indeterminate',
@@ -49,15 +54,33 @@ export class AccountComponent implements OnInit {
 
 
 
-  ngOnInit(): void {
+  submitForm() {  // hier wird das Formular gesendet
+    this.saveUser(this.accountForm);
   }
+
+
+
+  ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonniert für die Änderung
+    this.accountService.meinBoolean$.subscribe((value) => {
+      if (value === true) {
+        this.formAction();
+      }
+    });
+  }
+
+  formAction() {
+    this.submitForm();
+    console.log('Die Funktion wurde automatisch ausgeführt.');
+  }
+
+
 
 
   constructor(public accountService: AccountServiceService) {
 
     const lastBooleanIndex = this.accountService.currentBoolean.length - 1;
     const lastUserIndex = this.accountService.currentUser.length - 1;
-  
+
     if (lastBooleanIndex >= 0) {
       const lastBoolean = this.accountService.currentBoolean[lastBooleanIndex];
       this.isName = lastBoolean.isName;
@@ -68,7 +91,7 @@ export class AccountComponent implements OnInit {
       this.isValidEmail = lastBoolean.isValidEmail;
       this.isChecked = lastBoolean.isChecked;
     }
-  
+
     if (lastUserIndex >= 0) {
       const lastUser = this.accountService.currentUser[lastUserIndex];
       this.user.name = lastUser.name;
@@ -80,7 +103,7 @@ export class AccountComponent implements OnInit {
     this.checkUserEmail();
     this.checkUserPassword();
   }
-  
+
 
   checkIntro() {
     this.accountService.isIntro = false;
@@ -89,15 +112,19 @@ export class AccountComponent implements OnInit {
   async saveUser(userForm: NgForm) {
     if (this.isName &&
       !this.isEmailExist &&
-      !this.isPasswordExist) {  // this.isProfile
+      !this.isPasswordExist) {
       const collRef = collection(this.firestore, "user");
       const newUserDocRef = doc(collRef);
+
+      console.log('this.user.userId', this.user.userId);
+
       await setDoc(newUserDocRef, {
+        userId: this.numberOfUsers,
         name: this.user.name,
         email: this.user.email,
         password: this.user.password,
         loggedIn: false,
-        profile: this.user.profile
+        profile: this.accountService.imagePathService
       });
       userForm.resetForm();
       this.isValidName = true;
@@ -109,28 +136,120 @@ export class AccountComponent implements OnInit {
   }
 
 
+  //  async getUsers() {
+  //    const collRef = collection(this.firestore, "user");
+
+  //    // Rufe alle Dokumente in der Sammlung "user" ab und warte auf das Ergebnis
+  //    const querySnapshot = await getDocs(collRef);
+
+  //    // Durchlaufe jedes Dokument in der Abfrageergebnis-Sammlung
+  //    querySnapshot.forEach((doc) => {
+  //      // Rufe die Benutzerdaten aus dem aktuellen Dokument ab und interpretiere sie als "User"-Objekt
+  //      const userData = doc.data() as User;
+
+  //      // Rufe die eindeutige ID des aktuellen Dokuments ab
+  //      const documentId = doc.id;
+
+  //      // Gib die eindeutige ID und die Benutzerdaten auf der Konsole aus
+  //      console.log('Dokument ID:', documentId);
+  //      console.log('User Data:', userData);
+  //    });
+
+  //    //console.log('ennyi felhasznalo van: ', (await this.getNumberOfUsers()).toString());
+  //   // console.log('Anzahl der Benutzer:', Number(await this.getNumberOfUsers()));
+  //  // this.numberOfUsers = Number(await this.getNumberOfUsers());
+  //  // console.log('Slack-Benutzer: ',this.numberOfUsers);
+
+
+  //  }
+
+
+
+
+
   async getUsers() {
     const collRef = collection(this.firestore, "user");
 
-    // Rufe alle Dokumente in der Sammlung "user" ab und warte auf das Ergebnis
-    const querySnapshot = await getDocs(collRef);
+    try {
+      // Führe eine Abfrage durch, um nur Dokumente mit userId === 5 zu erhalten
+      const querySnapshot = await getDocs(query(collRef, where("userId", "==", 5)));
 
-    // Durchlaufe jedes Dokument in der Abfrageergebnis-Sammlung
-    querySnapshot.forEach((doc) => {
-      // Rufe die Benutzerdaten aus dem aktuellen Dokument ab und interpretiere sie als "User"-Objekt
-      const userData = doc.data() as User;
+      // Durchlaufe die Ergebnisse der Abfrage
+      querySnapshot.forEach((doc) => {
+        // Rufe die Benutzerdaten aus dem aktuellen Dokument ab und interpretiere sie als "User"-Objekt
+        const userData = doc.data() as User;
 
-      // Rufe die eindeutige ID des aktuellen Dokuments ab
-      const userId = doc.id;
+        // Rufe die eindeutige ID des aktuellen Dokuments ab
+        const documentId = doc.id;
+        console.log('Dokument ID:', documentId);
+        console.log('User Data:', userData);
+        // Erstelle ein div-Element, um die Benutzerdaten anzuzeigen
+        const userDiv = document.createElement("div");
 
-      // Gib die eindeutige ID und die Benutzerdaten auf der Konsole aus
-      console.log('User ID:', userId);
-      console.log('User Data:', userData);
-    });
+        // Füge die Benutzerdaten dem div-Element hinzu (angepasst an deine Datenstruktur)
+        userDiv.innerHTML = `
+          <p>Document ID: ${documentId}</p>
+          <p>Name: ${userData.name}</p>
+          <p>Email: ${userData.email}</p>
+          <p>Password: ${userData.password}</p>
+          <img id="profileImg" src="${userData.profile}">
+        `;
+
+        // Füge das div-Element zum DOM hinzu, um die Benutzerdaten anzuzeigen
+        document.body.appendChild(userDiv);
+      });
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Benutzerdaten:', error);
+    }
   }
 
 
+
+
+  //  async getNumberOfUsers(): Promise<void> {
+  //   const collRef = collection(this.firestore, 'user');
+  //   const q = query(collRef);
+
+  //   try {
+  //     const querySnapshot: QuerySnapshot<any> = await getDocs(q);
+  //     const numDocuments: number = querySnapshot.size;
+  //     console.log('Anzahl der Dokumente in der "user"-Sammlung:', numDocuments);
+  //   } catch (error) {
+  //     console.error('Fehler beim Abrufen der Dokumente:', error);
+  //   }
+  // }
+
+
+
+  async getNumberOfUsers(): Promise<number> {
+    const collRef = collection(this.firestore, 'user');
+    const q = query(collRef);
+
+    try {
+      const querySnapshot: QuerySnapshot<any> = await getDocs(q);
+      const numDocuments: number = querySnapshot.size;
+      console.log('Anzahl der Dokumente in der "user"-Sammlung:', numDocuments);
+      this.uID = numDocuments;
+
+
+      return numDocuments;
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Dokumente:', error);
+      return -1;
+    }
+
+  }
+
+
+  async barni() {
+    this.numberOfUsers = Number(await this.getNumberOfUsers());
+  }
+
+
+
+
   async checkUserEmail() {
+    this.barni();
     const collRef = collection(this.firestore, "user");
     const querySnapshot = await getDocs(collRef);
     this.isEmailExist = querySnapshot.docs.some((doc) => {
@@ -176,6 +295,7 @@ export class AccountComponent implements OnInit {
   saveCurrentUser() {
 
     let currentUser = {
+      userId: this.numberOfUsers,
       name: this.user.name,
       email: this.user.email,
       password: this.user.password
@@ -189,6 +309,7 @@ export class AccountComponent implements OnInit {
       isValidEmail: this.isValidEmail,
       isChecked: this.isChecked
     };
+
     this.accountService.currentUser.push(currentUser);
     this.accountService.currentBoolean.push(currentBoolean);
 

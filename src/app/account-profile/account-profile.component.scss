@@ -14,6 +14,8 @@ mat-card {
     width: 500px;
     height: 650px;
     border-radius: 32px;
+    display: flex;
+    align-items: center;
 }
 
 mat-card-header {
@@ -66,7 +68,6 @@ mat-card-subtitle {
 
 .file-input-container {
     position: relative;
-    overflow: hidden;
     display: inline-block;
     padding: 10px;
 }
@@ -79,13 +80,14 @@ mat-card-subtitle {
 }
 
 .custom-file-label {
-    background-color: #3498db;
-    color: white;
+    border: unset;
+    color: #444DF2;
+    border: 1px solid #797EF3;
     padding: 10px 20px;
     cursor: pointer;
-    border-radius: 12px;
+    border-radius: 25px;
     &:hover {
-        background-color: #2980b9;
+        background-color: #a2bac9;
     }
 }
 
@@ -94,4 +96,60 @@ mat-card-subtitle {
     height: 100px;
     object-fit: cover;
     border-radius: 100%;
+}
+
+.none-profile {
+    width: 170px;
+    height: 170px;
+    border-radius: 100%;
+    object-fit: cover;
+}
+
+.name {
+    padding-top: 32px;
+    font-size: 30px;
+    font-weight: 500;
+}
+
+.info-avatars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 80%;
+    margin-bottom: 64px;
+    margin-top: 32px;
+}
+
+.avatars-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.avatar-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 100%;
+    object-fit: cover;
+    cursor: pointer;
+    transition: all 175ms ease-in-out;
+    &:hover {
+        scale: 1.1;
+        transition: all 175ms ease-in-out;
+    }
+}
+
+.weiter-btn {
+        padding: 10px 24px;
+        font-size: 18px;
+        border: unset;
+        border-radius: 24px;
+        background-color: #444DF2;
+        color: white;
+        position: absolute;
+        bottom: 32px;
+        right: 32px;
+        cursor: pointer;
+        z-index: 10;
+
 }

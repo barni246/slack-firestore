@@ -42,8 +42,6 @@ import { AngularFireStorageModule } from '@angular/fire/compat/storage'
     MatButtonModule,
     MatIconModule,
     MatCheckboxModule,
-    AngularFireModule.initializeApp(environment.firebase),
-    AngularFireStorageModule,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),

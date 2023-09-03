@@ -1,5 +1,5 @@
 <div class="account-cont">
-    <button class="get-users" (click)="getUsers()">Get users</button>
+    <button class="get-users" (click)="getUsers()">Get userId 5</button>
     <!-- <img class="logo" src="./assets/img/logo.png"> -->
 
 
@@ -8,8 +8,8 @@
         <div class="title">DABubble</div>
     </div>
     
-   <button (click)="saveCurrentUser()" style="position: absolute; right: 30px; top: 30px; cursor: pointer; border: 2px red solid;"
-     [routerLink]="'/profile'" >Weiter zu Profile</button>
+    <!-- <button (click)="saveCurrentUser()" style="position: absolute; right: 30px; top: 30px; cursor: pointer; border: 2px red solid;"
+     [routerLink]="'/profile'" >Weiter zu Profile</button>  -->
 
 
     <mat-card>
@@ -41,12 +41,14 @@
                 <img src="./assets/img/lock.png">
             </div>
 
-            <button [class.button-active]="!isValidName && !isValidEmail && !isValidPassword"
-                [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
-                [class.button-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
-                type="submit">Weiter</button>
+           
         </form>
 
+   <button class="account-btn" [routerLink]="'/profile'" (click)="saveCurrentUser()"  [class.account-btn-active]="!isValidName && !isValidEmail && !isValidPassword"
+                [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
+                [class.account-btn-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
+                >Weiter</button>
+        
 
         <mat-checkbox class="custom-checkbox" [color]="task.color" [(ngModel)]="isChecked">
 
@@ -62,6 +64,6 @@
 
 
 
-
+<!-- <button (click)=" submitForm()">submit</button> -->
 
 </div>

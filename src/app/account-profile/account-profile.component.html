@@ -7,39 +7,43 @@
 </div>
 
 
-<div  style="position: absolute; right: 30px; top: 80px; cursor: pointer; border: 2px red solid;"
-  (click)="checkIntro()" [routerLink]="'/'">zu Login</div>
+
+ <div  style="position: absolute; right: 30px; top: 80px; cursor: pointer; border: 2px red solid;"
+  (click)="checkIntro()" [routerLink]="'/'">zu Login</div> 
 
 
 
 <mat-card>
   <mat-card-header>
     <mat-card-title>Wähle deinen Avatar</mat-card-title>
-   <img src="" alt="">
+   
 
 
-    <mat-card-subtitle>Name und Nachname</mat-card-subtitle>
+   
   </mat-card-header>
+  <img class="none-profile" [src]="imagePath">
+  <div class="name">{{name}}</div>
+  <div class="info-avatars">
+    <div>Aus der Liste wählen</div>
+    <div class="avatars-container">
+      <img class="avatar-img" (click)="chooseAvatar(i)" *ngFor="let avatar of avatars; let i = index" src="./assets/img/{{avatar}}" >
+    </div>
+  </div>
 
-<div class="file-input-container">
+<div class="file-input-container">eigenes Bild verwenden
   <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input">
-  <label for="fileInput" class="custom-file-label">Profilbild hochladen</label>
+  <label for="fileInput" class="custom-file-label">Datei hochladen</label>
 </div>
 
-<div class="image-container" *ngIf="imageUrl">
-<img [src]="imageUrl" >
-</div>
 
-  <mat-card-actions>
-    <button mat-button>LIKE</button>
-    <button mat-button>SHARE</button>
-  </mat-card-actions>
+  <button  (click)="checkIntro()" [routerLink]="'/'" class="weiter-btn">Weiter</button>
 </mat-card>
 
-<div style="position: absolute; right: 30px; top: 30px; cursor: pointer; border: 2px red solid;" 
+ <div style="position: absolute; right: 30px; top: 30px; cursor: pointer; border: 2px red solid;" 
  [routerLink]="'/account'"> zu Create Account</div>
 
-
+<!-- <button (click)="sendingForm()">Weiter</button> -->
+ 
 </div>
 
 

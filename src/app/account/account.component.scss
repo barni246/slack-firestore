@@ -59,6 +59,7 @@
 
 mat-card {
     width: 550px;
+    height: 650px;
     border-radius: 32px;
     display: flex;
     flex-direction: column;
@@ -135,25 +136,7 @@ form {
 
     }
 
-    button {
-        padding: 10px 24px;
-        font-size: 18px;
-        border: unset;
-        border-radius: 24px;
-        background-color: #444DF2;
-        color: white;
-        position: absolute;
-        bottom: 32px;
-        right: 38px;
-    }
-
-    .button-disabled {
-        background-color: #8a8ff1;
-    }
-
-    .button-active {
-        cursor: pointer;
-    }
+   
 }
 
 .email-cont,
@@ -211,4 +194,30 @@ mat-checkbox {
 .mat-mdc-checkbox label {
     cursor: default !important;
 }
+.account-btn {
+    padding: 10px 24px;
+    font-size: 18px;
+    border: unset;
+    border-radius: 24px;
+    background-color: #444DF2;
+    color: white;
+    position: absolute;
+    bottom: 32px;
+    right: 38px;
+}
 
+.account-btn-disabled {
+    background-color: #8a8ff1;
+}
+
+.account-btn-active {
+    cursor: pointer;
+}
+
+
+#profileImg {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 100%;
+}
