@@ -70,7 +70,7 @@
 
 
 
-        <form (ngSubmit)="login()" #accountForm='ngForm'>
+        <form>
 
 
             <div class="email-cont">
@@ -84,9 +84,12 @@
                 <img src="./assets/img/lock.png">
             </div>
 
-            <button class="login-btn" type="submit">Anmelden</button>
+            <button (click)="login()" class="login-btn" type="submit">Anmelden</button>
             <button class="guest-login-btn">Gäste-Login</button>
+
         </form>
+
+
         <div class="password-forgot">Passwort vergessen ?</div>
 
         <img class="oder" src="./assets/img/oder.png">

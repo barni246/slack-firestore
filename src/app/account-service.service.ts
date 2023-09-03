@@ -1,7 +1,6 @@
-import { Injectable, Renderer2, ViewChild } from '@angular/core';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { NgForm } from '@angular/forms';
-import { AccountComponent } from './account/account.component';
+import { Injectable } from '@angular/core';
+import {Subject } from 'rxjs';
+import { User } from 'src/models/user.class';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +10,14 @@ export class AccountServiceService {
   currentBoolean: any = [];
   isIntro = true;
   imagePathService:any;
+  loggedInUsers: User[] = [];
+
+
+  saveLoggedInUser(user: User) {
+    this.loggedInUsers.push(user);
+    console.log('loggedInUsers: ',this.loggedInUsers);
+    
+  }
 
   private meinBooleanSubject = new Subject<boolean>();  // Wenn die Variable true ist, wird <form> gesendet
   meinBoolean$ = this.meinBooleanSubject.asObservable();  // Wenn die Variable true ist, wird <form> gesendet
