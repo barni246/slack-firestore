@@ -21,6 +21,7 @@ import { AccountProfileComponent } from './account-profile/account-profile.compo
 import { LoginComponent } from './login/login.component';
 import { MainpageComponent } from './mainpage/mainpage.component';
 import { SendLinkToUserComponent } from './send-link-to-user/send-link-to-user.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 
 
 @NgModule({
@@ -30,7 +31,8 @@ import { SendLinkToUserComponent } from './send-link-to-user/send-link-to-user.c
     AccountProfileComponent,
     LoginComponent,
     MainpageComponent,
-    SendLinkToUserComponent
+    SendLinkToUserComponent,
+    ResetPasswordComponent
   ],
   imports: [
     BrowserModule,

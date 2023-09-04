@@ -3,10 +3,16 @@
 
 <mat-card>
 
-<div class="email-send">
+<!-- <div class="email-send">
 
-    <input type="email" [(ngModel)]="email">
+    <input placeholder="E-mail" type="email" [(ngModel)]="email">
     <button (click)="sendEmail()">E-Mail senden</button>
+</div> -->
+
+
+<div class="email-send">
+  <input placeholder="E-mail" type="email" [(ngModel)]="email">
+  <button (click)="sendEmail()" [disabled]="!email">E-Mail senden</button>
 </div>
 
 </mat-card>
