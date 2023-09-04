@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-send-link-to-user',
@@ -10,7 +11,10 @@ export class SendLinkToUserComponent {
 
   email: string;
 
-  constructor() { }
+  constructor(public accountService: AccountServiceService){}
+  checkIntro() {
+    this.accountService.isIntro = false;
+  }
 
 
   async sendEmail() {
