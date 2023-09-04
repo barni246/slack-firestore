@@ -4,6 +4,8 @@ export class User {
     email: string;
     password: string;
     loggedIn: boolean;
+    isActive: boolean;
+    chanel: string;
     profile: any;
 
     constructor(obj?: any) {
@@ -12,6 +14,8 @@ export class User {
         this.email = obj ? obj.email : '';
         this.password = obj ? obj.password : '';
         this.loggedIn = obj ? obj.loggedIn : false; 
+        this.isActive = obj ? obj.isActive : false;
+        this.chanel = obj ? obj.chanel : '';
         this.profile = obj ? obj.profile : '';
     }
 
@@ -22,6 +26,8 @@ export class User {
             email: this.email,
             password: this.password,
             loggedIn: this.loggedIn,
+            isActive: this.isActive,
+            chanel: this.chanel,
             profile: this.profile
         };
     }
