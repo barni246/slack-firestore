@@ -20,10 +20,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { AccountProfileComponent } from './account-profile/account-profile.component';
 import { LoginComponent } from './login/login.component';
 import { MainpageComponent } from './mainpage/mainpage.component';
-
-import { AngularFireModule } from '@angular/fire/compat'
-import { AngularFireStorageModule } from '@angular/fire/compat/storage'
-
+import { SendLinkToUserComponent } from './send-link-to-user/send-link-to-user.component';
 
 
 @NgModule({
@@ -32,7 +29,8 @@ import { AngularFireStorageModule } from '@angular/fire/compat/storage'
     AccountComponent,
     AccountProfileComponent,
     LoginComponent,
-    MainpageComponent
+    MainpageComponent,
+    SendLinkToUserComponent
   ],
   imports: [
     BrowserModule,

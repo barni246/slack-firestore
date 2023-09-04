@@ -1,0 +1,34 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-send-link-to-user',
+  templateUrl: './send-link-to-user.component.html',
+  styleUrls: ['./send-link-to-user.component.scss']
+})
+export class SendLinkToUserComponent {
+
+
+  email: string;
+
+  constructor() { }
+
+ async sendEmail() {
+ const form = document.createElement('form');
+    form.setAttribute('method', 'POST');
+    form.setAttribute('action', 'https://barnabas-gonda.de/message/send_link.php');
+
+    const input = document.createElement('input');
+    input.setAttribute('type', 'hidden');
+    input.setAttribute('name', 'email');
+    input.setAttribute('value', this.email);
+
+    form.appendChild(input);
+    document.body.appendChild(form);
+    
+    form.submit();
+    
+  }
+
+ 
+
+}

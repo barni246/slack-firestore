@@ -84,13 +84,13 @@
                 <img src="./assets/img/lock.png">
             </div>
 
-            <button (click)="login()" class="login-btn" type="submit">Anmelden</button>
+            <button  [routerLink]="'/main'" (click)="login()" class="login-btn" type="submit">Anmelden</button>
             <button class="guest-login-btn">Gäste-Login</button>
 
         </form>
 
 
-        <div class="password-forgot">Passwort vergessen ?</div>
+        <div [routerLink]="'/send-link'" class="password-forgot">Passwort vergessen ?</div>
 
         <img class="oder" src="./assets/img/oder.png">
         <img class="google-login" src="./assets/img/google-login.png">

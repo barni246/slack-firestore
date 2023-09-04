@@ -161,7 +161,7 @@ export class AccountComponent implements OnInit {
     // console.log('Anzahl der Benutzer:', Number(await this.getNumberOfUsers()));
     // this.numberOfUsers = Number(await this.getNumberOfUsers());
     // console.log('Slack-Benutzer: ',this.numberOfUsers);
-
+    
 
   }
 
@@ -203,6 +203,7 @@ export class AccountComponent implements OnInit {
     } catch (error) {
       console.error('Fehler beim Abrufen der Benutzerdaten:', error);
     }
+    //this.accountService.getLoggedUsers();
   }
 
 
