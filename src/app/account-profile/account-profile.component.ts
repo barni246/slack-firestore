@@ -94,13 +94,43 @@ export class AccountProfileComponent implements OnInit {
 
 
 
+  async chooseAvatar(i: any) {
+    try {
+      // Annahme: this.avatars ist eine Liste von Dateinamen in assets/img/
+      const fileName = this.avatars[i];
+      const userId = this.accountService.currentUser[0]['userId'];
+      const filePath = `${userId}/${fileName}`;
+      const fileRef = ref(this.storage, filePath); // Verwende ref aus Firebase Storage
 
-  chooseAvatar(i: any) {
-    this.imagePath = `./assets/img/${this.avatars[i]}`;
-    this.filePath = this.imagePath;
-    const fileRef = ref(this.storage, this.avatars[i]);
-    uploadBytesResumable(fileRef, this.filePath);
+      // Lade das Bild aus dem lokalen assets-Ordner
+      const imageBlob = await fetch(`./assets/img/${fileName}`).then((response) => response.blob());
+
+      // Lade das Bild in Firebase Storage hoch
+      const uploadTask = uploadBytesResumable(fileRef, imageBlob);
+      await uploadTask;
+
+      // Hole die herunterladbare URL des hochgeladenen Bildes
+      this.imagePath = await getDownloadURL(fileRef);
+
+      // Speichere die Bild-URL in deinem Service (z. B. accountService)
+      this.accountService.imagePathService = this.imagePath;
+
+      console.log('Bild-URL:', this.imagePath);
+      console.log('Bild-URL als profile in Firestore:', this.user.profile);
+    } catch (error) {
+      console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
+    }
   }
+
+
+
+
+  // chooseAvatar(i: any) {
+  //   this.imagePath = `./assets/img/${this.avatars[i]}`;
+  //   this.filePath = this.imagePath;
+  //   const fileRef = ref(this.storage, this.avatars[i]);
+  //   uploadBytesResumable(fileRef, this.filePath);
+  // }
 
 
 

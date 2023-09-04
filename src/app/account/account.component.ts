@@ -136,32 +136,32 @@ export class AccountComponent implements OnInit {
   }
 
 
-  //  async getUsers() {
-  //    const collRef = collection(this.firestore, "user");
+    async getUsersFirestore() {
+      const collRef = collection(this.firestore, "user");
 
-  //    // Rufe alle Dokumente in der Sammlung "user" ab und warte auf das Ergebnis
-  //    const querySnapshot = await getDocs(collRef);
+      // Rufe alle Dokumente in der Sammlung "user" ab und warte auf das Ergebnis
+      const querySnapshot = await getDocs(collRef);
 
-  //    // Durchlaufe jedes Dokument in der Abfrageergebnis-Sammlung
-  //    querySnapshot.forEach((doc) => {
-  //      // Rufe die Benutzerdaten aus dem aktuellen Dokument ab und interpretiere sie als "User"-Objekt
-  //      const userData = doc.data() as User;
+      // Durchlaufe jedes Dokument in der Abfrageergebnis-Sammlung
+      querySnapshot.forEach((doc) => {
+        // Rufe die Benutzerdaten aus dem aktuellen Dokument ab und interpretiere sie als "User"-Objekt
+        const userData = doc.data() as User;
 
-  //      // Rufe die eindeutige ID des aktuellen Dokuments ab
-  //      const documentId = doc.id;
+        // Rufe die eindeutige ID des aktuellen Dokuments ab
+        const documentId = doc.id;
 
-  //      // Gib die eindeutige ID und die Benutzerdaten auf der Konsole aus
-  //      console.log('Dokument ID:', documentId);
-  //      console.log('User Data:', userData);
-  //    });
+        // Gib die eindeutige ID und die Benutzerdaten auf der Konsole aus
+        console.log('Dokument ID:', documentId);
+        console.log('User Data:', userData);
+      });
 
-  //    //console.log('ennyi felhasznalo van: ', (await this.getNumberOfUsers()).toString());
-  //   // console.log('Anzahl der Benutzer:', Number(await this.getNumberOfUsers()));
-  //  // this.numberOfUsers = Number(await this.getNumberOfUsers());
-  //  // console.log('Slack-Benutzer: ',this.numberOfUsers);
+      //console.log('ennyi felhasznalo van: ', (await this.getNumberOfUsers()).toString());
+     // console.log('Anzahl der Benutzer:', Number(await this.getNumberOfUsers()));
+    // this.numberOfUsers = Number(await this.getNumberOfUsers());
+    // console.log('Slack-Benutzer: ',this.numberOfUsers);
 
 
-  //  }
+    }
 
 
 
