@@ -22,6 +22,11 @@ import { LoginComponent } from './login/login.component';
 import { MainpageComponent } from './mainpage/mainpage.component';
 import { SendLinkToUserComponent } from './send-link-to-user/send-link-to-user.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
+import { MainpageHeaderComponent } from './mainpage-header/mainpage-header.component';
+import { MainpageThreadsComponent } from './mainpage-threads/mainpage-threads.component';
+import { MainpageChatComponent } from './mainpage-chat/mainpage-chat.component';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
 
 
 @NgModule({
@@ -32,7 +37,10 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
     LoginComponent,
     MainpageComponent,
     SendLinkToUserComponent,
-    ResetPasswordComponent
+    ResetPasswordComponent,
+    MainpageHeaderComponent,
+    MainpageThreadsComponent,
+    MainpageChatComponent
   ],
   imports: [
     BrowserModule,
@@ -42,6 +50,8 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
     MatButtonModule,
     MatIconModule,
     MatCheckboxModule,
+    MatSidenavModule,
+    MatToolbarModule,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),

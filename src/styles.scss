@@ -9,6 +9,7 @@ body {
 body {
     margin: 0;
     font-family: 'Nunito', sans-serif !important;
+    overflow: hidden;
 }
 
 .flex-center {
@@ -89,6 +90,14 @@ body {
     margin-bottom: 20px;
 }
 
+.mr-20 {
+    margin-right: 20px;
+}
+
+.g-5 {
+    gap: 5px;
+}
+
 .g-10 {
     gap: 10px;
 }
@@ -106,6 +115,12 @@ h2 {
     font-weight: 700 !important;
     font-family: 'Nunito', sans-serif !important;
     margin: 0 !important;
+}
+
+b {
+    font-size: 28px;
+    font-weight: 800;
+    margin-right: 10px;
 }
 
 .btn-container {
@@ -149,4 +164,33 @@ h2 {
         background-color: #444DF2;
         color: white;
     }
+}
+
+::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: transparent;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollable-container {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.scrollable-container::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.close-icon {
+    top: 40px;
+    right: 40px;
+    z-index: 10;
 }

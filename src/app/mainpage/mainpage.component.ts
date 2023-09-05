@@ -1,65 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
+import { MatSidenav } from '@angular/material/sidenav';
 
 @Component({
   selector: 'app-mainpage',
   templateUrl: './mainpage.component.html',
-  styleUrls: ['./mainpage.component.scss']
+  styleUrls: ['./mainpage.component.scss'],
 })
 export class MainpageComponent {
+  @ViewChild('leftSidenav') leftSidenav!: MatSidenav;
+  @ViewChild('rightSidenav') rightSidenav!: MatSidenav;
 
-  showLogoutPopup: boolean = false;
-  showProfilePopup: boolean = false;
-  showEditProfile: boolean = false;
-  hoveringIcon: boolean = false;
-
-
-  /**
-   * Toggles the visibility of the logout popup.
-   */
-  toggleLogoutPopup(): void {
-    this.showLogoutPopup = !this.showLogoutPopup;
+  toggleLeftSidenav() {
+    this.leftSidenav.toggle();
   }
 
-
-  /**
-  * Closes the logout popup and resets the state of the edit profile flag.
-  */
-  closeLogoutPopup(): void {
-    this.showLogoutPopup = false;
-    this.showEditProfile = false;
+  toggleRightSidenav() {
+    this.rightSidenav.toggle();
   }
-
-
-  /**
-   * Toggles the visibility of the profile information popup.
-   */
-  toggleProfilePopup(): void {
-    this.showProfilePopup = !this.showProfilePopup;
-  }
-
-
-  /**
-   * Closes the profile information popup.
-   */
-  closeProfilePopup(): void {
-    this.showProfilePopup = false;
-  }
-
-
-  /**
-   * Toggles the edit profile mode.
-   */
-  toggleEditProfile(): void {
-    this.showEditProfile = !this.showEditProfile;
-  }
-
-  saveEditedUserInformation() {
-    /// firebase save
-    this.toggleEditProfile();
-  }
-
-  logoutUser() {
-    // login out
-  }
-
 }
