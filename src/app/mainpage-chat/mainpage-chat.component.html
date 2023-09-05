@@ -23,7 +23,7 @@
         <div class="message-date-line"></div>
     </div>
 
-    <div class="main-thread-container d-flex ai-start g-20">
+    <div class="main-thread-container d-flex ai-start g-20" (click)="openThreads()">
         <img class="thread-avatar" src="assets/img/avatar_small.png">
         <div class="d-flex f-column g-10">
             <div>
@@ -47,7 +47,7 @@
         <div class="message-date-line"></div>
     </div>
 
-    <div class="main-thread-container d-flex ai-start g-20 thread-container-reverse">
+    <div class="main-thread-container d-flex ai-start g-20 thread-container-reverse" (click)="openThreads()">
         <img class="thread-avatar" src="assets/img/avatar_small.png">
         <div class="d-flex f-column g-10 thread-creator-reverse">
             <div class="d-flex thread-message-box-reverse">

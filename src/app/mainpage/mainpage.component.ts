@@ -17,4 +17,8 @@ export class MainpageComponent {
   toggleRightSidenav() {
     this.rightSidenav.toggle();
   }
+
+  openRightSidenav() {
+    this.rightSidenav.open();
+  }
 }

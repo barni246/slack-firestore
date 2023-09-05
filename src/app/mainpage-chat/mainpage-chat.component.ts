@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -6,8 +6,14 @@ import { Component } from '@angular/core';
   styleUrls: ['./mainpage-chat.component.scss']
 })
 export class MainpageChatComponent {
+  @Output() openEvent = new EventEmitter<void>();
+
   hoverPlusIcon: boolean = false;
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
   hoverAddClientIcon: boolean = false;
+
+  openThreads() {
+    this.openEvent.emit();
+  }
 }
