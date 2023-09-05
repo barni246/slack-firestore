@@ -36,7 +36,6 @@ export class AccountComponent implements OnInit {
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
   isChecked: boolean = false;
   uID: any;
-  numberOfUsers: number;
 
   @ViewChild('accountForm', { static: false }) accountForm: NgForm;
 
@@ -109,17 +108,14 @@ export class AccountComponent implements OnInit {
     this.accountService.isIntro = false;
   }
 
+  
   async saveUser(userForm: NgForm) {
     if (this.isName &&
       !this.isEmailExist &&
       !this.isPasswordExist) {
       const collRef = collection(this.firestore, "users");
       const newUserDocRef = doc(collRef);
-
-      console.log('this.user.userId', this.user.userId);
-
       await setDoc(newUserDocRef, {
-        userId: this.numberOfUsers,
         name: this.user.name,
         email: this.user.email,
         password: this.user.password,
@@ -161,7 +157,7 @@ export class AccountComponent implements OnInit {
     // console.log('Anzahl der Benutzer:', Number(await this.getNumberOfUsers()));
     // this.numberOfUsers = Number(await this.getNumberOfUsers());
     // console.log('Slack-Benutzer: ',this.numberOfUsers);
-    
+
 
   }
 
@@ -208,51 +204,7 @@ export class AccountComponent implements OnInit {
 
 
 
-
-  //  async getNumberOfUsers(): Promise<void> {
-  //   const collRef = collection(this.firestore, 'user');
-  //   const q = query(collRef);
-
-  //   try {
-  //     const querySnapshot: QuerySnapshot<any> = await getDocs(q);
-  //     const numDocuments: number = querySnapshot.size;
-  //     console.log('Anzahl der Dokumente in der "user"-Sammlung:', numDocuments);
-  //   } catch (error) {
-  //     console.error('Fehler beim Abrufen der Dokumente:', error);
-  //   }
-  // }
-
-
-
-  async getNumberOfUsers(): Promise<number> {
-    const collRef = collection(this.firestore, 'user');
-    const q = query(collRef);
-
-    try {
-      const querySnapshot: QuerySnapshot<any> = await getDocs(q);
-      const numDocuments: number = querySnapshot.size;
-      console.log('Anzahl der Dokumente in der "user"-Sammlung:', numDocuments);
-      this.uID = numDocuments;
-
-
-      return numDocuments;
-    } catch (error) {
-      console.error('Fehler beim Abrufen der Dokumente:', error);
-      return -1;
-    }
-
-  }
-
-
-  async barni() {
-    this.numberOfUsers = Number(await this.getNumberOfUsers());
-  }
-
-
-
-
   async checkUserEmail() {
-    this.barni();
     const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isEmailExist = querySnapshot.docs.some((doc) => {
@@ -294,11 +246,9 @@ export class AccountComponent implements OnInit {
   }
 
 
-
   saveCurrentUser() {
 
     let currentUser = {
-      userId: this.numberOfUsers,
       name: this.user.name,
       email: this.user.email,
       password: this.user.password

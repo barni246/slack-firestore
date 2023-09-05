@@ -1,5 +1,5 @@
 export class User {
-    userId: any; 
+   // userId: any; 
     name: string;
     email: string;
     password: string;
@@ -9,7 +9,7 @@ export class User {
     profile: any;
 
     constructor(obj?: any) {
-        this.userId = obj ? obj.userId : ''; 
+       // this.userId = obj ? obj.userId : ''; 
         this.name = obj ? obj.name : '';
         this.email = obj ? obj.email : '';
         this.password = obj ? obj.password : '';
@@ -21,7 +21,7 @@ export class User {
 
     public toJSON() {
         return {
-            userId: this.userId, 
+            //userId: this.userId, 
             name: this.name,
             email: this.email,
             password: this.password,
