@@ -21,7 +21,7 @@ export class AccountServiceService {
 
 
   // async getLoggedUsers() {
-  //   const collRef = collection(this.firestore, "user");
+  //   const collRef = collection(this.firestore, "users");
   
   //   try {
   //     // Führe eine Abfrage durch, um nur Dokumente mit isLogged === true zu erhalten
@@ -45,7 +45,7 @@ export class AccountServiceService {
 
 
   async getLoggedUsers() {
-    const collRef = collection(this.firestore, "user");
+    const collRef = collection(this.firestore, "users");
     const loggedUsers: User[] = []; // Ein Array für die eingeloggten Benutzer
   
     try {

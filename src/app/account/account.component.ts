@@ -113,7 +113,7 @@ export class AccountComponent implements OnInit {
     if (this.isName &&
       !this.isEmailExist &&
       !this.isPasswordExist) {
-      const collRef = collection(this.firestore, "user");
+      const collRef = collection(this.firestore, "users");
       const newUserDocRef = doc(collRef);
 
       console.log('this.user.userId', this.user.userId);
@@ -139,7 +139,7 @@ export class AccountComponent implements OnInit {
 
 
   async getUsersFirestore() {
-    const collRef = collection(this.firestore, "user");
+    const collRef = collection(this.firestore, "users");
 
     // Rufe alle Dokumente in der Sammlung "user" ab und warte auf das Ergebnis
     const querySnapshot = await getDocs(collRef);
@@ -170,7 +170,7 @@ export class AccountComponent implements OnInit {
 
 
   async getUsers() {
-    const collRef = collection(this.firestore, "user");
+    const collRef = collection(this.firestore, "users");
 
     try {
       // Führe eine Abfrage durch, um nur Dokumente mit userId === 5 zu erhalten
@@ -253,7 +253,7 @@ export class AccountComponent implements OnInit {
 
   async checkUserEmail() {
     this.barni();
-    const collRef = collection(this.firestore, "user");
+    const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isEmailExist = querySnapshot.docs.some((doc) => {
       const userData = doc.data() as User;
@@ -269,7 +269,7 @@ export class AccountComponent implements OnInit {
 
 
   async checkUserPassword() {
-    const collRef = collection(this.firestore, "user");
+    const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isPasswordExist = querySnapshot.docs.some((doc) => {
       const userData = doc.data() as User;

@@ -32,7 +32,7 @@ export class LoginComponent {
     if (email && password) {
       // Überprüfen, ob beide Eingabefelder ausgefüllt sind
 
-      const collRef = collection(this.firestore, "user");
+      const collRef = collection(this.firestore, "users");
       const querySnapshot = await getDocs(collRef);
   
       let userFound = false; // Eine Flagge, um zu überprüfen, ob der Benutzer gefunden wurde
