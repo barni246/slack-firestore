@@ -13,6 +13,7 @@ export class LoginComponent {
   isIntro = true;
   user = new User();
   firestore: Firestore = inject(Firestore);
+
   constructor(public accountService: AccountServiceService) {
     this.isIntro = accountService.isIntro;
    //this.accountService.getLoggedUsers();
@@ -21,9 +22,6 @@ export class LoginComponent {
   checkIntro() {
     this.isIntro = false;
   }
-
-
-
 
   async login() {
     const email = this.user.email; // E-Mail-Adresse aus dem Eingabefeld
@@ -80,6 +78,4 @@ export class LoginComponent {
       console.log('Bitte füllen Sie beide Eingabefelder aus.');
     }
   }
-  
-
 }

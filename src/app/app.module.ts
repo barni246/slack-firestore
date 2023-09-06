@@ -27,6 +27,7 @@ import { MainpageThreadsComponent } from './mainpage-threads/mainpage-threads.co
 import { MainpageChatComponent } from './mainpage-chat/mainpage-chat.component';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { LoginGoogleComponent } from './login-google/login-google.component';
 
 
 @NgModule({
@@ -40,7 +41,8 @@ import { MatToolbarModule } from '@angular/material/toolbar';
     ResetPasswordComponent,
     MainpageHeaderComponent,
     MainpageThreadsComponent,
-    MainpageChatComponent
+    MainpageChatComponent,
+    LoginGoogleComponent
   ],
   imports: [
     BrowserModule,
