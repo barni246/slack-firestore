@@ -18,6 +18,9 @@ export class SendLinkToUserComponent {
 
 
   async sendEmail() {
+    this.accountService.emailResetPassword = this.email;
+    console.log('send-link-to-user',this.accountService.emailResetPassword);
+    
     const form = document.createElement('form');
     form.setAttribute('method', 'POST');
     form.setAttribute('action', 'https://barnabas-gonda.de/message/send_link.php');

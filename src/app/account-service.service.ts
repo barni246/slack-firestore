@@ -14,8 +14,12 @@ export class AccountServiceService {
   imagePathService: any;
   loggedInUsers = [];
   firestore: Firestore = inject(Firestore);
+  emailResetPassword ='';
 
-
+getEmail() {
+  console.log('service klasse',this.emailResetPassword);
+  
+}
 
   // async getLoggedUsers() { 
   //     const collRef = collection(this.firestore, "users");
