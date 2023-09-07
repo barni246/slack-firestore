@@ -1,7 +1,10 @@
 
-<div class="profile-cont">
+<div  class="profile-cont">
 
-  <div  class="logo-img-cont-always">
+  <img [class.account-created-animation]="isCreated" class="account-created-image"  src="./assets/img/account-created.png">
+
+
+  <div  [class.profile-cont-opacity]="isCreated" class="logo-img-cont-always">
     <img src="./assets/img/logo-intro.png">
     <div class="title">DABubble</div>
 </div>
@@ -13,7 +16,7 @@
 
 
 
-<mat-card>
+<mat-card  [class.profile-cont-opacity]="isCreated">
   <mat-card-header>
     <mat-card-title>Wähle deinen Avatar</mat-card-title>
    
@@ -36,7 +39,7 @@
 </div>
 
 
-  <button  (click)="checkIntro()" [routerLink]="'/'" class="weiter-btn">Weiter</button>
+  <button  (click)="checkIntro()"  class="weiter-btn">Weiter</button>
 </mat-card>
 
  <div style="position: absolute; right: 30px; top: 30px; cursor: pointer; border: 2px red solid;" 

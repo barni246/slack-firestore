@@ -3,6 +3,7 @@ import { AccountServiceService } from '../account-service.service';
 import { Location } from '@angular/common';
 import { User } from 'src/models/user.class';
 import { getDownloadURL, getStorage, ref, uploadBytesResumable } from "firebase/storage";
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -16,7 +17,7 @@ export class AccountProfileComponent implements OnInit {
   private storage = getStorage();
   // private storageFB: FirebaseStorage
   filePath: any;
-
+  isCreated = false;
 
 
   avatars: any = [
@@ -29,7 +30,7 @@ export class AccountProfileComponent implements OnInit {
   name: string = '';
 
   constructor(private accountService: AccountServiceService,
-    private location: Location) {
+    private location: Location,private router: Router) {
     this.isIntro = accountService.isIntro;
     this.name = this.accountService.currentUser[0].name;
   }
@@ -135,6 +136,11 @@ export class AccountProfileComponent implements OnInit {
 
 
   checkIntro() {
+    this.isCreated = true;
+    setTimeout(() => {
+      this.isCreated = false;
+      this.router.navigate(['/']);
+    }, 1000);
     this.sendingForm();
     this.accountService.currentUser = [];
     this.accountService.currentBoolean = [];

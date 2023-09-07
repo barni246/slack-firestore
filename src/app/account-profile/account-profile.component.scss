@@ -9,6 +9,10 @@
     position: relative;
 }
 
+.profile-cont-opacity {
+    opacity: 0.7;
+}
+
 
 mat-card {
     width: 500px;
@@ -153,3 +157,33 @@ mat-card-subtitle {
         z-index: 10;
 
 }
+
+
+.account-created-image {
+    position: absolute;
+    bottom: 64px;
+    right: 64px;
+    width: 0;
+    height: 0;
+}
+
+.account-created-animation {
+    animation: account-created 100ms ease-in-out forwards ;
+
+}
+
+
+@keyframes account-created {
+    from {
+        transform: translateX(200px);
+        width: 500px;
+        height: auto;
+    }
+
+    to {
+        transform: translateX(0px);
+        width: 500px;
+        height: auto;
+    }
+}
+   

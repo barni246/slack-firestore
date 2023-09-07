@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-send-link-to-user',
@@ -8,16 +9,21 @@ import { AccountServiceService } from '../account-service.service';
 })
 export class SendLinkToUserComponent {
 
-
+isSent = false;
   email: string;
 
-  constructor(public accountService: AccountServiceService){}
+  constructor(public accountService: AccountServiceService,private router: Router){}
   checkIntro() {
     this.accountService.isIntro = false;
   }
 
 
   async sendEmail() {
+    this.isSent = true;
+    setTimeout(() => {
+      this.isSent = false;
+      this.router.navigate(['/reset-password']);
+    }, 1000);
     this.accountService.emailResetPassword = this.email;
     console.log('send-link-to-user',this.accountService.emailResetPassword);
     

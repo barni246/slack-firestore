@@ -36,6 +36,7 @@ export class AccountComponent implements OnInit {
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
   isChecked: boolean = false;
   uID: any;
+  
 
   @ViewChild('accountForm', { static: false }) accountForm: NgForm;
 

@@ -6,6 +6,40 @@
     width: 100vw;
     max-width: 100%;
     background-color: #ECEEFE;
+    position: relative;
+}
+
+.send-email-opacity {
+    opacity: 0.7;
+}
+
+.email-sent-image {
+    position: absolute;
+    bottom: 64px;
+    right: 64px;
+    width: 0;
+    height: 0;
+    
+}
+
+.email-sent-animation {
+    animation: email-sent 100ms ease-in-out forwards ;
+
+}
+
+
+@keyframes email-sent {
+    from {
+        transform: translateX(200px);
+        width: 500px;
+        height: auto;
+    }
+
+    to {
+        transform: translateX(0px);
+        width: 500px;
+        height: auto;
+    }
 }
 
 mat-card {
@@ -13,7 +47,7 @@ mat-card {
     height: 250px;
     border-radius: 25px;
     justify-content: center;
-   
+
 }
 
 
@@ -21,13 +55,14 @@ mat-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-     gap: 32px;
+    gap: 32px;
 
-     input {
+    input {
         width: 70%;
         height: 30px;
-     }
-     button {
-cursor: pointer;
-     }
+    }
+
+    button {
+        cursor: pointer;
+    }
 }
