@@ -77,8 +77,7 @@ export class AccountProfileComponent implements OnInit {
   async uploadImage(event: any) {
     try {
       const file = event.target.files[0];
-      const userId = this.accountService.currentUser[0]['userId'];
-      const filePath = `${userId}/${file.name}`;
+      const filePath = `${file.name}`;
       const fileRef = ref(this.storage, filePath);
       const uploadTask = uploadBytesResumable(fileRef, file);
       const snapshot = await uploadTask;
@@ -98,8 +97,7 @@ export class AccountProfileComponent implements OnInit {
     try {
       // Annahme: this.avatars ist eine Liste von Dateinamen in assets/img/
       const fileName = this.avatars[i];
-      const userId = this.accountService.currentUser[0]['userId'];
-      const filePath = `${userId}/${fileName}`;
+      const filePath = `${fileName}`;
       const fileRef = ref(this.storage, filePath); // Verwende ref aus Firebase Storage
 
       // Lade das Bild aus dem lokalen assets-Ordner
