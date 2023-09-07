@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Firestore, collection, doc, getDoc, getDocs, setDoc, updateDoc } from '@angular/fire/firestore';
 import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
 import { User } from 'src/models/user.class';
@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
   templateUrl: './login-google.component.html',
   styleUrls: ['./login-google.component.scss']
 })
-export class LoginGoogleComponent implements OnInit {
+export class LoginGoogleComponent implements OnInit, OnDestroy {
   user = new User();
   firestore: Firestore = inject(Firestore);
 
@@ -24,6 +24,7 @@ export class LoginGoogleComponent implements OnInit {
   constructor(private router: Router) { }
 
   ngOnInit(): void {
+    this.initializeGoogleLogin();
     // @ts-ignore
     window.onGoogleLibraryLoad = () => {
       // @ts-ignore
@@ -44,18 +45,27 @@ export class LoginGoogleComponent implements OnInit {
     };
   }
 
+  ngOnDestroy(): void {
+    sessionStorage.removeItem('isRefreshed');
+  }
+
+  initializeGoogleLogin() {
+    if (!sessionStorage.getItem('isRefreshed')) {
+      sessionStorage.setItem('isRefreshed', 'true');
+      window.location.reload();
+    }
+  }
+
   async handleCredentialResponse(response: CredentialResponse) {
     if (!response || typeof response.credential !== 'string') {
       console.error('Invalid JWT token:', response);
       return;
     } else {
       const decodedPayload = this.decodeJWT(response.credential);
-
       this.googleEmail = decodedPayload.email;
       this.googleFirstName = decodedPayload.given_name;
       this.googleLastName = decodedPayload.family_name;
       this.googlePicSrc = decodedPayload.picture;
-
       await this.login();
     }
   }

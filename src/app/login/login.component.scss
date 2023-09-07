@@ -8,8 +8,6 @@
     background: linear-gradient(1.46deg, #313AE6 1.22%, #797EF3 98.76%);
     animation: bg-animation 500ms ease-in-out forwards;
     animation-delay: 1.5s;
-
-
 }
 
 .logo-img-cont-always {
@@ -35,7 +33,6 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-
     }
 
 }
@@ -67,9 +64,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-
     }
-
 }
 
 
@@ -127,17 +122,20 @@
 
 @keyframes container-none {
     0% {
-z-index: 101;
+        z-index: 101;
     }
+
     50% {
-z-index: 101;
+        z-index: 101;
     }
+
     75% {
         z-index: 101;
-            }
+    }
+
     100% {
         z-index: 0;
-            }
+    }
 }
 
 
@@ -206,7 +204,6 @@ z-index: 101;
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: #ECEEFE;
     position: relative;
 }
 
@@ -227,13 +224,11 @@ mat-card-header {
 
 }
 
-mat-card-header-title {
-   
-}
+mat-card-header-title {}
 
 .mat-mdc-card-title {
     margin: 32px !important;
-     text-align: center;
+    text-align: center;
 }
 
 
@@ -325,26 +320,27 @@ form {
     cursor: pointer;
     border-radius: 35px;
     border: 1px transparent solid;
+
     &:hover {
-        border: 1px gray solid; 
+        border: 1px gray solid;
     }
-   
+
 }
 
 .login-btn {
-        padding: 10px 24px;
-        font-size: 18px;
-        border: unset;
-        border-radius: 24px;
-        background-color: #444DF2;
-        color: white;
-        position: absolute;
-        bottom: 32px;
-        left: 100px;
-        cursor: pointer;
-        z-index: 10;
+    padding: 10px 24px;
+    font-size: 18px;
+    border: unset;
+    border-radius: 24px;
+    background-color: #444DF2;
+    color: white;
+    position: absolute;
+    bottom: 32px;
+    left: 100px;
+    cursor: pointer;
+    z-index: 10;
 
-    }
+}
 
 .guest-login-btn {
     padding: 10px 24px;
@@ -371,8 +367,6 @@ form {
 
     div {
         color: #797EF3;
-        cursor: pointer; 
+        cursor: pointer;
     }
 }
-
-

@@ -8,6 +8,14 @@
         .thread-text {
             background-color: white;
         }
+
+        .emoji-box {
+            background-color: white;
+        }
+
+        .add-emoji-box {
+            background-color: white;
+        }
     }
 }
 
@@ -253,4 +261,47 @@
     flex: 1;
     height: 1px;
     background-color: #ADB0D9;
+}
+
+.emoji-section {
+    flex-direction: row;
+    margin-top: -5px;
+
+    img {
+        object-fit: contain;
+        margin-right: 10px;
+    }
+}
+
+.add-emoji {
+    height: 22px;
+    margin-right: 0 !important;
+    filter: brightness(0%);
+}
+
+.add-emoji-box {
+    padding: 4px;
+    padding-left: 6px;
+    padding-bottom: 6px;
+    padding-top: 5px;
+    border-radius: 50px;
+    margin-right: 5px;
+
+    &:hover {
+        background-color: #ECEEFE !important;
+    }
+}
+
+.emoji-box {
+    padding: 4px 8px;
+    border: 1px solid #ADB0D9;
+    border-radius: 50px;
+
+    img {
+        height: 18px;
+    }
+
+    &:hover {
+        border: 1px solid #797EF3;
+    }
 }
