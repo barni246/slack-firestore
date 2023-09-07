@@ -10,6 +10,7 @@ body {
     margin: 0;
     font-family: 'Nunito', sans-serif !important;
     overflow: hidden;
+    background-color: #ECEEFE;
 }
 
 .flex-center {
@@ -68,6 +69,10 @@ body {
 
 .pointer {
     cursor: pointer;
+}
+
+.flex-row-reverse {
+    flex-direction: row-reverse !important;
 }
 
 .w-100 {

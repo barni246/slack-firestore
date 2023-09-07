@@ -16,4 +16,14 @@ export class MainpageChatComponent {
   openThreads() {
     this.openEvent.emit();
   }
+
+  addFilter(event: MouseEvent) {
+    const target = event.target as HTMLImageElement;
+    target.style.filter = 'brightness(100%)';
+  }
+
+  removeFilter(event: MouseEvent) {
+    const target = event.target as HTMLImageElement;
+    target.style.filter = 'brightness(0%)';
+  }
 }
