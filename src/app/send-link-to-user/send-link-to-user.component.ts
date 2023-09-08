@@ -23,7 +23,7 @@ isSent = false;
     setTimeout(() => {
       this.isSent = false;
       this.router.navigate(['/reset-password']);
-    }, 1000);
+    }, 1500);
     this.accountService.emailResetPassword = this.email;
     console.log('send-link-to-user',this.accountService.emailResetPassword);
     

@@ -4,6 +4,7 @@ import { Firestore, collection, doc, getDoc,getDocs, setDoc, DocumentReference, 
 import { User } from 'src/models/user.class';
 import { updateDoc } from 'firebase/firestore';
 import { FormBuilder, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 
 
 
@@ -16,16 +17,28 @@ export class ResetPasswordComponent {
   newPassword: string = '';
   confirmPassword: string = '';
   passwordForm:any;
+  isValid = false;
 
   constructor(public accountService: AccountServiceService,
-    private firestore: Firestore){
+    private firestore: Firestore,private router: Router){
      
+    }
+
+
+    checkIntro() {
+      this.accountService.isIntro = false;
     }
 
 
 
 
     async resetPassword() {
+this.checkIntro();
+      this.isValid = true;
+      setTimeout(() => {
+        this.isValid = false;
+        this.router.navigate(['/']);
+      }, 1500);
       if (this.newPassword !== this.confirmPassword) {
         console.log('Die Passwörter sind nicht gleich!');
         return;
@@ -109,20 +122,6 @@ export class ResetPasswordComponent {
     
     // }
 
-
-
-    
-    
-  
-  
-  
-  
-  
-  
-  
-  checkIntro() {
-    this.accountService.isIntro = false;
-  }
 
 }
 

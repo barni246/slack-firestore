@@ -140,7 +140,7 @@ export class AccountProfileComponent implements OnInit {
     setTimeout(() => {
       this.isCreated = false;
       this.router.navigate(['/']);
-    }, 1000);
+    }, 1500);
     this.sendingForm();
     this.accountService.currentUser = [];
     this.accountService.currentBoolean = [];
