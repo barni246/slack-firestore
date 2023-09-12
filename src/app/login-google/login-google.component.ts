@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 import { Firestore, collection, doc, getDoc, getDocs, setDoc, updateDoc } from '@angular/fire/firestore';
 import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
 import { User } from 'src/models/user.class';
 import { Router } from '@angular/router';
+import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-login-google',
@@ -21,7 +22,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
 
   public clientId = "136417201224-s82t0jk6btp5001rqj6vohm4pkdlfgdn.apps.googleusercontent.com";
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private accountService: AccountServiceService, private ngZone: NgZone) { }
 
   ngOnInit(): void {
     this.initializeGoogleLogin();
@@ -99,12 +100,18 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
         const userDoc = await getDoc(userDocRef);
         const updatedUserData = userDoc.data() as User;
         console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
+
+        /// Probetest
+        this.accountService.currentUser = updatedUserData;
+        this.ngZone.run(() => {
+          this.router.navigate(['/main']);
+        });
       }
     });
     if (!userFound) {
       await this.createNewUserFromGoogleData();
     } else {
-      this.router.navigate(['/main']);
+      // this.router.navigate(['/main']);
     }
   }
 
@@ -130,7 +137,10 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
     const updatedUserData = userDoc.data() as User;
     console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
 
-    this.router.navigate(['/main']);
+    this.accountService.currentUser = updatedUserData;
+    this.ngZone.run(() => {
+      this.router.navigate(['/main']);
+    });
   }
 
   generatePassword() {

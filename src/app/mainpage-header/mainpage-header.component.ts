@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+import { AccountServiceService } from '../account-service.service';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage-header',
@@ -7,6 +9,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class MainpageHeaderComponent {
   @Output() closeEvent = new EventEmitter<void>();
+  currentUser = new User();
 
   showLogoutPopup: boolean = false;
   showProfilePopup: boolean = false;
@@ -16,10 +19,15 @@ export class MainpageHeaderComponent {
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
   hoverAddClientIcon: boolean = false;
+  isSidenavOpen: boolean = true;
 
+  constructor(private accountService: AccountServiceService) {
+    this.currentUser = this.accountService.currentUser;
+  }
 
   closeChannelSection() {
     this.closeEvent.emit();
+    this.isSidenavOpen = !this.isSidenavOpen;
   }
 
   /**

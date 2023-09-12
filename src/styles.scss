@@ -1,4 +1,4 @@
-@import 'assets/fonts.scss' ;
+@import 'assets/fonts.scss';
 
 
 html,
@@ -11,6 +11,7 @@ body {
     font-family: 'Nunito', sans-serif !important;
     overflow: hidden;
     background-color: #ECEEFE;
+    font-size: 18px;
 }
 
 .flex-center {
@@ -93,6 +94,10 @@ body {
 
 .mb-20 {
     margin-bottom: 20px;
+}
+
+.mr-10 {
+    margin-right: 10px;
 }
 
 .mr-20 {
@@ -194,8 +199,26 @@ b {
     height: 0;
 }
 
+textarea {
+    font-family: 'Nunito', sans-serif !important;
+    font-size: 18px;
+}
+
 .close-icon {
-    top: 40px;
-    right: 40px;
+    font-weight: 600;
+    top: 30px;
+    right: 38px;
     z-index: 10;
+    border-radius: 50px;
+    padding: 8px;
+
+    &:hover {
+        background-color: #ECEEFE;
+        color: #797EF3;
+    }
+}
+
+.mdc-dialog__surface {
+    border-radius: 30px !important;
+    padding: 40px;
 }

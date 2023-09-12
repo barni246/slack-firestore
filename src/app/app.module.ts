@@ -27,7 +27,12 @@ import { MainpageThreadsComponent } from './mainpage-threads/mainpage-threads.co
 import { MainpageChatComponent } from './mainpage-chat/mainpage-chat.component';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatDialogModule } from '@angular/material/dialog';
 import { LoginGoogleComponent } from './login-google/login-google.component';
+import { SuccessBannerComponent } from './success-banner/success-banner.component';
+import { DialogMessageReactComponent } from './dialog-message-react/dialog-message-react.component';
+import { MainpageChannelsComponent } from './mainpage-channels/mainpage-channels.component';
+import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-channel.component';
 
 
 @NgModule({
@@ -42,7 +47,11 @@ import { LoginGoogleComponent } from './login-google/login-google.component';
     MainpageHeaderComponent,
     MainpageThreadsComponent,
     MainpageChatComponent,
-    LoginGoogleComponent
+    LoginGoogleComponent,
+    SuccessBannerComponent,
+    DialogMessageReactComponent,
+    MainpageChannelsComponent,
+    DialogAddChannelComponent
   ],
   imports: [
     BrowserModule,
@@ -54,6 +63,7 @@ import { LoginGoogleComponent } from './login-google/login-google.component';
     MatCheckboxModule,
     MatSidenavModule,
     MatToolbarModule,
+    MatDialogModule,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),
