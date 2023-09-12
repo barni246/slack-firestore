@@ -1,8 +1,8 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { User } from 'src/models/user.class';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, getDocs, setDoc } from '@angular/fire/firestore';
-import { updateDoc, doc,  getDoc} from 'firebase/firestore';
+import { updateDoc, doc, getDoc, onSnapshot, addDoc, deleteDoc } from 'firebase/firestore';
 import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
 import { Router } from '@angular/router';
 
@@ -11,11 +11,14 @@ import { Router } from '@angular/router';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   isIntro = true;
   user = new User();
+  isEmailExist: boolean = false;
+  isPasswordExist: boolean = false;
   firestore: Firestore = inject(Firestore);
-
+  isEmailValid: boolean = false;
+  isPasswordValid: boolean = false;
   googleEmail: string;
   googleFirstName: string;
   googleLastName: string;
@@ -27,68 +30,97 @@ export class LoginComponent {
 
   constructor(public accountService: AccountServiceService, private router: Router, private ref: ChangeDetectorRef) {
     this.isIntro = accountService.isIntro;
-   //this.accountService.getLoggedUsers();
   }
+
+
+  ngOnInit(): void {
+    this.getLoggedInUsers();
+    this.initializeFirestoreListener();
+    console.log('this.accountService.usersArray: ', this.accountService.usersArray);
+  }
+
+
 
   checkIntro() {
     this.isIntro = false;
   }
 
-  async login() {
-    const email = this.user.email; // E-Mail-Adresse aus dem Eingabefeld
-    const password = this.user.password; // Passwort aus dem Eingabefeld
-  
-    if (email && password) {
-      // Überprüfen, ob beide Eingabefelder ausgefüllt sind
+  async checkUserEmail() {
+    const collRef = collection(this.firestore, "users");
+    const querySnapshot = await getDocs(collRef);
+    this.isEmailExist = querySnapshot.docs.some((doc) => {
+      const userData = doc.data() as User;
+      return userData.email === this.user.email;
+    });
+    if (this.isEmailExist) {
+      this.isEmailValid = true;
+    } else {
+      this.isEmailValid = false;
+    }
+  }
 
+
+  async checkUserPassword() {
+    const collRef = collection(this.firestore, "users");
+    const querySnapshot = await getDocs(collRef);
+    this.isPasswordExist = querySnapshot.docs.some((doc) => {
+      const userData = doc.data() as User;
+      return userData.password === this.user.password;
+    });
+
+    if (this.isPasswordExist) {
+      this.isPasswordValid = true;
+    } else {
+      this.isPasswordValid = false;
+    }
+  }
+
+
+
+  async login() {
+    const email = this.user.email;
+    const password = this.user.password;
+
+    if (email && password) {
       const collRef = collection(this.firestore, "users");
       const querySnapshot = await getDocs(collRef);
-  
-      let userFound = false; // Eine Flagge, um zu überprüfen, ob der Benutzer gefunden wurde
-  
+
+      let userFound = false;
+
       querySnapshot.forEach(async (queryDocSnapshot) => {
         const userData = queryDocSnapshot.data() as User;
-  
+
         if (userData.email === email) {
-          // Wenn die E-Mail-Adresse in der Datenbank gefunden wurde
           userFound = true;
-  
-          // Überprüfe das Passwort
+
           if (userData.password === password) {
-            // Das Passwort stimmt überein, der Benutzer ist erfolgreich angemeldet
             console.log('Erfolgreich angemeldet:', userData);
-  
-            // Das Firestore-Dokument aktualisieren, um loggedIn auf true zu setzen
-            const userDocRef = doc(this.firestore, 'user', queryDocSnapshot.id);
+
+            const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
             await updateDoc(userDocRef, {
               loggedIn: true
             });
-  
-            // Daten des Benutzers aus Firestore abrufen
+            this.router.navigate(['/main']);
             const userDoc = await getDoc(userDocRef);
             const updatedUserData = userDoc.data() as User;
-  
-            // Ausloggen der Benutzerdaten auf die Konsole ausgeben
             console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
-  
-            // Füge die Benutzerdaten dem JSON-Array in der Serviceklasse hinzu
-           
+
+
           } else {
-            // Das Passwort stimmt nicht überein
             console.log('Falsches Passwort');
           }
         }
       });
-  
+
       if (!userFound) {
-        // Der Benutzer mit der angegebenen E-Mail-Adresse wurde nicht gefunden
         console.log('Benutzer ist nicht vorhanden!');
       }
     } else {
-      // Wenn nicht beide Eingabefelder ausgefüllt sind
       console.log('Bitte füllen Sie beide Eingabefelder aus.');
     }
+
   }
+
 
   initializeGoogleLogin(): void {
     console.log('yes');
@@ -111,7 +143,7 @@ export class LoginComponent {
       // @ts-ignore
       google.accounts.id.prompt((notification: PromptMomentNotification) => { });
     };
-}
+  }
 
   async handleCredentialResponse(response: CredentialResponse) {
     if (!response || typeof response.credential !== 'string') {
@@ -213,4 +245,81 @@ export class LoginComponent {
 
     this.generatedPassword = password.split('').sort(() => 0.5 - Math.random()).join(''); // Shuffle the password
   }
+
+
+
+  async getLoggedInUsers() {
+    const collRef = collection(this.firestore, "users");
+
+    try {
+      const querySnapshot = await getDocs(collRef);
+      querySnapshot.forEach((doc) => {
+        const userData = doc.data() as User;
+        const documentId = doc.id;
+        //console.log('Dokument ID:', documentId);
+        //console.log('User Data:', userData);
+
+        // Überwache Änderungen an der Eigenschaft "loggedIn"
+        const loggedInListener = onSnapshot(doc.ref, (snapshot) => {
+          const loggedInValue = snapshot.data()?.['loggedIn'];
+          if (loggedInValue !== undefined) {
+            if (loggedInValue) {
+              console.log(`Benutzer ${userData.name} ist eingeloggt!`);
+            } else {
+              console.log(`Benutzer ${userData.name} ist ausgeloggt!`);
+
+            }
+          }
+        });
+
+
+      });
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Benutzerdaten:', error);
+    }
+  }
+
+
+
+  initializeFirestoreListener() {
+    const collRef = collection(this.firestore, "users");
+
+    const unsubscribe = onSnapshot(collRef, (snapshot) => {
+      snapshot.docChanges().forEach((change) => {
+        const docData = change.doc.data();
+        const userId = change.doc.id;
+
+        switch (change.type) {
+          case "added":
+            // Wenn ein neues Dokument hinzugefügt wurde
+            this.accountService.usersArray.push({ id: userId, ...docData });
+            break;
+          case "modified":
+            // Wenn ein Dokument geändert wurde
+            const userIndex = this.accountService.usersArray.findIndex((user) => user.id === userId);
+            if (userIndex !== -1) {
+              this.accountService.usersArray[userIndex] = { id: userId, ...docData };
+            }
+            break;
+          case "removed":
+            // Wenn ein Dokument entfernt wurde
+            const removedIndex = this.accountService.usersArray.findIndex((user) => user.id === userId);
+            if (removedIndex !== -1) {
+              this.accountService.usersArray.splice(removedIndex, 1);
+            }
+            break;
+        }
+      });
+    });
+
+    // Rückgabefunktion, um den Echtzeit-Listener später zu deaktivieren
+    return unsubscribe;
+  }
+
+
+
+
+
+
+
 }

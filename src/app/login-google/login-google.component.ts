@@ -113,16 +113,17 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
 
     const collRef = collection(this.firestore, "users");
     const newUserDocRef = doc(collRef);
+    const fullName = `${this.googleFirstName} ${this.googleLastName}`;
     await setDoc(newUserDocRef, {
+      id:this.googleEmail,
       email: this.googleEmail,
-      firstName: this.googleFirstName,
-      lastName: this.googleLastName,
+      name: fullName,
       password: this.generatedPassword,
-      picSrc: this.googlePicSrc,
-      loggedIn: false,
+      avatarSrc: this.googlePicSrc,
+      loggedIn: true,
       isActive: false,
-      // chanel: '',
-      // profile: this.accountService.imagePathService
+      friends: [],
+      channels: []
     });
 
     const userDoc = await getDoc(newUserDocRef);
