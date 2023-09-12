@@ -18,7 +18,7 @@ export class MainpageChannelsComponent {
 
   unsubChannels: Unsubscribe;
 
-  constructor(private accountService: AccountServiceService, private channelService: ChannelServiceService, public dialog: MatDialog) {
+  constructor(public accountService: AccountServiceService, private channelService: ChannelServiceService, public dialog: MatDialog) {
     this.currentUser = this.accountService.currentUser;
     const channelCollection = collection(this.firestore, 'channels');
     this.unsubChannels = onSnapshot(channelCollection, (channel) => {

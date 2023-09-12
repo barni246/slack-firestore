@@ -49,10 +49,18 @@
                 <div class="p-relative mr-20 d-flex">
                     <img class="friends-avatar" src="assets/img/avatar_small.png">
                 </div>
-                <span class="font-adjust">{{ currentUser.name }} (Du)</span>
+                <span class="font-adjust">{{ this.accountService.getLoggedInUser() }} (Du)</span>
             </div>
         </div>
-        <div class="friends-section d-flex">
+        <div class="friends-section d-flex" *ngFor="let loggedInUser of this.accountService.firestoreLoggedInUsers">
+            <div class="d-flex ai-center friend-box pointer">
+                <div class="p-relative mr-20 d-flex">
+                    <img class="friends-avatar" src="assets/img/avatar_small.png">
+                </div>
+                <span class="font-adjust">{{ loggedInUser }}</span>
+            </div>
+        </div>
+        <!-- <div class="friends-section d-flex">
             <div class="d-flex ai-center friend-box pointer">
                 <div class="p-relative mr-20 d-flex">
                     <img class="friends-avatar" src="assets/img/avatar_small.png">
@@ -67,14 +75,6 @@
                 </div>
                 <span class="font-adjust">Vorname Name</span>
             </div>
-        </div>
-        <div class="friends-section d-flex">
-            <div class="d-flex ai-center friend-box pointer">
-                <div class="p-relative mr-20 d-flex">
-                    <img class="friends-avatar" src="assets/img/avatar_small.png">
-                </div>
-                <span class="font-adjust">Vorname Name</span>
-            </div>
-        </div>
+        </div> -->
     </div>
 </div>

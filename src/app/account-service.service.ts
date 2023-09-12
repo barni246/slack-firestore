@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { Firestore } from '@angular/fire/firestore';
+import { user } from '@angular/fire/auth';
+import { Firestore, onSnapshot } from '@angular/fire/firestore';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Subject } from 'rxjs';
 import { User } from 'src/models/user.class';
@@ -16,9 +17,11 @@ export class AccountServiceService {
   firestore: Firestore = inject(Firestore);
   emailResetPassword = '';
   usersArray = [];
+  firestoreLoggedInUsers:any = [];
 
   private loggedInUser: User | null = null;
   private localStorageKey = 'loggedInUser';
+  getLoggedInUserName:string;
 
 
   constructor() {
@@ -26,6 +29,7 @@ export class AccountServiceService {
     if (storedUser) {
       this.loggedInUser = JSON.parse(storedUser);
     }
+    this.getLoggedInUsers();
   }
 
 
@@ -56,6 +60,35 @@ getEmail() {
   setMeinBoolean(value: boolean) {   // Wenn die Variable true ist, wird <form> gesendet
     this.meinBooleanSubject.next(value);
   }
+
+
+  async getLoggedInUsers() {   // Test
+    const collRef = collection(this.firestore, "users");
+
+    try {
+      const querySnapshot = await getDocs(collRef);
+      querySnapshot.forEach((doc) => {
+        const userData = doc.data() as User;
+        const documentId = doc.id;
+        const loggedInListener = onSnapshot(doc.ref, (snapshot) => {
+          const loggedInValue = snapshot.data()?.['loggedIn'];
+          const loggedInName = snapshot.data();
+          if (loggedInValue !== undefined) {
+            if (loggedInValue && userData.name !== this.getLoggedInUser()) {
+             this.firestoreLoggedInUsers.push(userData.name);
+              this.getLoggedInUserName = userData.name;
+            } else {
+            }
+          }
+
+        });
+      });
+
+    } catch (error) {
+      //console.error('Fehler beim Abrufen der Benutzerdaten:', error);
+    }
+  }
+
 
 }
 
