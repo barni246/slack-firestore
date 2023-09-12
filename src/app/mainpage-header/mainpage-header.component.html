@@ -31,7 +31,7 @@
                 <img class="avatar-big mt-40 mb-40" src="assets/img/avatar_big.png">
 
                 <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
-                    <span class="name">{{ currentUser.name }}</span>
+                    <span class="name">{{ this.accountService.getLoggedInUser() }}</span>
                     <a class="pointer" (click)="toggleEditProfile()">Bearbeiten</a>
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-30">
@@ -40,7 +40,7 @@
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-40">
                     <img src="assets/img/icons/email.png">
-                    <span>E-Mail-Adresse</span>
+                    <span>{{this.accountService.loggedInUser.email}}</span>
                 </div>
                 <span *ngIf="!showEditProfile" class="popup-email mt-30">{{ currentUser.email }}</span>
 

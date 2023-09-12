@@ -17,11 +17,11 @@ export class AccountServiceService {
   firestore: Firestore = inject(Firestore);
   emailResetPassword = '';
   usersArray = [];
-  firestoreLoggedInUsers:any = [];
+  firestoreLoggedInUsers: any = [];
 
-  private loggedInUser: User | null = null;
-  private localStorageKey = 'loggedInUser';
-  getLoggedInUserName:string;
+  loggedInUser: User | null = null;
+  localStorageKey = 'loggedInUser';
+  getLoggedInUserName: string;
 
 
   constructor() {
@@ -48,7 +48,7 @@ export class AccountServiceService {
   }
 
 
-getEmail() {
+  getEmail() {
     console.log('service klasse', this.emailResetPassword);
 
   }
@@ -75,7 +75,7 @@ getEmail() {
           const loggedInName = snapshot.data();
           if (loggedInValue !== undefined) {
             if (loggedInValue && userData.name !== this.getLoggedInUser()) {
-             this.firestoreLoggedInUsers.push(userData.name);
+              this.firestoreLoggedInUsers.push(userData.name);
               this.getLoggedInUserName = userData.name;
             } else {
             }
