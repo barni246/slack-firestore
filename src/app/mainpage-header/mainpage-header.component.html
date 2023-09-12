@@ -15,7 +15,7 @@
     <div class="profile-container d-flex ai-center j-end p-relative pointer">
         <!-- <span class="name">{{ currentUser.name }}</span> -->
         <span class="name">{{ this.accountService.getLoggedInUser() }}</span>
-        <img src="assets/img/avatar_1.png">
+        <img src="{{this.accountService.loggedInUser.avatarSrc}}">
         <mat-icon (click)="$event.stopPropagation(); toggleLogoutPopup()">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
             <div class="logout-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()">
@@ -28,7 +28,7 @@
                 <mat-icon class="close-icon p-absolute pointer" (click)="closeProfilePopup()">close</mat-icon>
                 <span *ngIf="!showEditProfile" class="popup-header-text">Profil</span>
                 <span *ngIf="showEditProfile" class="popup-header-text">Dein Profil bearbeiten</span>
-                <img class="avatar-big mt-40 mb-40" src="assets/img/avatar_big.png">
+                <img class="avatar-big mt-40 mb-40" src="{{this.accountService.loggedInUser.avatarSrc}}">
 
                 <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
                     <span class="name">{{ this.accountService.getLoggedInUser() }}</span>
