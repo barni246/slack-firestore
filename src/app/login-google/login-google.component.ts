@@ -100,6 +100,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
         const userDoc = await getDoc(userDocRef);
         const updatedUserData = userDoc.data() as User;
         console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
+        this.accountService.setLoggedInUser(updatedUserData);
 
         /// Probetest
         this.accountService.currentUser = updatedUserData;
