@@ -90,6 +90,7 @@ export class LoginComponent implements OnInit {
             const userDoc = await getDoc(userDocRef);
             const updatedUserData = userDoc.data() as User;
             console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
+            this.accountService.setLoggedInUser(updatedUserData);
 
 
           } else {

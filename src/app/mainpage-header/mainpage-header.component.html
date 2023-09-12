@@ -13,7 +13,8 @@
         </div>
     </div>
     <div class="profile-container d-flex ai-center j-end p-relative pointer">
-        <span class="name">{{ currentUser.name }}</span>
+        <!-- <span class="name">{{ currentUser.name }}</span> -->
+        <span class="name">{{ this.accountService.getLoggedInUser() }}</span>
         <img src="assets/img/avatar_1.png">
         <mat-icon (click)="$event.stopPropagation(); toggleLogoutPopup()">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">

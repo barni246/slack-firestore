@@ -14,15 +14,42 @@ export class AccountServiceService {
   imagePathService: any;
   loggedInUsers = [];
   firestore: Firestore = inject(Firestore);
-  emailResetPassword ='';
+  emailResetPassword = '';
   usersArray = [];
 
-getEmail() {
-  console.log('service klasse',this.emailResetPassword);
-  
-}
+  private loggedInUser: User | null = null;
+  private localStorageKey = 'loggedInUser';
 
-  
+
+  constructor() {
+    const storedUser = localStorage.getItem(this.localStorageKey);
+    if (storedUser) {
+      this.loggedInUser = JSON.parse(storedUser);
+    }
+  }
+
+
+  setLoggedInUser(user: User) {
+    this.loggedInUser = user;
+    localStorage.setItem(this.localStorageKey, JSON.stringify(user));
+  }
+
+  getLoggedInUser() {
+    return this.loggedInUser.name;
+  }
+
+  clearLoggedInUser() {
+    this.loggedInUser = null;
+    localStorage.removeItem(this.localStorageKey);
+  }
+
+
+getEmail() {
+    console.log('service klasse', this.emailResetPassword);
+
+  }
+
+
 
   private meinBooleanSubject = new Subject<boolean>();  // Wenn die Variable true ist, wird <form> gesendet
   meinBoolean$ = this.meinBooleanSubject.asObservable();  // Wenn die Variable true ist, wird <form> gesendet
