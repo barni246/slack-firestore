@@ -42,5 +42,47 @@
     width: 350px;
     background-color: white;
     border-radius: 30px;
+    position: relative;
+    display: flex;
     margin-left: 20px;
+}
+
+.toggle-sidenav-container {
+    position: absolute;
+    left: 0;
+    bottom: 50px;
+    z-index: 99;
+    background-color: white;
+    border-radius: 50px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border: 1px solid grey;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    gap: 20px;
+    padding: 30px 15px;
+    -webkit-box-shadow: -2px 0px 7px 0px rgba(0, 0, 0, 0.25);
+    box-shadow: -2px 0px 7px 0px rgba(0, 0, 0, 0.25);
+
+    span {
+        text-orientation: mixed;
+        font-size: 18px;
+    }
+
+    .code-symbol {
+        object-fit: contain;
+        transform: rotate(180deg);
+        transition: all 125 ease-in-out;
+
+        &:hover {
+            transform: none;
+        }
+    }
+
+    &:hover {
+        color: #797EF3;
+    }
 }
