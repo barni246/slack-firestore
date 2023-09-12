@@ -18,6 +18,7 @@ export class AccountServiceService {
   emailResetPassword = '';
   usersArray = [];
   firestoreLoggedInUsers: any = [];
+  firestoreLoggedInUsersImage:any = [];
 
   loggedInUser: User | null = null;
   localStorageKey = 'loggedInUser';
@@ -76,6 +77,7 @@ export class AccountServiceService {
           if (loggedInValue !== undefined) {
             if (loggedInValue && userData.name !== this.getLoggedInUser()) {
               this.firestoreLoggedInUsers.push(userData.name);
+              this.firestoreLoggedInUsersImage.push(userData.avatarSrc);
               this.getLoggedInUserName = userData.name;
             } else {
             }
