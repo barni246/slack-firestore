@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, ViewChild} from '@angular/core';
-import { Firestore, collection, doc, getDoc, getDocs, setDoc } from '@angular/fire/firestore';
+import { Component, OnInit, inject, ViewChild } from '@angular/core';
+import { Firestore, addDoc, collection, doc, getDoc, getDocs, setDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { NgForm } from '@angular/forms';
 import { ThemePalette } from '@angular/material/core';
@@ -56,7 +56,7 @@ export class AccountComponent implements OnInit {
   };
 
 
-submitForm() {  // hier wird das Formular gesendet
+  submitForm() {  // hier wird das Formular gesendet
     this.saveUser(this.accountForm);
   }
 
@@ -77,8 +77,8 @@ submitForm() {  // hier wird das Formular gesendet
   }
 
 
-  
-constructor(public accountService: AccountServiceService,public router: Router) {
+
+  constructor(public accountService: AccountServiceService, public router: Router) {
 
     const lastBooleanIndex = this.accountService.currentBoolean.length - 1;
     const lastUserIndex = this.accountService.currentUser.length - 1;
@@ -117,10 +117,7 @@ constructor(public accountService: AccountServiceService,public router: Router) 
       !this.isEmailExist &&
       !this.isPasswordExist) {
       const collRef = collection(this.firestore, "users");
-      const newUserDocRef = doc(collRef);
-      const docId = newUserDocRef.id;
-      await setDoc(newUserDocRef, {
-        id: docId,
+      const newUser = await addDoc(collRef, {
         name: this.user.name,
         email: this.user.email,
         password: this.user.password,
@@ -136,6 +133,17 @@ constructor(public accountService: AccountServiceService,public router: Router) 
       this.isValidPassword = true;
       this.isChecked = false;
 
+      await this.addIdToUser(newUser.id);
+    }
+  }
+
+  async addIdToUser(_id: string) {
+    try {
+      const userDocRef = doc(this.firestore, 'users', _id);
+      await setDoc(userDocRef, { id: _id }, { merge: true });
+
+    } catch (error) {
+      console.error("Error updating channel:", error);
     }
   }
 
@@ -164,7 +172,7 @@ constructor(public accountService: AccountServiceService,public router: Router) 
         console.log('Dokument ID:', documentId);
         console.log('User Data:', userData);
         const loggedInListener = onSnapshot(doc.ref, (snapshot) => {
-         const loggedInValue = snapshot.data()?.['loggedIn'];
+          const loggedInValue = snapshot.data()?.['loggedIn'];
           if (loggedInValue !== undefined) {
             if (loggedInValue) {
               console.log(`Benutzer ${userData.name} ist eingeloggt!`);
@@ -172,10 +180,10 @@ constructor(public accountService: AccountServiceService,public router: Router) 
               console.log(`Benutzer ${userData.name} ist ausgeloggt!`);
             }
           }
-         
+
         });
       });
-      
+
     } catch (error) {
       console.error('Fehler beim Abrufen der Benutzerdaten:', error);
     }

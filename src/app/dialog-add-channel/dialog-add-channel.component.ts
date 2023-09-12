@@ -41,7 +41,7 @@ export class DialogAddChannelComponent {
   async addIdToChannel(_id: string) {
     try {
       const channelDocRef = doc(this.firestore, 'channels', _id);
-      await setDoc(channelDocRef, { uid: _id }, { merge: true });
+      await setDoc(channelDocRef, { id: _id }, { merge: true });
 
     } catch (error) {
       console.error("Error updating channel:", error);

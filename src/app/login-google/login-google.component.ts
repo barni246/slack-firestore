@@ -1,5 +1,5 @@
 import { Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
-import { Firestore, collection, doc, getDoc, getDocs, setDoc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDoc, getDocs, setDoc, updateDoc } from '@angular/fire/firestore';
 import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
 import { User } from 'src/models/user.class';
 import { Router } from '@angular/router';
@@ -117,12 +117,9 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
 
   async createNewUserFromGoogleData() {
     this.generatePassword();
-
     const collRef = collection(this.firestore, "users");
-    const newUserDocRef = doc(collRef);
     const fullName = `${this.googleFirstName} ${this.googleLastName}`;
-    await setDoc(newUserDocRef, {
-      id:this.googleEmail,
+    const newUser = await addDoc(collRef, {
       email: this.googleEmail,
       name: fullName,
       password: this.generatedPassword,
@@ -132,15 +129,21 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
       friends: [],
       channels: []
     });
+    await this.addIdToUser(newUser.id);
 
-    const userDoc = await getDoc(newUserDocRef);
-    const updatedUserData = userDoc.data() as User;
-    console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
-
-    this.accountService.currentUser = updatedUserData;
     this.ngZone.run(() => {
       this.router.navigate(['/main']);
     });
+  }
+
+  async addIdToUser(_id: string) {
+    try {
+      const userDocRef = doc(this.firestore, 'users', _id);
+      await setDoc(userDocRef, { id: _id }, { merge: true });
+
+    } catch (error) {
+      console.error("Error updating channel:", error);
+    }
   }
 
   generatePassword() {

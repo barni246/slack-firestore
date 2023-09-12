@@ -1,9 +1,8 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { User } from 'src/models/user.class';
 import { AccountServiceService } from '../account-service.service';
-import { Firestore, collection, getDocs, setDoc } from '@angular/fire/firestore';
-import { updateDoc, doc, getDoc, onSnapshot, addDoc, deleteDoc } from 'firebase/firestore';
-import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
+import { Firestore, collection, getDocs } from '@angular/fire/firestore';
+import { updateDoc, doc, getDoc } from 'firebase/firestore';
 import { Router } from '@angular/router';
 
 @Component({
@@ -19,23 +18,12 @@ export class LoginComponent implements OnInit {
   firestore: Firestore = inject(Firestore);
   isEmailValid: boolean = false;
   isPasswordValid: boolean = false;
-  googleEmail: string;
-  googleFirstName: string;
-  googleLastName: string;
-  googlePicSrc: string;
-  generatedPassword: string;
-
-  public clientId = "136417201224-s82t0jk6btp5001rqj6vohm4pkdlfgdn.apps.googleusercontent.com";
-
 
   constructor(public accountService: AccountServiceService, private router: Router, private ref: ChangeDetectorRef) {
     this.isIntro = accountService.isIntro;
   }
 
-
   ngOnInit(): void {
-    // this.getLoggedInUsers();
-    // this.initializeFirestoreListener();
     console.log('this.accountService.usersArray: ', this.accountService.usersArray);
   }
 

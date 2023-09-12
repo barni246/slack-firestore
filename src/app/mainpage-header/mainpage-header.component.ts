@@ -21,8 +21,9 @@ export class MainpageHeaderComponent {
   hoverAddClientIcon: boolean = false;
   isSidenavOpen: boolean = true;
 
-  constructor(private accountService: AccountServiceService) {
+  constructor(public accountService: AccountServiceService) {
     this.currentUser = this.accountService.currentUser;
+    console.log(this.currentUser); 
   }
 
   closeChannelSection() {

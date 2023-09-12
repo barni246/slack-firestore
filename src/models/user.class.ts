@@ -1,20 +1,20 @@
 export class User {
-   id: any; 
+    id: any;
     name: string;
     email: string;
     password: string;
     loggedIn: boolean;
     isActive: boolean;
-    friends:string[];
+    friends: string[];
     channels: string[];
     avatarSrc: any;
 
     constructor(obj?: any) {
-        this.id = obj ? obj.id : ''; 
+        this.id = obj ? obj.id : '';
         this.name = obj ? obj.name : '';
         this.email = obj ? obj.email : '';
         this.password = obj ? obj.password : '';
-        this.loggedIn = obj ? obj.loggedIn : false; 
+        this.loggedIn = obj ? obj.loggedIn : false;
         this.isActive = obj ? obj.isActive : false;
         this.friends = obj ? obj.friends : '';
         this.channels = obj ? obj.channels : '';
@@ -23,7 +23,7 @@ export class User {
 
     public toJSON() {
         return {
-            id: this.id, 
+            id: this.id,
             name: this.name,
             email: this.email,
             password: this.password,

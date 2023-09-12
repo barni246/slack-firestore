@@ -109,7 +109,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   async getThreadOwnerDetails(id: string): Promise<{ name: string, avatarSrc: string }> {
     const userCollection = collection(this.firestore, 'users');
-    const q = query(userCollection, where('uid', '==', id));
+    const q = query(userCollection, where('id', '==', id));
 
     const userSnapshot = await getDocs(q);
     if (!userSnapshot.empty) {
