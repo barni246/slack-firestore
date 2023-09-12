@@ -15,27 +15,14 @@ export class AccountServiceService {
   loggedInUsers = [];
   firestore: Firestore = inject(Firestore);
   emailResetPassword ='';
+  usersArray = [];
 
 getEmail() {
   console.log('service klasse',this.emailResetPassword);
   
 }
 
-  // async getLoggedUsers() { 
-  //     const collRef = collection(this.firestore, "users");
-  //     const loggedUsers: User[] = []; 
-
-  //     try {
-  //       const querySnapshot = await getDocs(query(collRef, where("loggedIn", "==", true)));
-  //         querySnapshot.forEach((doc) => {
-  //         const userData = doc.data() as User;
-  //           loggedUsers.push(userData);
-  //       });
-  //         console.log('Eingeloggte Benutzer:', loggedUsers);
-  //     } catch (error) {
-  //       console.error('Fehler beim Abrufen der Benutzerdaten:', error);
-  //     }
-  //   }
+  
 
   private meinBooleanSubject = new Subject<boolean>();  // Wenn die Variable true ist, wird <form> gesendet
   meinBoolean$ = this.meinBooleanSubject.asObservable();  // Wenn die Variable true ist, wird <form> gesendet
