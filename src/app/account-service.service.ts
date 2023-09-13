@@ -29,9 +29,14 @@ export class AccountServiceService {
     const storedUser = localStorage.getItem(this.localStorageKey);
     if (storedUser) {
       this.loggedInUser = JSON.parse(storedUser);
+    }else {
+      // Wenn kein gespeicherter Benutzer gefunden wurde, initialisiere loggedInUser
+      this.loggedInUser = null; // Oder eine geeignete Standardwerte
     }
-    this.getLoggedInUsers();
+    //this.getLoggedInUsers();
   }
+
+ 
 
 
   setLoggedInUser(user: User) {
@@ -73,7 +78,7 @@ export class AccountServiceService {
         const documentId = doc.id;
         const loggedInListener = onSnapshot(doc.ref, (snapshot) => {
           const loggedInValue = snapshot.data()?.['loggedIn'];
-          const loggedInName = snapshot.data();
+          //const loggedInName = snapshot.data();
           if (loggedInValue !== undefined) {
             if (loggedInValue && userData.name !== this.getLoggedInUser().name) {
               this.firestoreLoggedInUsers.push(userData.name);

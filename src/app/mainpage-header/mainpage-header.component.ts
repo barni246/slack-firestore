@@ -1,5 +1,8 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
+import { Firestore, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
+import { User } from 'src/models/user.class';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-mainpage-header',
@@ -18,8 +21,11 @@ export class MainpageHeaderComponent {
   hoverAtIcon: boolean = false;
   hoverAddClientIcon: boolean = false;
   isSidenavOpen: boolean = true;
+  user: User;
+  isUserEmail: boolean;
 
-  constructor(public accountService: AccountServiceService) {
+  constructor(public accountService: AccountServiceService,
+    private firestore: Firestore, private router: Router) {
   }
 
   closeChannelSection() {
@@ -72,7 +78,18 @@ export class MainpageHeaderComponent {
     this.toggleEditProfile();
   }
 
-  logoutUser() {
-    // login out
+  async logoutUser() {
+    const collRef = collection(this.firestore, "users");
+    const querySnapshot = await getDocs(collRef);
+    querySnapshot.forEach(async (queryDocSnapshot) => {
+      const userData = queryDocSnapshot.data() as User;
+      if (userData.email === this.accountService.getLoggedInUser().email) {
+        const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
+        await updateDoc(userDocRef, {
+          loggedIn: false
+        });
+        this.router.navigate(['/']);
+      }
+    });
   }
 }
