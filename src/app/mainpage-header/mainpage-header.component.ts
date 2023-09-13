@@ -88,8 +88,13 @@ export class MainpageHeaderComponent {
         await updateDoc(userDocRef, {
           loggedIn: false
         });
+        this.checkIntro();
         this.router.navigate(['/']);
       }
     });
+  }
+
+  checkIntro() {
+    this.accountService.isIntro = false;
   }
 }

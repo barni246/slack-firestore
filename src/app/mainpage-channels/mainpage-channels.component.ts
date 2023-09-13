@@ -14,6 +14,8 @@ export class MainpageChannelsComponent {
   firestore: Firestore = inject(Firestore);
   allChannels = [];
   allUsers = [];  // all Friends later
+  isDropdownOpenChannel:boolean = true;
+  isDropdownOpenDm:boolean = true;
 
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
@@ -58,4 +60,15 @@ export class MainpageChannelsComponent {
     this.unsubChannels();
     this.unsubUsers();
   }
+
+channelSectionToggle() {
+  this.isDropdownOpenChannel = !this.isDropdownOpenChannel
+}
+
+dMSectionToggle() {
+  this.isDropdownOpenDm = !this.isDropdownOpenDm
+}
+
+
+
 }
