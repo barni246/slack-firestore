@@ -30,9 +30,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   message_ID = '';
   threads = [];
 
-  // *ngIf="hoveredThreadId === i"
-  // hoveredThreadId: number | null = null;
-  hoveredThreadId: boolean = true;
+  hoveredThreadId: number | null = null;
+  ownThreadId: number | null = null;
 
   constructor(public dialog: MatDialog, public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
 
@@ -40,28 +39,14 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
-        this.setupThreads(this.currentChannel.uid);
+        this.setupThreads(this.currentChannel.id);
       }
     });
   }
 
-  ngOnDestroy() {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-
-    if (this.unsubChannel) {
-      this.unsubChannel();
-    }
-
-    if (this.unsubThreads) {
-      this.unsubThreads();
-    }
-  }
-
   async sendMessage() {
     const channelCollection = collection(this.firestore, 'channels');
-    const channelDocRef = doc(channelCollection, this.currentChannel.uid);
+    const channelDocRef = doc(channelCollection, this.currentChannel.id);
     const threadCollection = collection(channelDocRef, 'threads');
 
     this.message.date = new Date();
@@ -69,7 +54,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const threadData = this.message.toJSON();
     const newThread = await addDoc(threadCollection, threadData);
     this.message_ID = newThread.id;
-    await this.addThreadIdToChannel(this.currentChannel.uid, this.message_ID);
+    await this.addThreadIdToChannel(this.currentChannel.id, this.message_ID);
   }
 
   async addThreadIdToChannel(channelId: string, threadId: string) {
@@ -104,6 +89,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
 
       await Promise.all(threadPromises);
+
+      this.threads.sort((a, b) => {
+        const dateA = this.timestampToDate(a.date);
+        const dateB = this.timestampToDate(b.date);
+        return dateB.getTime() - dateA.getTime();
+      });
     });
   }
 
@@ -141,24 +132,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     target.style.filter = 'brightness(0%)';
   }
 
-  showEditMessageButton() {
-
-  }
-
-  // showReactMessageDialog() {
-  //   const dialog = this.dialog.open(DialogMessageReactComponent);
-  //   // dialog.componentInstance.user = new User(this.user.toJSON());
-  //   // dialog.componentInstance.userID = this.userID;
-
-  //   // dialog.afterClosed().subscribe(() => {
-  //   //   this.getUser();
-  //   // });
-  // }
-
-  // hideReactMessageDialog() {
-  //   this.dialog.closeAll();
-  // }
-
   getAmountOfAnswers(thread: any) {
     if (thread.answers?.length === 1) {
       return '1 Antwort';
@@ -167,12 +140,62 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFormattedTime(_timstamp: any) {
-    const date = _timstamp.toDate();
+  getFormattedTime(timestamp: any) {
+    const date = timestamp.toDate();
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
 
     const formattedTime = `${hours}:${minutes} Uhr`;
     return formattedTime;
+  }
+
+  getFormattedDate(timestamp: { seconds: number, nanoseconds: number }): string {
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    };
+    const date = this.timestampToDate(timestamp);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dateToCompare = new Date(date.getTime());
+    dateToCompare.setHours(0, 0, 0, 0);
+    if (dateToCompare.getTime() === today.getTime()) {
+      return 'Heute';
+    } else {
+      return new Intl.DateTimeFormat('de-DE', options).format(date);
+    }
+  }
+
+  timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
+    return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
+  }
+
+  isSameDateAsNext(index: number, threads: any[]): boolean {
+    if (index === threads.length - 1) return false;
+    const currentDate = new Date(threads[index].date).toDateString();
+    const nextDate = new Date(threads[index + 1].date).toDateString();
+    return currentDate === nextDate;
+  }
+
+  // isOwnerDifferentFromPrevious(index: number, threads: any[]): boolean {
+  //   if (index === 0) return false;
+  //   return threads[index].owner !== threads[index - 1].owner;
+
+  //   // [ngClass]="{'thread-container-reverse': isOwnerDifferentFromPrevious(i, threads)}"
+  // }
+
+  ngOnDestroy() {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+
+    if (this.unsubChannel) {
+      this.unsubChannel();
+    }
+
+    if (this.unsubThreads) {
+      this.unsubThreads();
+    }
   }
 }

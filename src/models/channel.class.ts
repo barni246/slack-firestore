@@ -5,7 +5,7 @@ export class Channel {
     date: any;
     members: any[] = [];
     threads: any[] = [];
-    uid: any;
+    id: any;
 
     constructor(obj?: any) {
         this.name = obj && obj.name ? obj.name : '';
@@ -14,7 +14,7 @@ export class Channel {
         this.date = obj && obj.date ? obj.date : '';
         this.members = obj && obj.members ? obj.members : [];
         this.threads = obj && obj.threads ? obj.threads : [];
-        this.uid = obj && obj.uid ? obj.uid : '';
+        this.id = obj && obj.id ? obj.id : '';
     }
 
     public toJSON() {
@@ -25,7 +25,7 @@ export class Channel {
             date: this.date,
             members: this.members,
             threads: this.threads,
-            uid: this.uid
+            id: this.id
         };
     }
 }

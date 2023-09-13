@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
-import { Firestore, addDoc, arrayUnion, collection, doc, getDocs, updateDoc } from '@angular/fire/firestore';
+import { Firestore } from '@angular/fire/firestore';
 import { MatSidenav } from '@angular/material/sidenav';
-// import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-mainpage',
@@ -12,7 +11,6 @@ export class MainpageComponent implements OnInit {
   @ViewChild('leftSidenav') leftSidenav!: MatSidenav;
   @ViewChild('rightSidenav') rightSidenav!: MatSidenav;
   firestore: Firestore = inject(Firestore);
-  // currentUser: any;
   hoverCodeIcon: boolean = false;
   isSidenavOpen: boolean = true;
 
@@ -26,9 +24,6 @@ export class MainpageComponent implements OnInit {
   // THREAD_ID = '';
   // ANSWER_ID = '';
 
-  // constructor(private accountService: AccountServiceService) {
-    // this.currentUser = this.accountService.currentUser;
-  // }
 
   ngOnInit(): void {
     // console.log(this.currentUser);
@@ -47,7 +42,6 @@ export class MainpageComponent implements OnInit {
   openRightSidenav() {
     this.rightSidenav.open();
   }
-
 
   // async createNewChannel() {
   //   const channelCollection = collection(this.firestore, 'channels');

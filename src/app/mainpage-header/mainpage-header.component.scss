@@ -60,6 +60,13 @@
             }
         }
 
+        .user-avatar {
+            height: 70px;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.904);
+        }
+
         .arrow-icon {
             font-size: 28px;
             font-weight: 600;

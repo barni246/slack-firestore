@@ -8,7 +8,7 @@
     </div>
     <div class="search-container flex-center">
         <div class="search-field d-flex ai-center">
-            <input placeholder="Code learning durchsuchen">
+            <input name="search-field" placeholder="Code learning durchsuchen">
             <img class="pointer" src="assets/img/icons/loupe.png">
         </div>
     </div>
@@ -16,7 +16,7 @@
         <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">{{
             this.accountService.getLoggedInUser().name }}</span>
-        <img class="pointer" src="assets/img/avatar_1.png" (click)="$event.stopPropagation(); toggleLogoutPopup()">
+        <img class="user-avatar pointer" src="{{ this.accountService.getLoggedInUser().avatarSrc }}" (click)="$event.stopPropagation(); toggleLogoutPopup()">
         <mat-icon class="arrow-icon pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">

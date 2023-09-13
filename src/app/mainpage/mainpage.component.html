@@ -18,7 +18,7 @@
 
         <app-mainpage-chat class="chat-container d-flex f-column" (openEvent)="openRightSidenav()"></app-mainpage-chat>
 
-        <mat-sidenav #rightSidenav mode="side" opened="true" position="end" class="wrapper">
+        <mat-sidenav #rightSidenav mode="side" opened="false" position="end" class="wrapper">
             <app-mainpage-threads class="threads-container d-flex f-column"
                 (closeEvent)="toggleRightSidenav()"></app-mainpage-threads>
         </mat-sidenav>
