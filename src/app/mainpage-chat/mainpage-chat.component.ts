@@ -5,6 +5,7 @@ import { Firestore, addDoc, arrayUnion, collection, doc, getDocs, onSnapshot, or
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
+import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -28,13 +29,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   message = new Thread();
   message_ID = '';
   threads = [];
-  test: any;
 
   // *ngIf="hoveredThreadId === i"
   // hoveredThreadId: number | null = null;
   hoveredThreadId: boolean = true;
 
-  constructor(public dialog: MatDialog, public channelService: ChannelServiceService) { }
+  constructor(public dialog: MatDialog, public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
 
   ngOnInit() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -65,7 +65,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const threadCollection = collection(channelDocRef, 'threads');
 
     this.message.date = new Date();
-    this.message.owner = 'iQJQqhjKqDIpXBsEKWlc';
+    this.message.owner = this.accountService.getLoggedInUser().id;
     const threadData = this.message.toJSON();
     const newThread = await addDoc(threadCollection, threadData);
     this.message_ID = newThread.id;

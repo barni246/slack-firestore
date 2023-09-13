@@ -35,7 +35,7 @@ export class AccountServiceService {
   }
 
   getLoggedInUser() {
-    return this.loggedInUser.name;
+    return this.loggedInUser;
   }
 
   clearLoggedInUser() {
@@ -44,7 +44,7 @@ export class AccountServiceService {
   }
 
 
-getEmail() {
+  getEmail() {
     console.log('service klasse', this.emailResetPassword);
 
   }

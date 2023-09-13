@@ -21,7 +21,7 @@ export class DialogAddChannelComponent {
   async addChannel(form: NgForm) {
     if (form.valid) {
       this.loading = true;
-      this.channel.owner = 'iQJQqhjKqDIpXBsEKWlc';
+      this.channel.owner = this.accountService.getLoggedInUser().id;
       this.channel.date = new Date();
       console.log(this.channel);
       await this.createNewChannel();

@@ -90,7 +90,6 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
       const userData = queryDocSnapshot.data() as User;
 
       if (userData.email === this.googleEmail) {
-        console.log('yes');
         userFound = true;
         const userDocRef = doc(this.firestore, "users", queryDocSnapshot.id);
         await updateDoc(userDocRef, {

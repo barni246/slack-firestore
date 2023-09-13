@@ -9,7 +9,7 @@
 </div>
 <div class="channels-content d-flex f-column">
     <div class="channels-section d-flex f-column">
-        <div class="d-flex ai-center j-between" style="margin-bottom: 30px;">
+        <div class="d-flex ai-center j-between" style="margin-bottom: 15px;">
             <div class="d-flex g-10 ai-center pointer sub-headline-hover">
                 <mat-icon class="mr-10">arrow_drop_down</mat-icon>
                 <span class="material-symbols-outlined ml-5-neg">
@@ -19,12 +19,6 @@
             </div>
             <mat-icon class="add-icon pointer">add</mat-icon>
         </div>
-        <!-- <div class="d-flex ai-center channel-box" style="margin-top: 30px;">
-            <span class="material-symbols-outlined mr-10">
-                tag
-            </span>
-            <span class="font-adjust">Entwicklerteam</span>
-        </div> -->
         <div class="d-flex ai-center channel-box" *ngFor="let channel of allChannels" (click)="openChannelArea(channel.uid)">
             <span class="material-symbols-outlined mr-10">
                 tag
@@ -49,31 +43,15 @@
                 <div class="p-relative mr-20 d-flex">
                     <img class="friends-avatar" src="assets/img/avatar_small.png">
                 </div>
-                <span class="font-adjust">{{ currentUser.name }} (Du)</span>
+                <span class="font-adjust">{{ this.accountService.getLoggedInUser().name }} (Du)</span>
             </div>
         </div>
-        <div class="friends-section d-flex">
+        <div class="friends-section d-flex" *ngFor="let user of allUsers">
             <div class="d-flex ai-center friend-box pointer">
                 <div class="p-relative mr-20 d-flex">
-                    <img class="friends-avatar" src="assets/img/avatar_small.png">
+                    <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
                 </div>
-                <span class="font-adjust">Vorname Name</span>
-            </div>
-        </div>
-        <div class="friends-section d-flex">
-            <div class="d-flex ai-center friend-box pointer">
-                <div class="p-relative mr-20 d-flex">
-                    <img class="friends-avatar" src="assets/img/avatar_small.png">
-                </div>
-                <span class="font-adjust">Vorname Name</span>
-            </div>
-        </div>
-        <div class="friends-section d-flex">
-            <div class="d-flex ai-center friend-box pointer">
-                <div class="p-relative mr-20 d-flex">
-                    <img class="friends-avatar" src="assets/img/avatar_small.png">
-                </div>
-                <span class="font-adjust">Vorname Name</span>
+                <span class="font-adjust">{{ user.name }}</span>
             </div>
         </div>
     </div>

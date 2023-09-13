@@ -1,9 +1,9 @@
 <div class="main-page-bg p-relative">
-    <div class="toggle-sidenav-container" (click)="toggleLeftSidenav()" (mouseenter)="hoverCodeIcon = true"
+    <div class="toggle-sidenav-container pointer" (click)="toggleLeftSidenav()" (mouseenter)="hoverCodeIcon = true"
         (mouseleave)="hoverCodeIcon = false">
-        <span *ngIf="isSidenavOpen" class="pointer">Workspace-Menü schließen</span>
-        <span *ngIf="!isSidenavOpen" class="pointer">Workspace-Menü öffnen</span>
-        <img class="code-symbol pointer"
+        <span *ngIf="isSidenavOpen">Workspace-Menü schließen</span>
+        <span *ngIf="!isSidenavOpen">Workspace-Menü öffnen</span>
+        <img class="code-symbol"
             [src]="hoverCodeIcon ? 'assets/img/icons/code_symbol_purple.png' : 'assets/img/icons/code_symbol.png'"
             [ngStyle]="{ transform: isSidenavOpen ? 'rotate(180deg)' : 'rotate(0)' }">
     </div>

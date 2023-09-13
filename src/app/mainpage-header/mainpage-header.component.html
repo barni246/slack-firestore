@@ -12,11 +12,13 @@
             <img class="pointer" src="assets/img/icons/loupe.png">
         </div>
     </div>
-    <div class="profile-container d-flex ai-center j-end p-relative pointer">
-        <!-- <span class="name">{{ currentUser.name }}</span> -->
-        <span class="name">{{ this.accountService.getLoggedInUser() }}</span>
-        <img src="assets/img/avatar_1.png">
-        <mat-icon (click)="$event.stopPropagation(); toggleLogoutPopup()">keyboard_arrow_down</mat-icon>
+    <div class="profile-container d-flex ai-center j-end p-relative">
+        <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
+            [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">{{
+            this.accountService.getLoggedInUser().name }}</span>
+        <img class="pointer" src="assets/img/avatar_1.png" (click)="$event.stopPropagation(); toggleLogoutPopup()">
+        <mat-icon class="arrow-icon pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
+            [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
             <div class="logout-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()">
                 <span class="pointer" (click)="closeLogoutPopup(); toggleProfilePopup()">Profil</span>
@@ -31,7 +33,7 @@
                 <img class="avatar-big mt-40 mb-40" src="assets/img/avatar_big.png">
 
                 <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
-                    <span class="name">{{ currentUser.name }}</span>
+                    <span class="name">{{ this.accountService.getLoggedInUser().name }}</span>
                     <a class="pointer" (click)="toggleEditProfile()">Bearbeiten</a>
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-30">
@@ -42,18 +44,21 @@
                     <img src="assets/img/icons/email.png">
                     <span>E-Mail-Adresse</span>
                 </div>
-                <span *ngIf="!showEditProfile" class="popup-email mt-30">{{ currentUser.email }}</span>
+                <span *ngIf="!showEditProfile" class="popup-email mt-30">{{ this.accountService.getLoggedInUser().email
+                    }}</span>
 
                 <div *ngIf="showEditProfile" class="d-flex ai-center w-100 g-20 mb-20">
                     <img src="assets/img/icons/person_in_circle.png">
                     <span>Vollständiger Name</span>
                 </div>
-                <input *ngIf="showEditProfile" class="edit-profile-input" value="{{ currentUser.name }}">
+                <input *ngIf="showEditProfile" class="edit-profile-input"
+                    value="{{ this.accountService.getLoggedInUser().name }}">
                 <div *ngIf="showEditProfile" class="d-flex ai-center w-100 g-20 mt-40 mb-20">
                     <img src="assets/img/icons/email.png">
                     <span>E-Mail-Adresse</span>
                 </div>
-                <input *ngIf="showEditProfile" class="edit-profile-input" value="{{ currentUser.email }}">
+                <input *ngIf="showEditProfile" class="edit-profile-input"
+                    value="{{ this.accountService.getLoggedInUser().email }}">
                 <div *ngIf="showEditProfile" class="btn-container">
                     <button class="btn-secondary" (click)="toggleEditProfile()">Abbrechen</button>
                     <button class="btn-primary" (click)="saveEditedUserInformation()">Speichern</button>
