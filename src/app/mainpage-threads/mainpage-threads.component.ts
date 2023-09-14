@@ -2,8 +2,9 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
-import { Firestore, collection, doc, onSnapshot } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/auth';
+import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -29,7 +30,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   message = new Thread();
   threadAnswers = [];
 
-  constructor(public channelService: ChannelServiceService) { }
+  constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
 
   ngOnInit() {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -62,6 +63,25 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
         const dateB = this.timestampToDate(b.date);
         return dateB.getTime() - dateA.getTime();
       });
+    });
+  }
+
+  async sendMessage() {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
+    const answerCollection = collection(threadDocRef, 'answers');
+
+    this.message.date = new Date();
+    this.message.ownerID = this.accountService.getLoggedInUser().id;
+    this.message.ownerName = this.accountService.getLoggedInUser().name;
+    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+
+    const threadData = this.message.toJSON();
+    const newAnswer = await addDoc(answerCollection, threadData);
+
+    const answerDocRef = doc(answerCollection, newAnswer.id);
+    await updateDoc(answerDocRef, {
+      id: newAnswer.id
     });
   }
 

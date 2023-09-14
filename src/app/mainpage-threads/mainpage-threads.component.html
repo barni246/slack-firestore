@@ -5,7 +5,7 @@
             }}</span></span>
 </div>
 
-<div *ngIf="currentChannel" class="threads-content">
+<div *ngIf="currentThread" class="threads-content">
     <div class="main-thread-container d-flex ai-start g-20">
         <img class="thread-avatar" src="{{ currentThread.ownerAvatarSrc }}">
         <div class="d-flex f-column g-10">
@@ -103,7 +103,7 @@
         </div>
     </div> -->
     <div class="message-container d-flex f-column">
-        <textarea name="thread-answer-input" placeholder="Antworten..."></textarea>
+        <textarea name="thread-answer-input" placeholder="Antworten..." [(ngModel)]="message.content"></textarea>
         <div class="d-flex message-icons">
             <div class="d-flex ai-center">
                 <img class="message-hover-icon"
@@ -117,7 +117,7 @@
                     [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
                     (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">
             </div>
-            <img class="message-send-icon" src="assets/img/icons/arrow_send.png">
+            <img class="message-send-icon" src="assets/img/icons/arrow_send.png" (click)="sendMessage()">
         </div>
     </div>
 </div>
