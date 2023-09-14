@@ -24,7 +24,7 @@
     flex-direction: column-reverse;
     overflow-y: scroll;
     margin-bottom: 180px;
-    
+
 }
 
 .chat-header {
@@ -411,5 +411,61 @@
         font-weight: 600;
         color: #797EF3;
         border: 1px solid #797EF3;
+    }
+}
+
+.no-channel-overlay {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    span {
+        z-index: 1;
+        font-size: 24px;
+        font-weight: 700;
+        opacity: 0.4;
+        padding: 10px;
+        position: relative;
+    }
+
+    .line {
+        position: absolute;
+        background: black;
+        opacity: 0.2;
+        width: 1px;
+        height: 150%;
+        z-index: 1;
+    }
+
+    .line1 {
+        height: 45%;
+        top: 50%;
+        left: 50%;
+        transform: rotate(-55deg) translateY(-145%);
+        transform-origin: top;
+    }
+
+    .line2 {
+        height: 45%;
+        top: 50%;
+        right: 50%;
+        transform: rotate(55deg) translateY(-145%);
+        transform-origin: top;
+    }
+
+    .line3 {
+        height: 45%;
+        bottom: 50%;
+        left: 50%;
+        transform: rotate(55deg) translateY(145%);
+        transform-origin: bottom;
+    }
+
+    .line4 {
+        height: 45%;
+        bottom: 50%;
+        right: 50%;
+        transform: rotate(-55deg) translateY(145%);
+        transform-origin: bottom;
     }
 }

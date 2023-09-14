@@ -1,6 +1,6 @@
-<div class="chat-header d-flex">
-    <span class="chat-headline d-flex ai-center pointer"><mat-icon><i>tag</i></mat-icon>{{ this.currentChannel ?
-        this.currentChannel.name : 'No Channel' }}<mat-icon>keyboard_arrow_down</mat-icon></span>
+<div *ngIf="!noCurrentChannel" class="chat-header d-flex">
+    <span class="chat-headline d-flex ai-center pointer"><mat-icon><i>tag</i></mat-icon>{{ this.currentChannel.name
+        }}<mat-icon>keyboard_arrow_down</mat-icon></span>
     <div class="d-flex ai-center">
         <div class="d-flex ai-center mr-20 assigned-clients-box pointer">
             <img class="avatar-small" src="assets/img/avatar_big.png">
@@ -14,7 +14,7 @@
     </div>
 </div>
 
-<div class="chat-content">
+<div *ngIf="!noCurrentChannel" class="chat-content">
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
         <div *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
@@ -25,23 +25,23 @@
         </div>
 
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
-            [class.own-thread-container]="thread.owner === accountService.getLoggedInUser().id"
+            [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
-            <img class="thread-avatar" [src]="thread.avatarSrc || 'assets/img/avatar_small.png'">
+            <img class="thread-avatar" [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
-                [class.thread-creator-reverse]="thread.owner === accountService.getLoggedInUser().id">
+                [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <div class="d-flex ai-baseline"
-                    [class.thread-message-box-reverse]="thread.owner === accountService.getLoggedInUser().id">
+                    [class.thread-message-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                     <span class="thread-creator">{{ thread.ownerName }}</span>
                     <span class="thread-time"
-                        [class.thread-time-reverse]="thread.owner === accountService.getLoggedInUser().id">{{
+                        [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{
                         getFormattedTime(thread.date) }}</span>
                 </div>
                 <span class="thread-text pointer"
-                    [class.thread-text-reverse]="thread.owner === accountService.getLoggedInUser().id"
-                    (click)="openThreads()">{{ thread.content }}</span>
+                    [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                    (click)="openThreads(thread.id)">{{ thread.content }}</span>
                 <!-- <div class="emoji-section d-flex ai-center g-10"
-                    [class.flex-row-reverse]="thread.owner === accountService.getLoggedInUser().id">
+                    [class.flex-row-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                     <div class="flex-center add-emoji-box">
                         <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
                             (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
@@ -61,15 +61,15 @@
                 </div>
             </div>
             <div *ngIf="hoveredThreadId === i" class="thread-reaction-container flex-center g-10"
-                [class.thread-reaction-container-reverse]="thread.owner === accountService.getLoggedInUser().id">
+                [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
                     (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
                 <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
                     (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
                 <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
                     (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
-                <mat-icon (click)="openThreads()">comment</mat-icon>
-                <div *ngIf="thread.owner === accountService.getLoggedInUser().id" class="p-relative"
+                <mat-icon (click)="openThreads(thread.id)">comment</mat-icon>
+                <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
                     <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer">
@@ -81,7 +81,7 @@
     </div>
 </div>
 
-<div class="message-container d-flex f-column">
+<div *ngIf="!noCurrentChannel" class="message-container d-flex f-column">
     <textarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
         [(ngModel)]="message.content"></textarea>
     <div class="d-flex message-icons">
@@ -99,4 +99,12 @@
         </div>
         <img class="message-send-icon" src="assets/img/icons/arrow_send.png" (click)="sendMessage()">
     </div>
+</div>
+
+<div *ngIf="noCurrentChannel" class="no-channel-overlay flex-center p-relative">
+    <span>No channel selected</span>
+    <div class="line line1"></div>
+    <div class="line line2"></div>
+    <div class="line line3"></div>
+    <div class="line line4"></div>
 </div>

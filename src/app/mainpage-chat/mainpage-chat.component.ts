@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, arrayUnion, collection, doc, getDocs, onSnapshot, orderBy, query, updateDoc, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -21,13 +21,13 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
   hoverAddClientIcon: boolean = false;
+  noCurrentChannel: boolean = true;
 
   currentChannel;
   unsubChannel: Unsubscribe;
   unsubThreads: Unsubscribe;
 
   message = new Thread();
-  // message_ID = '';
   threads = [];
 
   hoveredThreadId: number | null = null;
@@ -39,8 +39,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
-        this.threads = [];
+        this.noCurrentChannel = false;
         this.setupThreads(this.currentChannel.id);
+      } else {
+        this.noCurrentChannel = true;
       }
     });
   }
@@ -51,47 +53,29 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const threadCollection = collection(channelDocRef, 'threads');
 
     this.message.date = new Date();
-    this.message.owner = this.accountService.getLoggedInUser().id;
+    this.message.ownerID = this.accountService.getLoggedInUser().id;
+    this.message.ownerName = this.accountService.getLoggedInUser().name;
+    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+
     const threadData = this.message.toJSON();
-    await addDoc(threadCollection, threadData);
-    // const newThread = await addDoc(threadCollection, threadData);
-    // this.message_ID = newThread.id;
-    // await this.addThreadIdToChannel(this.currentChannel.id, this.message_ID);
+    const newThread = await addDoc(threadCollection, threadData);
+
+    const threadDocRef = doc(threadCollection, newThread.id);
+    await updateDoc(threadDocRef, {
+      id: newThread.id
+    });
   }
-
-  // async addThreadIdToChannel(channelId: string, threadId: string) {
-  //   const channelDocRef = doc(this.firestore, 'channels', channelId);
-
-  //   try {
-  //     await updateDoc(channelDocRef, {
-  //       messages: arrayUnion(threadId)
-  //     });
-  //   } catch (error) {
-  //     console.error("Error adding thread ID to channel:", error);
-  //   }
-  // }
 
   setupThreads(channelId: string) {
     const channelDocRef = doc(this.firestore, 'channels', channelId);
     const threadCollection = collection(channelDocRef, 'threads');
 
-    // const q = query(threadCollection, orderBy('date', 'desc'))
-    // this.unsubThreads = onSnapshot(q, async (threadSnapshot) => {
     this.unsubThreads = onSnapshot(threadCollection, async (threadSnapshot) => {
       this.threads = [];
-      const threadPromises = [];
-
       threadSnapshot.forEach(element => {
         const threadData = element.data();
-        const ownerDetailsPromise = this.getThreadOwnerDetails(threadData['owner']);
-        threadPromises.push(ownerDetailsPromise.then(ownerDetails => {
-          threadData['ownerName'] = ownerDetails.name;
-          threadData['avatarSrc'] = ownerDetails.avatarSrc;
-          this.threads.push(threadData);
-        }));
+        this.threads.push(threadData);
       });
-
-      await Promise.all(threadPromises);
 
       this.threads.sort((a, b) => {
         const dateA = this.timestampToDate(a.date);
@@ -113,7 +97,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         avatarSrc: userData['avatarSrc'] || 'assets/img/avatar_small.png'
       };
     }
-    // Return default values if user is not found
     return {
       name: 'Unknown User',
       avatarSrc: 'assets/img/avatar_small.png'
@@ -121,8 +104,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  openThreads() {
+  openThreads(_id: string) {
     this.openEvent.emit();
+    this.channelService.currentThread_ID = _id;
   }
 
   addFilter(event: MouseEvent) {

@@ -1,18 +1,124 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { ChannelServiceService } from '../channel-service.service';
+import { Subscription } from 'rxjs';
+import { Thread } from 'src/models/thread.class';
+import { Firestore, collection, doc, onSnapshot } from '@angular/fire/firestore';
+import { Unsubscribe } from '@angular/fire/auth';
 
 @Component({
   selector: 'app-mainpage-threads',
   templateUrl: './mainpage-threads.component.html',
   styleUrls: ['./mainpage-threads.component.scss']
 })
-export class MainpageThreadsComponent {
+export class MainpageThreadsComponent implements OnInit, OnDestroy {
   @Output() closeEvent = new EventEmitter<void>();
-  
+  firestore: Firestore = inject(Firestore);
+
+  private channelSubscription: Subscription;
+  private threadSubscription: Subscription;
+
+  unsubAnswers: Unsubscribe;
+
+  currentChannel;
+  currentThread;
+
   hoverPlusIcon: boolean = false;
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
 
+  message = new Thread();
+  threadAnswers = [];
+
+  constructor(public channelService: ChannelServiceService) { }
+
+  ngOnInit() {
+    this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
+      if (channel && Object.keys(channel).length > 0) {
+        this.currentChannel = channel;
+      }
+    });
+    this.threadSubscription = this.channelService.currentThread$.subscribe(thread => {
+      if (thread && Object.keys(thread).length > 0) {
+        this.currentThread = thread;
+        this.setupAnswers(this.currentThread.id);
+      }
+    });
+  }
+
+  setupAnswers(threadID: string) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadID);
+    const answerCollection = collection(threadDocRef, 'answers');
+
+    this.unsubAnswers = onSnapshot(answerCollection, async (answerSnapshot) => {
+      this.threadAnswers = [];
+      answerSnapshot.forEach(element => {
+        const threadData = element.data();
+        this.threadAnswers.push(threadData);
+      });
+
+      this.threadAnswers.sort((a, b) => {
+        const dateA = this.timestampToDate(a.date);
+        const dateB = this.timestampToDate(b.date);
+        return dateB.getTime() - dateA.getTime();
+      });
+    });
+  }
+
+  timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
+    return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
+  }
+
+  getFormattedTime(timestamp: any) {
+    const date = timestamp.toDate();
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+
+    const formattedTime = `${hours}:${minutes} Uhr`;
+    return formattedTime;
+  }
+
+  getFormattedDate(timestamp: { seconds: number, nanoseconds: number }): string {
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    };
+    const date = this.timestampToDate(timestamp);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dateToCompare = new Date(date.getTime());
+    dateToCompare.setHours(0, 0, 0, 0);
+    if (dateToCompare.getTime() === today.getTime()) {
+      return 'Heute';
+    } else {
+      return new Intl.DateTimeFormat('de-DE', options).format(date);
+    }
+  }
+
+  getAmountOfAnswers() {
+    if (this.threadAnswers?.length === 1) {
+      return '1 Antwort';
+    } else {
+      return this.threadAnswers?.length + ' Antworten';
+    }
+  }
+
   closeThreads() {
     this.closeEvent.emit();
+  }
+
+  ngOnDestroy() {
+    if (this.channelSubscription) {
+      this.channelSubscription.unsubscribe();
+    }
+
+    if (this.threadSubscription) {
+      this.threadSubscription.unsubscribe();
+    }
+
+    if (this.unsubAnswers) {
+      this.unsubAnswers();
+    }
   }
 }
