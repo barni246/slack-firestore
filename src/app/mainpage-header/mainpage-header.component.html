@@ -44,7 +44,7 @@
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-40">
                     <img src="assets/img/icons/email.png">
-                    <span>{{this.accountService.loggedInUser.email}}</span>
+                    <span>{{ this.accountService.loggedInUser.email }}</span>
                 </div>
                 <span *ngIf="!showEditProfile" class="popup-email mt-30">{{ this.accountService.getLoggedInUser().email
                     }}</span>

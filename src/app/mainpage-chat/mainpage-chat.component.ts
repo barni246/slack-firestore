@@ -27,7 +27,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   unsubThreads: Unsubscribe;
 
   message = new Thread();
-  message_ID = '';
+  // message_ID = '';
   threads = [];
 
   hoveredThreadId: number | null = null;
@@ -39,6 +39,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
+        this.threads = [];
         this.setupThreads(this.currentChannel.id);
       }
     });
@@ -52,29 +53,31 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.message.date = new Date();
     this.message.owner = this.accountService.getLoggedInUser().id;
     const threadData = this.message.toJSON();
-    const newThread = await addDoc(threadCollection, threadData);
-    this.message_ID = newThread.id;
-    await this.addThreadIdToChannel(this.currentChannel.id, this.message_ID);
+    await addDoc(threadCollection, threadData);
+    // const newThread = await addDoc(threadCollection, threadData);
+    // this.message_ID = newThread.id;
+    // await this.addThreadIdToChannel(this.currentChannel.id, this.message_ID);
   }
 
-  async addThreadIdToChannel(channelId: string, threadId: string) {
-    const channelDocRef = doc(this.firestore, 'channels', channelId);
+  // async addThreadIdToChannel(channelId: string, threadId: string) {
+  //   const channelDocRef = doc(this.firestore, 'channels', channelId);
 
-    try {
-      await updateDoc(channelDocRef, {
-        messages: arrayUnion(threadId)
-      });
-    } catch (error) {
-      console.error("Error adding thread ID to channel:", error);
-    }
-  }
+  //   try {
+  //     await updateDoc(channelDocRef, {
+  //       messages: arrayUnion(threadId)
+  //     });
+  //   } catch (error) {
+  //     console.error("Error adding thread ID to channel:", error);
+  //   }
+  // }
 
   setupThreads(channelId: string) {
     const channelDocRef = doc(this.firestore, 'channels', channelId);
     const threadCollection = collection(channelDocRef, 'threads');
 
-    const q = query(threadCollection, orderBy('date', 'desc'))
-    this.unsubThreads = onSnapshot(q, async (threadSnapshot) => {
+    // const q = query(threadCollection, orderBy('date', 'desc'))
+    // this.unsubThreads = onSnapshot(q, async (threadSnapshot) => {
+    this.unsubThreads = onSnapshot(threadCollection, async (threadSnapshot) => {
       this.threads = [];
       const threadPromises = [];
 
@@ -171,10 +174,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
   }
 
-  isSameDateAsNext(index: number, threads: any[]): boolean {
+  threadSentOnNewDate(index: number, threads: any[]): boolean {
     if (index === threads.length - 1) return false;
-    const currentDate = new Date(threads[index].date).toDateString();
-    const nextDate = new Date(threads[index + 1].date).toDateString();
+    const currentDate = this.getFormattedDate(threads[index].date);
+    const nextDate = this.getFormattedDate(threads[index + 1].date);
     return currentDate === nextDate;
   }
 
