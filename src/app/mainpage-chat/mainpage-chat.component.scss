@@ -18,6 +18,14 @@
     }
 }
 
+.emojis-container {
+    
+    button {
+        border: unset;
+        background-color: transparent;
+    }
+}
+
 .chat-content {
     display: flex;
     flex: 1;

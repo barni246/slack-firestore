@@ -81,18 +81,33 @@
     </div>
 </div>
 
+
 <div *ngIf="!noCurrentChannel" class="message-container d-flex f-column">
-    <textarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
-        [(ngModel)]="message.content"></textarea>
+
+
+
+    <textarea #myTextarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
+        [(ngModel)]="message.content" (input)="onInput()"></textarea>
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
             <img class="message-hover-icon"
                 [src]="hoverPlusIcon ? 'assets/img/icons/plus_blue.png' : 'assets/img/icons/plus.png'"
                 (mouseenter)="hoverPlusIcon = true" (mouseleave)="hoverPlusIcon = false">
             <div class="message-hover-icon" class="icon-divider-line"></div>
+
+
+
+            <div class="emojis-container">
+                <button *ngFor="let emoji of emojis, let i = index" class="emoji"
+                    (click)="insertEmoji(emoji)">{{emojis[i]}}</button>
+            </div>
+
+
             <img class="message-hover-icon"
                 [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
                 (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
+
+
             <img class="message-hover-icon"
                 [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
                 (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">

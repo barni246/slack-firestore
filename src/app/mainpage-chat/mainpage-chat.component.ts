@@ -1,11 +1,14 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
+//import { MatDialog } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
 import { Firestore, addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
 import { AccountServiceService } from '../account-service.service';
+import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import {MatMenuTrigger, MatMenuModule} from '@angular/material/menu';
+import {MatButtonModule} from '@angular/material/button';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -13,6 +16,58 @@ import { AccountServiceService } from '../account-service.service';
   styleUrls: ['./mainpage-chat.component.scss']
 })
 export class MainpageChatComponent implements OnInit, OnDestroy {
+
+  @ViewChild('myTextarea') textarea: ElementRef;
+
+
+  emojis = [
+    '😀','😂','😜','🙄','😴','😎'
+  ];
+
+  insertEmoji(emoji: string) {
+    const textareaElement: HTMLTextAreaElement = this.textarea.nativeElement;
+    const startPos = textareaElement.selectionStart;
+    const endPos = textareaElement.selectionEnd;
+    const text = textareaElement.value;
+    const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
+    textareaElement.value = newText;
+    textareaElement.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
+    textareaElement.focus();
+  }
+
+  
+
+
+
+
+
+
+
+//   <button (click)="insertEmoji('😀')">😀</button>
+// <button (click)="insertEmoji('😂')">😂</button>
+// <button (click)="insertEmoji('😜')">😜</button>
+// <button (click)="insertEmoji('🙄')">🙄</button>
+// <button (click)="insertEmoji('😴')">😴</button>
+// <button (click)="insertEmoji('😎')">😎</button>
+// <textarea #myTextarea contenteditable="true" cols="30" rows="10"></textarea>
+
+
+
+
+onInput() {
+  // Diese Funktion wird aufgerufen, wenn sich der Text in der Textarea ändert
+  // Du kannst hier zusätzliche Logik hinzufügen, wenn nötig
+}
+
+
+
+
+
+
+
+
+
+
   @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   private subscription: Subscription;

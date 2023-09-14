@@ -33,6 +33,7 @@ import { SuccessBannerComponent } from './success-banner/success-banner.componen
 import { DialogMessageReactComponent } from './dialog-message-react/dialog-message-react.component';
 import { MainpageChannelsComponent } from './mainpage-channels/mainpage-channels.component';
 import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-channel.component';
+import {MatMenuModule} from '@angular/material/menu';
 
 
 @NgModule({
@@ -51,7 +52,7 @@ import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-chann
     SuccessBannerComponent,
     DialogMessageReactComponent,
     MainpageChannelsComponent,
-    DialogAddChannelComponent
+    DialogAddChannelComponent,
   ],
   imports: [
     BrowserModule,
