@@ -29,17 +29,25 @@
         .thread-text {
             background-color: white;
         }
+
+        .emoji-box {
+            background-color: white;
+        }
+
+        .add-emoji-box {
+            background-color: white;
+        }
     }
 }
 
-.threads-content,
-.chat-content {
+.threads-content {
     display: flex;
     flex: 1;
     flex-direction: column;
     overflow-y: scroll;
     margin-bottom: 180px;
 }
+
 
 .chat-container {
     flex: 1;
@@ -122,12 +130,11 @@
     }
 }
 
-.thread-container-reverse {
+.own-thread-container {
     flex-direction: row-reverse;
 
     .thread-message-box-reverse {
         flex-direction: row-reverse;
-        align-items: flex-end;
     }
 
     .thread-time-reverse {
@@ -139,6 +146,26 @@
         border-radius: 30px !important;
         border-top-right-radius: 0 !important;
         background-color: #797EF3 !important;
+        color: white;
+        font-size: 500;
+    }
+}
+
+.thread-container-reverse {
+    flex-direction: row-reverse;
+
+    .thread-message-box-reverse {
+        flex-direction: row-reverse;
+    }
+
+    .thread-time-reverse {
+        margin-left: 0 !important;
+        margin-right: 20px;
+    }
+
+    .thread-text-reverse {
+        border-radius: 30px !important;
+        border-top-right-radius: 0 !important;
         color: white;
         font-size: 500;
     }

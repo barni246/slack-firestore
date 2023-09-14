@@ -119,11 +119,11 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     target.style.filter = 'brightness(0%)';
   }
 
-  getAmountOfAnswers(thread: any) {
-    if (thread.answers?.length === 1) {
+  formatAnswerCount(amount: number): string {
+    if (amount === 1) {
       return '1 Antwort';
     } else {
-      return thread.answers?.length + ' Antworten';
+      return amount + ' Antworten';
     }
   }
 

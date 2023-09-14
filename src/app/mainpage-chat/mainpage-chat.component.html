@@ -55,9 +55,9 @@
                         <span>1</span>
                     </div>
                 </div> -->
-                <div *ngIf="thread.answers?.length">
-                    <span class="thread-answer-count">{{ getAmountOfAnswers(thread) }}</span>
-                    <span class="thread-time">Letzte Antwort 00:00 Uhr</span>
+                <div *ngIf="thread.amountOfAnswers">
+                    <span class="thread-answer-count">{{ formatAnswerCount(thread.amountOfAnswers) }}</span>
+                    <span class="thread-time">Letzte Antwort - {{ getFormattedTime(thread.lastAnswerTime) }}</span>
                 </div>
             </div>
             <div *ngIf="hoveredThreadId === i" class="thread-reaction-container flex-center g-10"

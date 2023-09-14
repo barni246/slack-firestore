@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
-import { Firestore, addDoc, collection, doc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, increment, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/auth';
 import { AccountServiceService } from '../account-service.service';
 
@@ -29,6 +29,9 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   message = new Thread();
   threadAnswers = [];
+
+  hoveredThreadId: number | null = null;
+  ownThreadId: number | null = null;
 
   constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
 
@@ -61,7 +64,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       this.threadAnswers.sort((a, b) => {
         const dateA = this.timestampToDate(a.date);
         const dateB = this.timestampToDate(b.date);
-        return dateB.getTime() - dateA.getTime();
+        return dateA.getTime() - dateB.getTime();
       });
     });
   }
@@ -82,6 +85,11 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     const answerDocRef = doc(answerCollection, newAnswer.id);
     await updateDoc(answerDocRef, {
       id: newAnswer.id
+    });
+
+    await updateDoc(threadDocRef, {
+      lastAnswerTime: new Date(),
+      amountOfAnswers: increment(1)
     });
   }
 
