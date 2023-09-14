@@ -19,56 +19,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   @ViewChild('myTextarea') textarea: ElementRef;
 
+  emojis = ['😀','😂','😜','🙄','😴','😎' ];
 
-  emojis = [
-    '😀','😂','😜','🙄','😴','😎'
-  ];
-
-  insertEmoji(emoji: string) {
-    const textareaElement: HTMLTextAreaElement = this.textarea.nativeElement;
-    const startPos = textareaElement.selectionStart;
-    const endPos = textareaElement.selectionEnd;
-    const text = textareaElement.value;
-    const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
-    textareaElement.value = newText;
-    textareaElement.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
-    textareaElement.focus();
-  }
-
-  
-
-
-
-
-
-
-
-//   <button (click)="insertEmoji('😀')">😀</button>
-// <button (click)="insertEmoji('😂')">😂</button>
-// <button (click)="insertEmoji('😜')">😜</button>
-// <button (click)="insertEmoji('🙄')">🙄</button>
-// <button (click)="insertEmoji('😴')">😴</button>
-// <button (click)="insertEmoji('😎')">😎</button>
-// <textarea #myTextarea contenteditable="true" cols="30" rows="10"></textarea>
-
-
-
-
-onInput() {
-  // Diese Funktion wird aufgerufen, wenn sich der Text in der Textarea ändert
-  // Du kannst hier zusätzliche Logik hinzufügen, wenn nötig
-}
-
-
-
-
-
-
-
-
-
-
-  @Output() openEvent = new EventEmitter<void>();
+ @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   private subscription: Subscription;
 
@@ -239,5 +192,16 @@ onInput() {
     if (this.unsubThreads) {
       this.unsubThreads();
     }
+  }
+
+  insertEmoji(emoji: string) {
+    const textareaElement: HTMLTextAreaElement = this.textarea.nativeElement;
+    const startPos = textareaElement.selectionStart;
+    const endPos = textareaElement.selectionEnd;
+    const text = textareaElement.value;
+    const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
+    textareaElement.value = newText;
+    textareaElement.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
+    textareaElement.focus();
   }
 }
