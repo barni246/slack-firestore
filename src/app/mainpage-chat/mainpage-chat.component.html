@@ -2,8 +2,8 @@
     <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()"><mat-icon><i>tag</i></mat-icon>{{
         this.currentChannel.name
         }}<mat-icon>keyboard_arrow_down</mat-icon></span>
-    <div class="d-flex ai-center">
-        <div class="d-flex ai-center mr-20 assigned-clients-box pointer">
+    <div class="d-flex ai-center p-relative">
+        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="showMembersPopup = true">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <img class="avatar-small" src="assets/img/avatar_big.png">
@@ -11,6 +11,11 @@
         </div>
         <div class="add-client-icon-box flex-center pointer">
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
+        </div>
+        <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
+            <div class="members-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()">
+                
+            </div>
         </div>
     </div>
 </div>
@@ -57,7 +62,7 @@
                     </div>
                 </div> -->
                 <div *ngIf="thread.amountOfAnswers">
-                    <span class="thread-answer-count">{{ formatAnswerCount(thread.amountOfAnswers) }}</span>
+                    <span class="thread-answer-count" (click)="openThreads(thread.id)">{{ formatAnswerCount(thread.amountOfAnswers) }}</span>
                     <span class="thread-time">Letzte Antwort - {{ getFormattedTime(thread.lastAnswerTime) }}</span>
                 </div>
             </div>

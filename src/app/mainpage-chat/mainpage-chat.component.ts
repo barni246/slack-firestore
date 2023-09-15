@@ -30,6 +30,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
   hoverAddClientIcon: boolean = false;
+  showMembersPopup: boolean = false;
   noCurrentChannel: boolean = true;
 
   currentChannel;

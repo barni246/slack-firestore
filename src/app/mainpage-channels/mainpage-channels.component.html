@@ -17,7 +17,7 @@
                 </span>
                 <span (click)="channelSectionToggle()" class="sub-headlines">Channels</span>
             </div>
-            <mat-icon class="add-icon pointer">add</mat-icon>
+            <mat-icon class="add-icon pointer" (click)="openAddChannel()">add</mat-icon>
         </div>
 
         <div [ngClass]="{'up': !isDropdownOpenChannel}">

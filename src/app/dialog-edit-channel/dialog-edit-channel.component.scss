@@ -1,16 +1,13 @@
 .content {
-    max-width: 700px;
+    width: 700px;
     font-family: 'Nunito', sans-serif !important;
     border-radius: 30px;
     gap: 20px;
     padding-top: 10px;
 }
 
-h4 {
+h2 {
     margin: 0 !important;
-    font-size: 28px !important;
-    font-weight: 700 !important;
-    font-family: 'Nunito', sans-serif !important;
 }
 
 .hashtag {
@@ -43,6 +40,15 @@ span {
     right: 20px;
     font-weight: 600;
     color: #535AF1;
+    transition: all 125ms ease-in-out;
+
+    &:hover {
+        font-weight: 700;
+    }
+}
+
+.save-span {
+    top: 0 !important;
 }
 
 .owner-span {
@@ -56,14 +62,29 @@ b {
     font-weight: 700;
 }
 
+.pl-10 {
+    padding-left: 10px;
+}
+
 .edit-box {
     border-radius: 20px;
     border: 1px solid #ADB0D9;
     padding: 20px;
 }
 
+.hide-borders {
+    padding: 0 !important;
+    border: unset !important;
+}
+
 .edit-box-parting-line {
     height: 1px;
     width: 100%;
     background-color: #ADB0D9;
+}
+
+.add-padding {
+    margin-left: 30px;
+    margin-right: 30px;
+    width: calc(100% - 60px);
 }
