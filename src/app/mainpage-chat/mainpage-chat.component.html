@@ -92,7 +92,7 @@
 
 
 
-    <textarea #myTextarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
+    <textarea id="textareaMPC" #myTextarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
         [(ngModel)]="message.content"></textarea>
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
@@ -102,16 +102,25 @@
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
 
-
+           <mat-dialog-content>
             <div class="emojis-container">
-                <button *ngFor="let emoji of emojis, let i = index" class="emoji"
-                    (click)="insertEmoji(emoji)">{{emojis[i]}}</button>
-            </div>
 
-
-            <img class="message-hover-icon"
+            <!-- <div class="emojis-container">
+                <button *ngFor="let emoji of this.chatService.emojis,let i = index" class="emoji"
+                    (click)="insertEmoji(emoji)">{{this.chatService.emojis[i]}}</button>
+            </div> -->
+            <button mat-menu-item (click)="openDialog()">
+                <img class="message-hover-icon"
                 [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
                 (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
+                </button>
+            </div>
+           </mat-dialog-content>
+            
+
+            <!-- <img class="message-hover-icon"
+                [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
+                (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false"> -->
 
 
             <img class="message-hover-icon"

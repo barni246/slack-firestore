@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, OnDestroy, AfterViewInit, OnInit, Output, ViewChild, inject } from '@angular/core';
 //import { MatDialog } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
 import { Firestore, addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
@@ -10,6 +10,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatMenuTrigger, MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-channel.component';
+import { ChatServiceService } from '../chat-service.service';
+import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -17,10 +19,6 @@ import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-c
   styleUrls: ['./mainpage-chat.component.scss']
 })
 export class MainpageChatComponent implements OnInit, OnDestroy {
-
-  @ViewChild('myTextarea') textarea: ElementRef;
-
-  emojis = ['😀', '😂', '😜', '🙄', '😴', '😎'];
 
   @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
@@ -46,7 +44,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   constructor(
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
-    public accountService: AccountServiceService) { }
+    public accountService: AccountServiceService,
+    public chatService: ChatServiceService) {
+  }
 
   ngOnInit() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -203,14 +203,19 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  insertEmoji(emoji: string) {
-    const textareaElement: HTMLTextAreaElement = this.textarea.nativeElement;
-    const startPos = textareaElement.selectionStart;
-    const endPos = textareaElement.selectionEnd;
-    const text = textareaElement.value;
-    const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
-    textareaElement.value = newText;
-    textareaElement.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
-    textareaElement.focus();
+  openDialog() {
+    const dialogRef = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+    this.chatService.currentTextarea = document.getElementById('textareaMPC');
   }
+
+  // insertEmoji(emoji: string) {
+  //   const textareaElement: HTMLTextAreaElement = this.textarea.nativeElement;
+  //   const startPos = textareaElement.selectionStart;
+  //   const endPos = textareaElement.selectionEnd;
+  //   const text = textareaElement.value;
+  //   const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
+  //   textareaElement.value = newText;
+  //   textareaElement.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
+  //   textareaElement.focus();
+  // }
 }

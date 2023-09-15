@@ -34,6 +34,7 @@ import { MainpageChannelsComponent } from './mainpage-channels/mainpage-channels
 import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-channel.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { DialogEditChannelComponent } from './dialog-edit-channel/dialog-edit-channel.component';
+import { DialogEmojisComponent } from './dialog-emojis/dialog-emojis.component';
 
 
 @NgModule({
@@ -53,6 +54,7 @@ import { DialogEditChannelComponent } from './dialog-edit-channel/dialog-edit-ch
     MainpageChannelsComponent,
     DialogAddChannelComponent,
     DialogEditChannelComponent,
+    DialogEmojisComponent,
   ],
   imports: [
     BrowserModule,
