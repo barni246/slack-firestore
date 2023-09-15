@@ -88,12 +88,12 @@
 </div>
 
 
-<div *ngIf="!noCurrentChannel" class="message-container d-flex f-column">
+<form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column" (ngSubmit)="sendMessage(chatMessageForm)">
 
 
 
     <textarea id="textareaMPC" #myTextarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
-        [(ngModel)]="message.content"></textarea>
+        [(ngModel)]="message.content" required></textarea>
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
             <img class="message-hover-icon"
@@ -127,9 +127,12 @@
                 [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
                 (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">
         </div>
-        <img class="message-send-icon" src="assets/img/icons/arrow_send.png" (click)="sendMessage()">
+        <button class="message-send-btn" type="submit" [disabled]="loading">
+            <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
+            <div *ngIf="loading" class="loading-icon"></div>
+        </button>
     </div>
-</div>
+</form>
 
 <div *ngIf="noCurrentChannel" class="no-channel-overlay flex-center p-relative">
     <span>No channel selected</span>

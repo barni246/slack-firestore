@@ -5,6 +5,7 @@ import { Thread } from 'src/models/thread.class';
 import { Firestore, addDoc, collection, doc, increment, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/auth';
 import { AccountServiceService } from '../account-service.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -26,6 +27,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   hoverPlusIcon: boolean = false;
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
+  loading: boolean = false;
 
   message = new Thread();
   threadAnswers = [];
@@ -69,28 +71,34 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     });
   }
 
-  async sendMessage() {
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
-    const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
-    const answerCollection = collection(threadDocRef, 'answers');
+  async sendMessage(form: NgForm) {
+    if (form.valid) {
+      this.loading = true;
+      const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+      const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
+      const answerCollection = collection(threadDocRef, 'answers');
 
-    this.message.date = new Date();
-    this.message.ownerID = this.accountService.getLoggedInUser().id;
-    this.message.ownerName = this.accountService.getLoggedInUser().name;
-    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+      this.message.date = new Date();
+      this.message.ownerID = this.accountService.getLoggedInUser().id;
+      this.message.ownerName = this.accountService.getLoggedInUser().name;
+      this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
 
-    const threadData = this.message.toJSON();
-    const newAnswer = await addDoc(answerCollection, threadData);
+      const threadData = this.message.toJSON();
+      const newAnswer = await addDoc(answerCollection, threadData);
 
-    const answerDocRef = doc(answerCollection, newAnswer.id);
-    await updateDoc(answerDocRef, {
-      id: newAnswer.id
-    });
+      const answerDocRef = doc(answerCollection, newAnswer.id);
+      await updateDoc(answerDocRef, {
+        id: newAnswer.id
+      });
 
-    await updateDoc(threadDocRef, {
-      lastAnswerTime: new Date(),
-      amountOfAnswers: increment(1)
-    });
+      await updateDoc(threadDocRef, {
+        lastAnswerTime: new Date(),
+        amountOfAnswers: increment(1)
+      });
+
+      form.resetForm();
+      this.loading = false;
+    }
   }
 
   timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {

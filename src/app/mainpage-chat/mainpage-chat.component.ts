@@ -12,6 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-channel.component';
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -30,6 +31,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoverAddClientIcon: boolean = false;
   showMembersPopup: boolean = false;
   noCurrentChannel: boolean = true;
+  loading: boolean = false;
 
   currentChannel;
   unsubChannel: Unsubscribe;
@@ -60,23 +62,29 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     });
   }
 
-  async sendMessage() {
-    const channelCollection = collection(this.firestore, 'channels');
-    const channelDocRef = doc(channelCollection, this.currentChannel.id);
-    const threadCollection = collection(channelDocRef, 'threads');
+  async sendMessage(form: NgForm) {
+    if (form.valid) {
+      this.loading = true;
+      const channelCollection = collection(this.firestore, 'channels');
+      const channelDocRef = doc(channelCollection, this.currentChannel.id);
+      const threadCollection = collection(channelDocRef, 'threads');
 
-    this.message.date = new Date();
-    this.message.ownerID = this.accountService.getLoggedInUser().id;
-    this.message.ownerName = this.accountService.getLoggedInUser().name;
-    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+      this.message.date = new Date();
+      this.message.ownerID = this.accountService.getLoggedInUser().id;
+      this.message.ownerName = this.accountService.getLoggedInUser().name;
+      this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
 
-    const threadData = this.message.toJSON();
-    const newThread = await addDoc(threadCollection, threadData);
+      const threadData = this.message.toJSON();
+      const newThread = await addDoc(threadCollection, threadData);
 
-    const threadDocRef = doc(threadCollection, newThread.id);
-    await updateDoc(threadDocRef, {
-      id: newThread.id
-    });
+      const threadDocRef = doc(threadCollection, newThread.id);
+      await updateDoc(threadDocRef, {
+        id: newThread.id
+      });
+
+      form.resetForm();
+      this.loading = false;
+    }
   }
 
   setupThreads(channelId: string) {

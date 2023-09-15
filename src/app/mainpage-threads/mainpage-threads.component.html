@@ -56,8 +56,8 @@
         </div>
     </div>
 
-    <div class="message-container d-flex f-column">
-        <textarea name="thread-answer-input" placeholder="Antworten..." [(ngModel)]="message.content"></textarea>
+    <form #chatMessageForm="ngForm" (ngSubmit)="sendMessage(chatMessageForm)" class="message-container d-flex f-column">
+        <textarea name="thread-answer-input" placeholder="Antworten..." [(ngModel)]="message.content" required></textarea>
         <div class="d-flex message-icons">
             <div class="d-flex ai-center">
                 <img class="message-hover-icon"
@@ -71,7 +71,10 @@
                     [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
                     (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">
             </div>
-            <img class="message-send-icon" src="assets/img/icons/arrow_send.png" (click)="sendMessage()">
+            <button class="message-send-btn" type="submit" [disabled]="loading">
+                <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
+                <div *ngIf="loading" class="loading-icon"></div>
+            </button>
         </div>
-    </div>
+    </form>
 </div>
