@@ -1,0 +1,69 @@
+.content {
+    max-width: 700px;
+    font-family: 'Nunito', sans-serif !important;
+    border-radius: 30px;
+    gap: 20px;
+    padding-top: 10px;
+}
+
+h4 {
+    margin: 0 !important;
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    font-family: 'Nunito', sans-serif !important;
+}
+
+.hashtag {
+    margin-right: 10px;
+    font-size: 26px;
+    padding-right: 2px;
+    padding-bottom: 2px;
+}
+
+input {
+    outline: none;
+    color: #686868;
+    font-size: 18px;
+    background: none;
+    border: 1px solid #ADB0D9;
+    border-radius: 50px;
+    padding: 18px 20px;
+
+    &::placeholder {
+        font-family: 'Nunito', sans-serif;
+    }
+}
+
+span {
+    font-size: 18px;
+}
+
+.edit-span {
+    top: 20px;
+    right: 20px;
+    font-weight: 600;
+    color: #535AF1;
+}
+
+.owner-span {
+    font-size: 24px;
+    font-weight: 500;
+    color: #535AF1;
+}
+
+b {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.edit-box {
+    border-radius: 20px;
+    border: 1px solid #ADB0D9;
+    padding: 20px;
+}
+
+.edit-box-parting-line {
+    height: 1px;
+    width: 100%;
+    background-color: #ADB0D9;
+}

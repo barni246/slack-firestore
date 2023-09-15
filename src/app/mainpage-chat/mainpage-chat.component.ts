@@ -6,9 +6,10 @@ import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
 import { AccountServiceService } from '../account-service.service';
-import {MatDialog, MatDialogModule} from '@angular/material/dialog';
-import {MatMenuTrigger, MatMenuModule} from '@angular/material/menu';
-import {MatButtonModule} from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatMenuTrigger, MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
+import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-channel.component';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -19,9 +20,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   @ViewChild('myTextarea') textarea: ElementRef;
 
-  emojis = ['😀','😂','😜','🙄','😴','😎' ];
+  emojis = ['😀', '😂', '😜', '🙄', '😴', '😎'];
 
- @Output() openEvent = new EventEmitter<void>();
+  @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   private subscription: Subscription;
 
@@ -41,7 +42,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
 
-  constructor(public dialog: MatDialog, public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
+  constructor(
+    public dialog: MatDialog,
+    public channelService: ChannelServiceService,
+    public accountService: AccountServiceService) { }
 
   ngOnInit() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -179,6 +183,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   //   // [ngClass]="{'thread-container-reverse': isOwnerDifferentFromPrevious(i, threads)}"
   // }
+
+  openEditChannel() {
+    this.dialog.open(DialogEditChannelComponent);
+  }
 
   ngOnDestroy() {
     if (this.subscription) {

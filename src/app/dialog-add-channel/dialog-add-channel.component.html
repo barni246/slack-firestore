@@ -1,14 +1,16 @@
 <form class="content d-flex f-column" #channelForm="ngForm" (ngSubmit)="addChannel(channelForm)">
+    <mat-icon class="close-icon p-absolute pointer close-icon-dialog" (click)="dialogRef.close()">close</mat-icon>
     <h4>Channel erstellen</h4>
     <span>Channels dienen deinem Team zur Kommunikation. Am besten sollten sie themenbezogen sein #marketing zum
         Beispiel.</span>
-
     <b>Channel-Name</b>
     <input [(ngModel)]="channel.name" name="channelName" placeholder="# z.B. Kooperationsprojekte">
-    <b>Beschreibung (optional)</b>
+    <div class="d-flex">
+        <b>Beschreibung</b>
+        <span class="grey-span">(optional)</span>
+    </div>
     <input [(ngModel)]="channel.description" name="channelDescription" placeholder="Dein Text hier">
-
-    <mat-dialog-actions>
-        <button mat-button type="submit" [disabled]="loading">Erstellen</button>
+    <mat-dialog-actions class="j-end">
+        <button class="btn-primary" type="submit" [disabled]="loading">Erstellen</button>
     </mat-dialog-actions>
 </form>

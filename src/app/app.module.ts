@@ -30,10 +30,10 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDialogModule } from '@angular/material/dialog';
 import { LoginGoogleComponent } from './login-google/login-google.component';
 import { SuccessBannerComponent } from './success-banner/success-banner.component';
-import { DialogMessageReactComponent } from './dialog-message-react/dialog-message-react.component';
 import { MainpageChannelsComponent } from './mainpage-channels/mainpage-channels.component';
 import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-channel.component';
-import {MatMenuModule} from '@angular/material/menu';
+import { MatMenuModule } from '@angular/material/menu';
+import { DialogEditChannelComponent } from './dialog-edit-channel/dialog-edit-channel.component';
 
 
 @NgModule({
@@ -50,9 +50,9 @@ import {MatMenuModule} from '@angular/material/menu';
     MainpageChatComponent,
     LoginGoogleComponent,
     SuccessBannerComponent,
-    DialogMessageReactComponent,
     MainpageChannelsComponent,
     DialogAddChannelComponent,
+    DialogEditChannelComponent,
   ],
   imports: [
     BrowserModule,

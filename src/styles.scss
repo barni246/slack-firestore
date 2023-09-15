@@ -37,7 +37,7 @@ body {
 }
 
 .j-end {
-    justify-content: flex-end;
+    justify-content: flex-end !important;
 }
 
 .j-between {
@@ -98,6 +98,10 @@ body {
 
 .mb-20 {
     margin-bottom: 20px;
+}
+
+.mb-10 {
+    margin-bottom: 10px;
 }
 
 .mr-10 {
@@ -220,6 +224,10 @@ textarea {
         background-color: #ECEEFE;
         color: #797EF3;
     }
+}
+
+.close-icon-dialog {
+    top: 40px !important;
 }
 
 .mdc-dialog__surface {

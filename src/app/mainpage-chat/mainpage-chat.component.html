@@ -1,5 +1,6 @@
 <div *ngIf="!noCurrentChannel" class="chat-header d-flex">
-    <span class="chat-headline d-flex ai-center pointer"><mat-icon><i>tag</i></mat-icon>{{ this.currentChannel.name
+    <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()"><mat-icon><i>tag</i></mat-icon>{{
+        this.currentChannel.name
         }}<mat-icon>keyboard_arrow_down</mat-icon></span>
     <div class="d-flex ai-center">
         <div class="d-flex ai-center mr-20 assigned-clients-box pointer">

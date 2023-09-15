@@ -16,14 +16,16 @@ export class DialogAddChannelComponent {
   channel = new Channel();
   loading: boolean = false;
 
-  constructor(public dialogRef: MatDialogRef<DialogAddChannelComponent>, public accountService: AccountServiceService, private channelService: ChannelServiceService) { }
+  constructor(
+    public dialogRef: MatDialogRef<DialogAddChannelComponent>,
+    public accountService: AccountServiceService,
+    private channelService: ChannelServiceService) { }
 
   async addChannel(form: NgForm) {
     if (form.valid) {
       this.loading = true;
       this.channel.owner = this.accountService.getLoggedInUser().id;
       this.channel.date = new Date();
-      console.log(this.channel);
       await this.createNewChannel();
     }
     this.dialogRef.close();
