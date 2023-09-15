@@ -19,11 +19,12 @@
 }
 
 .emojis-container {
-    
     button {
         border: unset;
         background-color: transparent;
+        cursor: pointer;
     }
+
 }
 
 .chat-content {

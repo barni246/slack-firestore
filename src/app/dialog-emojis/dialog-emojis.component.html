@@ -1,0 +1,4 @@
+<div class="emojis-container">
+    <button *ngFor="let emoji of this.chatService.emojis, let i = index" class="emoji"
+        (click)="this.chatService.insertEmoji(emoji)">{{this.chatService.emojis[i]}}</button>
+</div> 
