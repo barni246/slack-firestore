@@ -20,6 +20,8 @@ export class ChannelServiceService {
 
   savedChannel_ID;
 
+  inDirectMessage: boolean = false;
+
   get currentChannel$() {
     return this._currentChannel.asObservable();
   }

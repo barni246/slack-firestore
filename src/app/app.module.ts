@@ -38,6 +38,7 @@ import { DialogEmojisComponent } from './dialog-emojis/dialog-emojis.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { EmojiComponent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
+import { MainpageDirectMessageComponent } from './mainpage-direct-message/mainpage-direct-message.component';
 
 
 @NgModule({
@@ -58,6 +59,7 @@ import { EmojiComponent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
     DialogAddChannelComponent,
     DialogEditChannelComponent,
     DialogEmojisComponent,
+    MainpageDirectMessageComponent,
     
   ],
   imports: [

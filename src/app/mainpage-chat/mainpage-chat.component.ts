@@ -1,5 +1,4 @@
 import { Component, ElementRef, EventEmitter, OnDestroy, AfterViewInit, OnInit, Output, ViewChild, inject } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ChannelServiceService } from '../channel-service.service';
 import { Firestore, addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
@@ -21,9 +20,7 @@ import { EmojiEvent, Emoji, EmojiData } from '@ctrl/ngx-emoji-mart/ngx-emoji';
   styleUrls: ['./mainpage-chat.component.scss']
 })
 export class MainpageChatComponent implements OnInit, OnDestroy {
-  
-  myForm: FormGroup;
- @Output() openEvent = new EventEmitter<void>();
+  @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   private subscription: Subscription;
 
@@ -41,7 +38,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   message = new Thread();
   threads = [];
-  
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
@@ -50,22 +46,18 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
-    public chatService: ChatServiceService,
-    private fb: FormBuilder) {
-      this.chatService.serviceThread = this.message;
-      this.myForm = this.fb.group({
-        content: ['', [Validators.required, this.containsVisibleCharacter]],
-      });
-    }
+    public chatService: ChatServiceService) {
+    this.chatService.serviceThread = this.message;
+  }
 
-    containsVisibleCharacter(control) {
-      const value = control.value;
-      const visibleCharacterPattern = /[^\s\p{C}]/u; // Überprüft, ob mindestens ein sichtbares Zeichen (Buchstabe oder Emoji) vorhanden ist
-      return visibleCharacterPattern.test(value) ? null : { containsVisibleCharacter: true };
-    }
-  
+  containsVisibleCharacter(control) {
+    const value = control.value;
+    const visibleCharacterPattern = /[^\s\p{C}]/u; // Überprüft, ob mindestens ein sichtbares Zeichen (Buchstabe oder Emoji) vorhanden ist
+    return visibleCharacterPattern.test(value) ? null : { containsVisibleCharacter: true };
+  }
 
-    ngOnInit() {
+
+  ngOnInit() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
@@ -227,11 +219,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   openDialog() {
-   this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
   insertEmoji(event: EmojiEvent) {
     this.chatService.insertEmoji(event);
   }
-
 }

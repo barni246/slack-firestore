@@ -91,7 +91,7 @@
 <form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
     (ngSubmit)="sendMessage(chatMessageForm)">
 
-    <textarea id="textareaMPC" name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
+    <textarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
         [(ngModel)]="message.content" required></textarea>
 
     <div class="d-flex message-icons">

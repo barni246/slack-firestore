@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, QueryList, Renderer2, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -15,8 +15,6 @@ import { NgForm } from '@angular/forms';
 export class MainpageThreadsComponent implements OnInit, OnDestroy {
   @Output() closeEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
-
-  @ViewChild('editInput') editInputs: QueryList<ElementRef>;
 
   private channelSubscription: Subscription;
   private threadSubscription: Subscription;
@@ -40,7 +38,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   loadedMessageContent;
 
-  constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService, private renderer: Renderer2, private cdr: ChangeDetectorRef) { }
+  constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
 
   ngOnInit() {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
