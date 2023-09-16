@@ -36,21 +36,19 @@ export class ChatServiceService {
 
 
 
-
-  insertEmoji(emoji: string) {
-    if (!this.currentTextarea) {
-      console.error('Textarea-Element nicht gefunden.');
-      return;
-    }
-    const startPos = this.currentTextarea.selectionStart;
-    const endPos = this.currentTextarea.selectionEnd;
-    const text = this.currentTextarea.value;
-    const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
-    this.currentTextarea.value = newText;
-    const emojiPos = startPos + emoji.length;
-    this.currentTextarea.setSelectionRange(emojiPos, emojiPos);
-    this.currentTextarea.focus();
-  }
-
-
+ insertEmoji(emoji: string) {
+     if (!this.currentTextarea) {
+       console.error('Textarea-Element nicht gefunden.');
+       return;
+     }
+     const startPos = this.currentTextarea.selectionStart;
+     const endPos = this.currentTextarea.selectionEnd;
+     const text = this.currentTextarea.value;
+     const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
+     this.currentTextarea.value = newText;
+     const emojiPos = startPos + emoji.length;
+     this.currentTextarea.setSelectionRange(emojiPos, emojiPos);
+     this.currentTextarea.focus();
+ }
+  
 }

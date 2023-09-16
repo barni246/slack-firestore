@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, OnDestroy, AfterViewInit, OnInit, Output, ViewChild, inject } from '@angular/core';
-//import { MatDialog } from '@angular/material/dialog';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ChannelServiceService } from '../channel-service.service';
 import { Firestore, addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
@@ -20,6 +20,12 @@ import { NgForm } from '@angular/forms';
   styleUrls: ['./mainpage-chat.component.scss']
 })
 export class MainpageChatComponent implements OnInit, OnDestroy {
+  
+  myForm: FormGroup;
+ 
+  
+  
+
 
   @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
@@ -47,8 +53,23 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
-    public chatService: ChatServiceService) {
-  }
+    public chatService: ChatServiceService,
+    private fb: FormBuilder) {
+      this.myForm = this.fb.group({
+        content: ['', [Validators.required, this.containsVisibleCharacter]],
+      });
+    }
+
+    containsVisibleCharacter(control) {
+      const value = control.value;
+      const visibleCharacterPattern = /[^\s\p{C}]/u; // Überprüft, ob mindestens ein sichtbares Zeichen (Buchstabe oder Emoji) vorhanden ist
+      return visibleCharacterPattern.test(value) ? null : { containsVisibleCharacter: true };
+    }
+  
+
+
+
+
 
   ngOnInit() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {

@@ -9,5 +9,7 @@ import { Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChi
 export class DialogEmojisComponent {
 
   constructor(public chatService: ChatServiceService) {}
-
+  addEmoji($event) {
+    
+  }
 }

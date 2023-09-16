@@ -35,6 +35,9 @@ import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-chann
 import { MatMenuModule } from '@angular/material/menu';
 import { DialogEditChannelComponent } from './dialog-edit-channel/dialog-edit-channel.component';
 import { DialogEmojisComponent } from './dialog-emojis/dialog-emojis.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { PickerComponent } from '@ctrl/ngx-emoji-mart';
+import { EmojiComponent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 
 
 @NgModule({
@@ -55,6 +58,7 @@ import { DialogEmojisComponent } from './dialog-emojis/dialog-emojis.component';
     DialogAddChannelComponent,
     DialogEditChannelComponent,
     DialogEmojisComponent,
+    
   ],
   imports: [
     BrowserModule,
@@ -67,6 +71,9 @@ import { DialogEmojisComponent } from './dialog-emojis/dialog-emojis.component';
     MatSidenavModule,
     MatToolbarModule,
     MatDialogModule,
+    ReactiveFormsModule,
+    PickerComponent,
+    EmojiComponent,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),
