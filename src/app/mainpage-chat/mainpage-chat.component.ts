@@ -13,6 +13,7 @@ import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-c
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { NgForm } from '@angular/forms';
+import { EmojiEvent, Emoji, EmojiData } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -22,12 +23,7 @@ import { NgForm } from '@angular/forms';
 export class MainpageChatComponent implements OnInit, OnDestroy {
   
   myForm: FormGroup;
- 
-  
-  
-
-
-  @Output() openEvent = new EventEmitter<void>();
+ @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   private subscription: Subscription;
 
@@ -45,6 +41,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   message = new Thread();
   threads = [];
+  
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
@@ -55,6 +52,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public accountService: AccountServiceService,
     public chatService: ChatServiceService,
     private fb: FormBuilder) {
+      this.chatService.serviceThread = this.message;
       this.myForm = this.fb.group({
         content: ['', [Validators.required, this.containsVisibleCharacter]],
       });
@@ -67,11 +65,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     }
   
 
-
-
-
-
-  ngOnInit() {
+    ngOnInit() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
@@ -233,18 +227,11 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   openDialog() {
-    const dialogRef = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-    this.chatService.currentTextarea = document.getElementById('textareaMPC');
+   this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
-  // insertEmoji(emoji: string) {
-  //   const textareaElement: HTMLTextAreaElement = this.textarea.nativeElement;
-  //   const startPos = textareaElement.selectionStart;
-  //   const endPos = textareaElement.selectionEnd;
-  //   const text = textareaElement.value;
-  //   const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
-  //   textareaElement.value = newText;
-  //   textareaElement.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
-  //   textareaElement.focus();
-  // }
+  insertEmoji(event: EmojiEvent) {
+    this.chatService.insertEmoji(event);
+  }
+
 }
