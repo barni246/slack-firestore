@@ -80,16 +80,24 @@
 
     <form #chatMessageForm="ngForm" (ngSubmit)="sendMessage(chatMessageForm)" class="message-container d-flex f-column">
         <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="thread-answer-input" placeholder="Antworten..."
-            [(ngModel)]="message.content" required></textarea>
+            [(ngModel)]="message_2.content" required></textarea>
         <div class="d-flex message-icons">
             <div class="d-flex ai-center">
                 <img class="message-hover-icon"
                     [src]="hoverPlusIcon ? 'assets/img/icons/plus_blue.png' : 'assets/img/icons/plus.png'"
                     (mouseenter)="hoverPlusIcon = true" (mouseleave)="hoverPlusIcon = false">
                 <div class="message-hover-icon" class="icon-divider-line"></div>
-                <img class="message-hover-icon"
-                    [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
-                    (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
+
+                <mat-dialog-content>
+                    <div class="emojis-container">
+                        <button mat-menu-item (click)="openDialog()">
+                            <img class="message-hover-icon"
+                                [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
+                                (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
+                        </button>
+                    </div>
+                </mat-dialog-content>
+
                 <img class="message-hover-icon"
                     [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
                     (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">

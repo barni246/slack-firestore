@@ -70,6 +70,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   async sendMessage(form: NgForm) {
+
+    
     if (form.valid) {
       this.loading = true;
       const channelCollection = collection(this.firestore, 'channels');
@@ -90,6 +92,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
 
       form.resetForm();
+      this.message.content = '';
       this.loading = false;
     }
   }
@@ -219,7 +222,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   openDialog() {
-    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+    this.chatService.serviceThread = this.message;
+    event.preventDefault();
+   this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
   insertEmoji(event: EmojiEvent) {

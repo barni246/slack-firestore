@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output, Renderer2, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -6,6 +6,10 @@ import { Firestore, addDoc, collection, doc, getDoc, increment, onSnapshot, upda
 import { Unsubscribe } from '@angular/fire/auth';
 import { AccountServiceService } from '../account-service.service';
 import { NgForm } from '@angular/forms';
+import { ChatServiceService } from '../chat-service.service';
+import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
+import { MatDialog } from '@angular/material/dialog';
+import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -29,7 +33,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   hoverAtIcon: boolean = false;
   loading: boolean = false;
 
-  message = new Thread();
+  message_2 = new Thread();  // Hier Änderung, vorher war es "message" , weil MainpageChatComponent hat dei selbe Variable!
   threadAnswers = [];
 
   hoveredThreadId: number | null = null;
@@ -38,7 +42,10 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   loadedMessageContent;
 
-  constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
+  constructor(public dialog: MatDialog,public channelService: ChannelServiceService, public chatService: ChatServiceService, 
+    public accountService: AccountServiceService, private renderer: Renderer2, private cdr: ChangeDetectorRef) {
+     
+     }
 
   ngOnInit() {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -81,12 +88,12 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
       const answerCollection = collection(threadDocRef, 'answers');
 
-      this.message.date = new Date();
-      this.message.ownerID = this.accountService.getLoggedInUser().id;
-      this.message.ownerName = this.accountService.getLoggedInUser().name;
-      this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+      this.message_2.date = new Date();
+      this.message_2.ownerID = this.accountService.getLoggedInUser().id;
+      this.message_2.ownerName = this.accountService.getLoggedInUser().name;
+      this.message_2.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
 
-      const threadData = this.message.toJSON();
+      const threadData = this.message_2.toJSON();
       const newAnswer = await addDoc(answerCollection, threadData);
 
       const answerDocRef = doc(answerCollection, newAnswer.id);
@@ -100,6 +107,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       });
 
       form.resetForm();
+      this.message_2.content = '';
       this.loading = false;
     }
   }
@@ -190,5 +198,15 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     if (this.unsubAnswers) {
       this.unsubAnswers();
     }
+  }
+
+  openDialog() {
+    this.chatService.serviceThread = this.message_2;
+    event.preventDefault();
+   this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
+
+  insertEmoji(event: EmojiEvent) {
+    this.chatService.insertEmoji(event);
   }
 }
