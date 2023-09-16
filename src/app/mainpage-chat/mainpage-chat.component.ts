@@ -52,10 +52,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public accountService: AccountServiceService,
     public chatService: ChatServiceService,
     private fb: FormBuilder) {
-      this.chatService.serviceThread = this.message;
-      this.myForm = this.fb.group({
-        content: ['', [Validators.required, this.containsVisibleCharacter]],
-      });
+
+     
+     
     }
 
     containsVisibleCharacter(control) {
@@ -78,6 +77,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   async sendMessage(form: NgForm) {
+
+    
     if (form.valid) {
       this.loading = true;
       const channelCollection = collection(this.firestore, 'channels');
@@ -98,6 +99,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
 
       form.resetForm();
+      this.message.content = '';
       this.loading = false;
     }
   }
@@ -227,6 +229,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   openDialog() {
+    this.chatService.serviceThread = this.message;
+    event.preventDefault();
    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 

@@ -8,26 +8,16 @@ import { Thread } from 'src/models/thread.class';
 })
 export class ChatServiceService {
 
-  //currentTextarea: BehaviorSubject<ElementRef | null> = new BehaviorSubject<ElementRef | null>(null);
-
-  emojis = [
-    ' 😀 ', ' 😂 ', ' 😜 ', ' 🙄 ', ' 😴 ', ' 😎 ', ' 🤡 ',
-    ' 😡 ', ' 👽 ', ' 👍 ', ' 👎 ', ' 🙏 ', ' 💪 ', ' 😇 ',
-    ' 👋 ', ' 👌 ', ' 👏 ', ' 🧔 ', ' 👩 ', ' 🙋‍♂️ '
-  ];
-  currentTextarea: any;
-
   serviceThread:any;
 
  
 
-  constructor() {
-    
-   }
+  constructor() { }
 
 
 
    insertEmoji(event: EmojiEvent) {
+   
     const emojiNative: string = event.emoji.native;
     this.serviceThread.content += emojiNative; // Fügt das Emoji-Id dem Text hinzu
 }

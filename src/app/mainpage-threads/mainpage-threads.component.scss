@@ -337,7 +337,8 @@
     border-top-left-radius: 0;
     font-weight: 400;
     font-size: 18px;
-    text-wrap: nowrap;
+    //text-wrap: nowrap;
+    white-space: nowrap;
     background-color: white;
     border: 1px solid #ADB0D9;
 
@@ -346,4 +347,13 @@
         color: #797EF3;
         border: 1px solid #797EF3;
     }
+}
+
+.emojis-container {
+    button {
+        border: unset;
+        background-color: transparent;
+        cursor: pointer;
+    }
+
 }
