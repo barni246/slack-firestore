@@ -13,9 +13,9 @@ export class DialogEmojisComponent {
 
   insertEmoji(event: EmojiEvent) {
     this.chatService.serviceThread;
-    console.log('this.chatService.serviceThread;',this.chatService.serviceThread);
-    
+    console.log('this.chatService.serviceThread;', this.chatService.serviceThread);
+
     const emojiNative: string = event.emoji.native;
-    this.chatService.serviceThread.content += ` ${emojiNative} `; 
-}
+    this.chatService.serviceThread.content += `${emojiNative}`;
+  }
 }

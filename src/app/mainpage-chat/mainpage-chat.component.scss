@@ -1,5 +1,5 @@
 .main-thread-container {
-    padding: 10px 40px;
+    padding: 14px 40px 18px 40px;
 
     &:hover {
         background-color: #ECEEFE;
@@ -16,6 +16,10 @@
             background-color: white;
         }
     }
+}
+
+.hover-main-thread {
+    background-color: #ECEEFE;
 }
 
 .emojis-container {
@@ -470,4 +474,30 @@
         transform: rotate(-55deg) translateY(145%);
         transform-origin: bottom;
     }
+}
+
+.edit-msg-input {
+    font-family: 'Nunito', sans-serif !important;
+    height: 100%;
+    outline: none;
+    border: none;
+    resize: none;
+    font-size: 14px;
+    font-weight: 400;
+    background-color: white;
+}
+
+.edit-msg-input-box {
+    min-height: 75px;
+    padding: 20px;
+    gap: 10px;
+    border-radius: 20px;
+    border-top-right-radius: 0;
+    border: 1px solid #ADB0D9;
+    background-color: white;
+}
+
+.btn-container-extra {
+    align-self: flex-end;
+    gap: 20px !important;
 }

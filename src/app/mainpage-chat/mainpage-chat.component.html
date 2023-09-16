@@ -32,10 +32,12 @@
 
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
+            [class.hover-main-thread]="inEditMessage === i"
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
             <img class="thread-avatar" [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
-                [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                [class.w-100]="inEditMessage === i">
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                     <span class="thread-creator">{{ thread.ownerName }}</span>
@@ -43,9 +45,18 @@
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{
                         getFormattedTime(thread.date) }}</span>
                 </div>
-                <span class="thread-text pointer"
+                <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
+                <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
+                    <textarea [(ngModel)]="thread.editMessageContent" class="edit-msg-input"
+                        [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{ loadedMessageContent }}</textarea>
+                    <div class="btn-container btn-container-extra">
+                        <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
+                        <button class="btn-primary btn-primary-medium"
+                            (click)="editMessage(thread.id, i)">Speichern</button>
+                    </div>
+                </div>
                 <!-- <div class="emoji-section d-flex ai-center g-10"
                     [class.flex-row-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                     <div class="flex-center add-emoji-box">
@@ -67,7 +78,7 @@
                     <span class="thread-time">Letzte Antwort - {{ getFormattedTime(thread.lastAnswerTime) }}</span>
                 </div>
             </div>
-            <div *ngIf="hoveredThreadId === i" class="thread-reaction-container flex-center g-10"
+            <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)" class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
                     (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
@@ -79,55 +90,19 @@
                 <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
-                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer">
-                        Nachricht
-                        bearbeiten</div>
+                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer" (click)="openEditMessage(thread.id, i)">
+                        Nachricht bearbeiten</div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- <form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
-    (ngSubmit)="sendMessage(chatMessageForm)">
-
-    <textarea id="textareaMPC" name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
-        [(ngModel)]="message.content" required></textarea>
-
-    <div class="d-flex message-icons">
-        <div class="d-flex ai-center">
-            <img class="message-hover-icon"
-                [src]="hoverPlusIcon ? 'assets/img/icons/plus_blue.png' : 'assets/img/icons/plus.png'"
-                (mouseenter)="hoverPlusIcon = true" (mouseleave)="hoverPlusIcon = false">
-            <div class="message-hover-icon" class="icon-divider-line"></div>
-
-            <mat-dialog-content>
-                <div class="emojis-container">
-                    <button mat-menu-item (click)="openDialog()">
-                        <img class="message-hover-icon"
-                            [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
-                            (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
-                    </button>
-                </div>
-            </mat-dialog-content>
-
-            <img class="message-hover-icon"
-                [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
-                (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">
-        </div>
-        <button class="message-send-btn" type="submit" [disabled]="loading">
-            <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
-            <div *ngIf="loading" class="loading-icon"></div>
-        </button>
-    </div>
-</form> -->
-
-
 <form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
     (ngSubmit)="sendMessage(chatMessageForm)">
 
-    <textarea name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
-        [(ngModel)]="message.content" required></textarea>
+    <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="main-chat-input"
+        placeholder="Nachricht an #{{ currentChannel.name }}" [(ngModel)]="message.content" required></textarea>
 
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
@@ -155,7 +130,7 @@
             <div *ngIf="loading" class="loading-icon"></div>
         </button>
     </div>
-   
+
 </form>
 
 

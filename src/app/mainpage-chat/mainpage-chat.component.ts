@@ -1,18 +1,16 @@
-import { Component, ElementRef, EventEmitter, OnDestroy, AfterViewInit, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
 import { AccountServiceService } from '../account-service.service';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatMenuTrigger, MatMenuModule } from '@angular/material/menu';
-import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-channel.component';
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { NgForm } from '@angular/forms';
-import { EmojiEvent, Emoji, EmojiData } from '@ctrl/ngx-emoji-mart/ngx-emoji';
+import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -41,13 +39,15 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
+  inEditMessage: number | null = null;
+
+  loadedMessageContent;
 
   constructor(
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
     public chatService: ChatServiceService) {
-    this.chatService.serviceThread = this.message;
   }
 
   containsVisibleCharacter(control) {
@@ -70,8 +70,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   async sendMessage(form: NgForm) {
-
-    
     if (form.valid) {
       this.loading = true;
       const channelCollection = collection(this.firestore, 'channels');
@@ -134,6 +132,31 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     };
   }
 
+  closeEdit() {
+    this.inEditMessage = null;
+  }
+
+  async openEditMessage(threadId: any, i: number) {
+    this.inEditMessage = i;
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadId);
+
+    const docSnapshot = await getDoc(threadDocRef);
+    if (docSnapshot.exists()) {
+      this.threads[i].editMessageContent = docSnapshot.data()['content'];
+    }
+  }
+
+  async editMessage(threadId: any, i: number) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadId);
+
+    await updateDoc(threadDocRef, {
+      content: this.threads[i].editMessageContent
+    });
+
+    this.inEditMessage = null;
+  }
 
   openThreads(_id: string) {
     this.openEvent.emit();
@@ -224,7 +247,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   openDialog() {
     this.chatService.serviceThread = this.message;
     event.preventDefault();
-   this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
   insertEmoji(event: EmojiEvent) {

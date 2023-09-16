@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output, Renderer2, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -42,10 +42,10 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   loadedMessageContent;
 
-  constructor(public dialog: MatDialog,public channelService: ChannelServiceService, public chatService: ChatServiceService, 
-    public accountService: AccountServiceService, private renderer: Renderer2, private cdr: ChangeDetectorRef) {
-     
-     }
+  constructor(public dialog: MatDialog, 
+    public channelService: ChannelServiceService, 
+    public chatService: ChatServiceService,
+    public accountService: AccountServiceService) { }
 
   ngOnInit() {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -142,7 +142,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.inEditMessage = null;
   }
 
-
   timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
     return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
   }
@@ -203,7 +202,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   openDialog() {
     this.chatService.serviceThread = this.message_2;
     event.preventDefault();
-   this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
   insertEmoji(event: EmojiEvent) {
