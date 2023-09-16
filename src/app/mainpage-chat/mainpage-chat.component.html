@@ -88,17 +88,12 @@
     </div>
 </div>
 
-
 <form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
-    (ngSubmit)="sendMessage(chatMessageForm) " >
+    (ngSubmit)="sendMessage(chatMessageForm)">
 
-   
     <textarea id="textareaMPC" name="main-chat-input" placeholder="Nachricht an #Entwicklerteam"
-        [(ngModel)]="message.content" ></textarea>
+        [(ngModel)]="message.content" required></textarea>
 
-        <!-- <div *ngIf="chatMessageForm.touched">Das Textarea-Feld wurde berührt.</div> -->
-        <!-- <button (click)="checkTextareaTouched()">Überprüfe, ob das Textarea-Feld berührt wurde</button> -->
-    
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
             <img class="message-hover-icon"
@@ -106,14 +101,8 @@
                 (mouseenter)="hoverPlusIcon = true" (mouseleave)="hoverPlusIcon = false">
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
-
             <mat-dialog-content>
                 <div class="emojis-container">
-
-                    <!-- <div class="emojis-container">
-                <button *ngFor="let emoji of this.chatService.emojis,let i = index" class="emoji"
-                    (click)="insertEmoji(emoji)">{{this.chatService.emojis[i]}}</button>
-            </div> -->
                     <button mat-menu-item (click)="openDialog()">
                         <img class="message-hover-icon"
                             [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
@@ -121,12 +110,6 @@
                     </button>
                 </div>
             </mat-dialog-content>
-
-
-            <!-- <img class="message-hover-icon"
-                [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
-                (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false"> -->
-
 
             <img class="message-hover-icon"
                 [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
