@@ -44,20 +44,43 @@
                         [class.thread-time-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{
                         getFormattedTime(answer.date) }}</span>
                 </div>
-                <span class="thread-text"
+                <span *ngIf="!(inEditMessage === i)" class="thread-text"
                     [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{
                     answer.content }}</span>
+                <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
+                    <textarea [(ngModel)]="answer.editMessageContent" class="edit-msg-input"
+                        [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{ loadedMessageContent }}</textarea>
+                    <div class="btn-container btn-container-small">
+                        <button class="btn-secondary btn-secondary-small" (click)="closeEdit()">Abbrechen</button>
+                        <button class="btn-primary btn-primary-small"
+                            (click)="editMessage(answer.id, i)">Speichern</button>
+                    </div>
+                </div>
 
                 <!-- <div *ngIf="thread.answers?.length">
                     <span class="thread-answer-count">{{ getAmountOfAnswers(thread) }}</span>
                     <span class="thread-time">Letzte Antwort 00:00 Uhr</span>
                 </div> -->
             </div>
+            <div *ngIf="hoveredThreadId === i" class="thread-reaction-container flex-center g-10"
+                [class.thread-reaction-container-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                <div class="emoji-icon flex-center pointer">
+                    <span class="material-symbols-outlined">add_reaction</span>
+                </div>
+                <div *ngIf="answer.ownerID === accountService.getLoggedInUser().id" class="p-relative"
+                    (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
+                    <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
+                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer"
+                        (click)="openEditMessage(answer.id, i)">
+                        Nachricht bearbeiten</div>
+                </div>
+            </div>
         </div>
     </div>
 
     <form #chatMessageForm="ngForm" (ngSubmit)="sendMessage(chatMessageForm)" class="message-container d-flex f-column">
-        <textarea name="thread-answer-input" placeholder="Antworten..." [(ngModel)]="message.content" required></textarea>
+        <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="thread-answer-input" placeholder="Antworten..."
+            [(ngModel)]="message.content" required></textarea>
         <div class="d-flex message-icons">
             <div class="d-flex ai-center">
                 <img class="message-hover-icon"

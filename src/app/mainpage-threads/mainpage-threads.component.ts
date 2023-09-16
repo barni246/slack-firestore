@@ -1,8 +1,8 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, QueryList, Renderer2, ViewChild, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
-import { Firestore, addDoc, collection, doc, increment, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDoc, increment, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/auth';
 import { AccountServiceService } from '../account-service.service';
 import { NgForm } from '@angular/forms';
@@ -15,6 +15,8 @@ import { NgForm } from '@angular/forms';
 export class MainpageThreadsComponent implements OnInit, OnDestroy {
   @Output() closeEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
+
+  @ViewChild('editInput') editInputs: QueryList<ElementRef>;
 
   private channelSubscription: Subscription;
   private threadSubscription: Subscription;
@@ -34,8 +36,11 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
+  inEditMessage: number | null = null;
 
-  constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService) { }
+  loadedMessageContent;
+
+  constructor(public channelService: ChannelServiceService, public accountService: AccountServiceService, private renderer: Renderer2, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -100,6 +105,37 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       this.loading = false;
     }
   }
+
+  closeEdit() {
+    this.inEditMessage = null;
+  }
+
+  async openEditMessage(answerId: any, i: number) {
+    this.inEditMessage = i;
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
+    const answerCollection = collection(threadDocRef, 'answers');
+    const answerDocRef = doc(answerCollection, answerId);
+
+    const docSnapshot = await getDoc(answerDocRef);
+    if (docSnapshot.exists()) {
+      this.threadAnswers[i].editMessageContent = docSnapshot.data()['content'];
+    }
+  }
+
+  async editMessage(answerId: any, i: number) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
+    const answerCollection = collection(threadDocRef, 'answers');
+    const answerDocRef = doc(answerCollection, answerId);
+
+    await updateDoc(answerDocRef, {
+      content: this.threadAnswers[i].editMessageContent
+    });
+
+    this.inEditMessage = null;
+  }
+
 
   timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
     return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
