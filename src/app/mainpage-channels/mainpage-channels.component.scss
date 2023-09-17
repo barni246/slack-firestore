@@ -27,12 +27,12 @@
 }
 
 .friends-wrapper {
-    height: 100%;
+    height: calc(100% - 15px);
     overflow: scroll;
 }
 
 .up {
-display: none;
+    display: none;
 }
 
 .rotate {

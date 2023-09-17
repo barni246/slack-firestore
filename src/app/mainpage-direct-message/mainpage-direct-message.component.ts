@@ -6,10 +6,11 @@ import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
 import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
-import { Firestore, addDoc, collection, doc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Unsubscribe } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
+import { DirectMessage } from 'src/models/direct-message.class';
 
 @Component({
   selector: 'app-mainpage-direct-message',
@@ -28,18 +29,24 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
   unsubThreads: Unsubscribe;
 
-  currentDM;
+  currentDM = new DirectMessage();
   threads = [];
 
   directMessage = new Thread();
-  message
+  // message_3;
+
+  hoveredThreadId: number | null = null;
+  ownThreadId: number | null = null;
+  inEditMessage: number | null = null;
+
+  loadedMessageContent;
 
   constructor(
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
     public chatService: ChatServiceService) {
-    this.chatService.serviceThread = this.message;
+    // this.chatService.serviceThread = this.message;
   }
 
   ngOnInit(): void {
@@ -91,7 +98,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
       });
 
       form.resetForm();
-      this.message.content = '';
+      // this.message.content = '';
       this.loading = false;
     }
   }
@@ -100,13 +107,77 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
   }
 
+  getFormattedTime(timestamp: any) {
+    const date = this.timestampToDate(timestamp);
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+
+    const formattedTime = `${hours}:${minutes} Uhr`;
+    return formattedTime;
+  }
+
+  getFormattedDate(timestamp: { seconds: number, nanoseconds: number }): string {
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    };
+    const date = this.timestampToDate(timestamp);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dateToCompare = new Date(date.getTime());
+    dateToCompare.setHours(0, 0, 0, 0);
+    if (dateToCompare.getTime() === today.getTime()) {
+      return 'Heute';
+    } else {
+      return new Intl.DateTimeFormat('de-DE', options).format(date);
+    }
+  }
+
+  threadSentOnNewDate(index: number, threads: any[]): boolean {
+    if (index === threads.length - 1) return false;
+    const currentDate = this.getFormattedDate(threads[index].date);
+    const nextDate = this.getFormattedDate(threads[index + 1].date);
+    return currentDate === nextDate;
+  }
+
   openDialog() {
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
-  insertEmoji(event: EmojiEvent) {
-    this.chatService.insertEmoji(event);
+  openDialogThread(thread) {
+
   }
+
+  closeEdit() {
+    this.inEditMessage = null;
+  }
+
+  async openEditMessage(threadId: any, i: number) {
+    this.inEditMessage = i;
+    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDM.id);
+    const threadDocRef = doc(dmDocRef, 'threads', threadId);
+
+    const docSnapshot = await getDoc(threadDocRef);
+    if (docSnapshot.exists()) {
+      this.threads[i].editMessageContent = docSnapshot.data()['content'];
+    }
+  }
+
+  async editMessage(threadId: any, i: number) {
+    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDM.id);
+    const threadDocRef = doc(dmDocRef, 'threads', threadId);
+
+    await updateDoc(threadDocRef, {
+      content: this.threads[i].editMessageContent
+    });
+
+    this.inEditMessage = null;
+  }
+
+  // insertEmoji(event: EmojiEvent) {
+  //   this.chatService.insertEmoji(event);
+  // }
 
   ngOnDestroy() {
     if (this.subscription) {

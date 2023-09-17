@@ -10,6 +10,7 @@ import { ChatServiceService } from '../chat-service.service';
 import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
+import { Channel } from 'src/models/channel.class';
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -25,8 +26,8 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   unsubAnswers: Unsubscribe;
 
-  currentChannel;
-  currentThread;
+  currentChannel = new Channel();
+  currentThread = new Thread();
 
   hoverPlusIcon: boolean = false;
   hoverSmileyIcon: boolean = false;
@@ -42,8 +43,8 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   loadedMessageContent;
 
-  constructor(public dialog: MatDialog, 
-    public channelService: ChannelServiceService, 
+  constructor(public dialog: MatDialog,
+    public channelService: ChannelServiceService,
     public chatService: ChatServiceService,
     public accountService: AccountServiceService) { }
 
@@ -147,7 +148,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   }
 
   getFormattedTime(timestamp: any) {
-    const date = timestamp.toDate();
+    const date = this.timestampToDate(timestamp);
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
 

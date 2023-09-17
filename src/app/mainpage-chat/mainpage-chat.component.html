@@ -58,7 +58,9 @@
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
                 <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
                     <textarea [(ngModel)]="thread.editMessageContent" class="edit-msg-input"
-                        [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{ loadedMessageContent }}</textarea>
+                        [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                        {{ loadedMessageContent }}
+                    </textarea>
                     <div class="btn-container btn-container-extra">
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-medium"
@@ -101,7 +103,8 @@
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
                     <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer"
                         (click)="openEditMessage(thread.id, i)">
-                        Nachricht bearbeiten</div>
+                        Nachricht bearbeiten
+                    </div>
                 </div>
             </div>
         </div>
@@ -112,7 +115,8 @@
     (ngSubmit)="sendMessage(chatMessageForm)">
 
     <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="main-chat-input"
-        placeholder="Nachricht an #{{ currentChannel.name }}" [(ngModel)]="message.content" required></textarea>
+        placeholder="Nachricht an # {{ currentChannel.name }}" [(ngModel)]="message.content" maxlength="400"
+        required></textarea>
 
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">

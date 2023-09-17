@@ -46,7 +46,6 @@ export class MainpageChannelsComponent {
       user.forEach(element => {
         if (!(element.data()['id'] === this.accountService.getLoggedInUser().id)) {
           this.allUsers.push(element.data());
-          // console.log(this.allUsers);
         }
       });
     });
@@ -63,8 +62,8 @@ export class MainpageChannelsComponent {
 
   async openDirectMessage(user_id: string) {
     this.closeThreads();
-    this.channelService.inDirectMessage = true;
     await this.checkDmChannelExistence(user_id);
+    this.channelService.inDirectMessage = true;
   }
 
   closeThreads() {
@@ -87,19 +86,20 @@ export class MainpageChannelsComponent {
 
 
 
-
   async checkDmChannelExistence(userId: string) {
     let dm_ChannelExists = false;
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     const dm_Collection = collection(this.firestore, 'direct-messages');
     const querySnapshot = await getDocs(dm_Collection);
-    querySnapshot.forEach(async (messageDoc) => {
+
+    for (const messageDoc of querySnapshot.docs) {
       const messageData = messageDoc.data() as DirectMessage;
       if (messageData.members.includes(loggedInUserId) && messageData.members.includes(userId)) {
         dm_ChannelExists = true;
         this.channelService.currentDm_ID = messageData.id;
+        break;
       }
-    });
+    }
     if (!dm_ChannelExists) {
       await this.getMembersInformation(userId);
       await this.createNewDmChannel();
@@ -108,6 +108,7 @@ export class MainpageChannelsComponent {
 
 
   async getMembersInformation(userId: string) {
+    this.directMessage.members = [];
     this.directMessage.members.push(this.accountService.getLoggedInUser().id);
     this.directMessage.members.push(userId);
     this.directMessage.date = new Date();

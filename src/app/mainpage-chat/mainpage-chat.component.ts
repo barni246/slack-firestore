@@ -38,7 +38,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannel;
   unsubChannel: Unsubscribe;
   unsubThreads: Unsubscribe;
-  user:User;
+  user: User;
   message = new Thread();
   threads = [];
 
@@ -63,7 +63,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-   this.subscription = this.channelService.currentChannel$.subscribe(channel => {
+    this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
         this.noCurrentChannel = false;
@@ -110,7 +110,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       threadSnapshot.forEach(element => {
         const threadData = element.data();
         this.threads.push(threadData);
-        console.log('this.threads',this.threads);
       });
 
       this.threads.sort((a, b) => {
@@ -189,7 +188,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   getFormattedTime(timestamp: any) {
-    const date = timestamp.toDate();
+    const date = this.timestampToDate(timestamp);
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
 
@@ -259,10 +258,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  openDialogThread(thread:any) {
+  openDialogThread(thread: any) {
     this.chatService.ownerData = thread;
     console.log(' this.chatService.ownerNameService', this.chatService.ownerData);
-    
+
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
