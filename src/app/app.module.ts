@@ -39,6 +39,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { EmojiComponent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { MainpageDirectMessageComponent } from './mainpage-direct-message/mainpage-direct-message.component';
+import { DialogChannelMembersComponent } from './dialog-channel-members/dialog-channel-members.component';
+import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 
 
 @NgModule({
@@ -60,6 +62,8 @@ import { MainpageDirectMessageComponent } from './mainpage-direct-message/mainpa
     DialogEditChannelComponent,
     DialogEmojisComponent,
     MainpageDirectMessageComponent,
+    DialogChannelMembersComponent,
+    DialogChannelAddNewMembersComponent,
     
   ],
   imports: [

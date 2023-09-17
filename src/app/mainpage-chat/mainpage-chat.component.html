@@ -7,18 +7,18 @@
         <mat-icon>keyboard_arrow_down</mat-icon>
     </span>
     <div class="d-flex ai-center p-relative">
-        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="showMembersPopup = true">
+        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="openMembers()">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <span class="assigned-client-count">3</span>
         </div>
-        <div class="add-client-icon-box flex-center pointer">
+        <div class="add-client-icon-box flex-center pointer" (click)="openAddNewMembers()">
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
         </div>
-        <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
+        <!-- <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
             <div class="members-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()"></div>
-        </div>
+        </div> -->
     </div>
 </div>
 

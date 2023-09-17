@@ -13,7 +13,7 @@
     <mat-sidenav-container class="content">
 
         <mat-sidenav #leftSidenav [(opened)]="isSidenavOpen" mode="side" opened="true" class="wrapper">
-            <app-mainpage-channels class="channel-container f-column"></app-mainpage-channels>
+            <app-mainpage-channels class="channel-container f-column" (closeEvent)="toggleRightSidenav()"></app-mainpage-channels>
         </mat-sidenav>
 
         <app-mainpage-chat *ngIf="!channelService.inDirectMessage" class="chat-container d-flex f-column" (openEvent)="openRightSidenav()"></app-mainpage-chat>

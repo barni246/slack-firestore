@@ -1,5 +1,6 @@
 .main-thread-container {
     padding: 14px 40px 18px 40px;
+    word-break: break-all;
 
     &:hover {
         background-color: #ECEEFE;
@@ -482,7 +483,7 @@
     outline: none;
     border: none;
     resize: none;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     background-color: white;
 }
@@ -500,4 +501,5 @@
 .btn-container-extra {
     align-self: flex-end;
     gap: 20px !important;
+    margin-top: 0 !important;
 }
