@@ -36,12 +36,9 @@
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
             [class.hover-main-thread]="inEditMessage === i" (mouseenter)="hoveredThreadId = i"
             (mouseleave)="hoveredThreadId = null">
-<<<<<<< HEAD
             <img (click)="openDialogThread(thread)" class="thread-avatar pointer"
                 [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
-=======
             <img class="thread-avatar" [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
->>>>>>> refs/remotes/origin/main
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">

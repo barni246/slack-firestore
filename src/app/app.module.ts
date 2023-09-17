@@ -39,12 +39,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { EmojiComponent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { MainpageDirectMessageComponent } from './mainpage-direct-message/mainpage-direct-message.component';
-<<<<<<< HEAD
-import { DialogUserPtofileComponent } from './dialog-user-ptofile/dialog-user-ptofile.component';
-=======
 import { DialogChannelMembersComponent } from './dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-members/dialog-channel-add-new-members.component';
->>>>>>> refs/remotes/origin/main
+import { DialogUserPtofileComponent } from './dialog-user-ptofile/dialog-user-ptofile.component';
 
 
 @NgModule({
@@ -66,13 +63,9 @@ import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-me
     DialogEditChannelComponent,
     DialogEmojisComponent,
     MainpageDirectMessageComponent,
-<<<<<<< HEAD
     DialogUserPtofileComponent,
-=======
     DialogChannelMembersComponent,
     DialogChannelAddNewMembersComponent,
->>>>>>> refs/remotes/origin/main
-    
   ],
   imports: [
     BrowserModule,
