@@ -24,12 +24,4 @@ export class MainpageComponent implements OnInit {
     this.leftSidenav.toggle();
     this.isSidenavOpen = !this.isSidenavOpen;
   }
-
-  toggleRightSidenav() {
-    this.rightSidenav.toggle();
-  }
-
-  openRightSidenav() {
-    this.rightSidenav.open();
-  }
 }

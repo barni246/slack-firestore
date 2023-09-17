@@ -3,6 +3,7 @@ import { Firestore, doc, onSnapshot } from '@angular/fire/firestore';
 import { Channel } from 'src/models/channel.class';
 import { BehaviorSubject } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
+import { DirectMessage } from 'src/models/direct-message.class';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +18,10 @@ export class ChannelServiceService {
   currentThread: Thread;
   private _currentThread_ID = new BehaviorSubject<string | null>(null);
   private _currentThread = new BehaviorSubject<Thread | null>(null);
+
+  currentDm: DirectMessage;
+  private _currentDm_ID = new BehaviorSubject<string | null>(null);
+  private _currentDm = new BehaviorSubject<DirectMessage | null>(null);
 
   savedChannel_ID;
 
@@ -54,6 +59,23 @@ export class ChannelServiceService {
         this._currentThread.next(new Thread(threadDoc.data()));
       } else {
         this._currentThread.next(null);
+      }
+    });
+  }
+
+  get currentDm$() {
+    return this._currentDm.asObservable();
+  }
+
+  set currentDm_ID(value: string) {
+    this._currentDm_ID.next(value);
+
+    const dmCollection = doc(this.firestore, 'direct-messages', value);
+    onSnapshot(dmCollection, (dmDoc) => {
+      if (dmDoc.exists()) {
+        this._currentDm.next(new DirectMessage(dmDoc.data()));
+      } else {
+        this._currentDm.next(null);
       }
     });
   }

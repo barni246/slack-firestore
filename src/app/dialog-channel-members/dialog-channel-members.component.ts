@@ -19,7 +19,9 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
   currentChannel;
   channelMembers = [];
 
-  // ownIdInChannel: boolean = false;
+  channelOwnerEqualCurrentUser: boolean = false;
+  showNoPerm: boolean = false;
+  hoverTimeout: any;
 
   constructor(
     public dialog: MatDialog,
@@ -28,6 +30,11 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
     private channelService: ChannelServiceService) { }
 
   ngOnInit(): void {
+    this.subscribeCurrentChannel();
+    this.checkChannelOwner();
+  }
+
+  subscribeCurrentChannel() {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
@@ -38,9 +45,6 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
 
   async setupMembers() {
     const loggedInUserId = this.accountService.getLoggedInUser().id;
-    // if (this.currentChannel.members.includes(loggedInUserId)) {
-    //   this.ownIdInChannel = true;
-    // }
     const querySnapshot = await getDocs(this.userCollectionRef);
     querySnapshot.forEach((userDoc) => {
       const userData = userDoc.data() as User;
@@ -50,13 +54,30 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
     });
   }
 
-  openProfile() {
+  checkChannelOwner() {
+    const loggedInUserId = this.accountService.getLoggedInUser().id;
+    if (this.currentChannel.owner === loggedInUserId) {
+      this.channelOwnerEqualCurrentUser = true;
+    }
+  }
 
+  openProfile() {
   }
 
   openAddMembers() {
     this.dialogRef.close();
     this.dialog.open(DialogChannelAddNewMembersComponent);
+  }
+
+  startHover() {
+    this.hoverTimeout = setTimeout(() => {
+      this.showNoPerm = true;
+    }, 750);
+  }
+
+  stopHover() {
+    clearTimeout(this.hoverTimeout);
+    this.showNoPerm = false;
   }
 
   ngOnDestroy() {
