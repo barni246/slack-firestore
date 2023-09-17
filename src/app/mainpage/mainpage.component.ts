@@ -15,9 +15,7 @@ export class MainpageComponent implements OnInit {
   hoverCodeIcon: boolean = false;
   isSidenavOpen: boolean = true;
 
-  constructor(public channelService: ChannelServiceService) {
-    
-  }
+  constructor(public channelService: ChannelServiceService) {  }
 
   ngOnInit(): void {
   }

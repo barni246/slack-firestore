@@ -1,0 +1,28 @@
+<div class="content p-relative">
+    <mat-icon class="close-icon p-absolute pointer close-icon-extra" (click)="dialogRef.close()">close</mat-icon>
+    <h2>Mitglieder</h2>
+    <div class="members-section d-flex" style="margin-top: 30px;">
+        <div class="d-flex ai-center member-box pointer" (click)="openProfile()">
+            <div class="p-relative mr-20 d-flex">
+                <img class="members-avatar" src="{{ accountService.getLoggedInUser().avatarSrc }}">
+            </div>
+            <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
+        </div>
+    </div>
+    <div class="members-section d-flex" *ngFor="let member of channelMembers">
+        <div class="d-flex ai-center member-box pointer" (click)="openProfile()">
+            <div class="p-relative mr-20 d-flex">
+                <img class="members-avatar" [src]="member.avatarSrc || 'assets/img/avatar_small.png'">
+            </div>
+            <span class="font-adjust user-name-wrap">{{ member.name }}</span>
+        </div>
+    </div>
+    <div class="members-section d-flex">
+        <div class="d-flex ai-center member-box pointer add-member-hover" (click)="openAddMembers()">
+            <div class="add-client-icon-box flex-center pointer">
+                <mat-icon class="add-client-icon">person_add_alt</mat-icon>
+            </div>
+            <span class="font-adjust add-member">Mitglieder hinzufügen</span>
+        </div>
+    </div>
+</div>

@@ -1,8 +1,11 @@
 <mat-icon class="close-icon p-absolute pointer" (click)="closeThreads()">close</mat-icon>
 
 <div *ngIf="currentChannel" class="threads-header d-flex">
-    <span class="threads-headline">Thread<span class="threads-channel"># {{ currentChannel.name
-            }}</span></span>
+    <span class="threads-headline">
+        Thread
+        <span class="threads-channel">
+            # {{ currentChannel.name }}</span>
+    </span>
 </div>
 
 <div *ngIf="currentThread" class="threads-content">
@@ -16,12 +19,14 @@
                 [class.thread-message-box-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
                 <span class="thread-creator">{{ currentThread.ownerName }}</span>
                 <span class="thread-time"
-                    [class.thread-time-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">{{
-                    getFormattedTime(currentThread.date) }}</span>
+                    [class.thread-time-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
+                    {{ getFormattedTime(currentThread.date) }}
+                </span>
             </div>
             <span class="thread-text"
-                [class.thread-text-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">{{
-                currentThread.content }}</span>
+                [class.thread-text-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
+                {{ currentThread.content }}
+            </span>
         </div>
     </div>
 
@@ -31,6 +36,13 @@
     </div>
 
     <div *ngFor="let answer of threadAnswers; let i = index" class="d-flex f-column">
+
+        <div *ngIf="threadSentOnNewDate(i, threadAnswers)" class="d-flex ai-center message-date-container">
+            <div class="message-date-line"></div>
+            <span class="message-date">{{ getFormattedDate(answer.date) }}</span>
+            <div class="message-date-line"></div>
+        </div>
+
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="answer.ownerID === accountService.getLoggedInUser().id"
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
@@ -41,12 +53,14 @@
                     [class.thread-message-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                     <span class="thread-creator">{{ answer.ownerName }}</span>
                     <span class="thread-time"
-                        [class.thread-time-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{
-                        getFormattedTime(answer.date) }}</span>
+                        [class.thread-time-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                        {{ getFormattedTime(answer.date) }}
+                    </span>
                 </div>
                 <span *ngIf="!(inEditMessage === i)" class="thread-text"
-                    [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{
-                    answer.content }}</span>
+                    [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                    {{ answer.content }}
+                </span>
                 <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
                     <textarea [(ngModel)]="answer.editMessageContent" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{ loadedMessageContent }}</textarea>
@@ -56,11 +70,6 @@
                             (click)="editMessage(answer.id, i)">Speichern</button>
                     </div>
                 </div>
-
-                <!-- <div *ngIf="thread.answers?.length">
-                    <span class="thread-answer-count">{{ getAmountOfAnswers(thread) }}</span>
-                    <span class="thread-time">Letzte Antwort 00:00 Uhr</span>
-                </div> -->
             </div>
             <div *ngIf="hoveredThreadId === i" class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
@@ -72,7 +81,8 @@
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
                     <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer"
                         (click)="openEditMessage(answer.id, i)">
-                        Nachricht bearbeiten</div>
+                        Nachricht bearbeiten
+                    </div>
                 </div>
             </div>
         </div>

@@ -11,8 +11,13 @@ import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { NgForm } from '@angular/forms';
 import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
+<<<<<<< HEAD
 import { DialogUserPtofileComponent } from '../dialog-user-ptofile/dialog-user-ptofile.component';
 import { User } from 'src/models/user.class';
+=======
+import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
+import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
+>>>>>>> refs/remotes/origin/main
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -28,7 +33,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoverSmileyIcon: boolean = false;
   hoverAtIcon: boolean = false;
   hoverAddClientIcon: boolean = false;
-  showMembersPopup: boolean = false;
+  // showMembersPopup: boolean = false;
   noCurrentChannel: boolean = true;
   loading: boolean = false;
 
@@ -232,6 +237,14 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   openEditChannel() {
     this.dialog.open(DialogEditChannelComponent);
+  }
+
+  openMembers() {
+    this.dialog.open(DialogChannelMembersComponent);
+  }
+
+  openAddNewMembers() {
+    this.dialog.open(DialogChannelAddNewMembersComponent);
   }
 
   ngOnDestroy() {

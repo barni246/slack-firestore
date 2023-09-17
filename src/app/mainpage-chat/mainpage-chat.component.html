@@ -1,22 +1,24 @@
 <div *ngIf="!noCurrentChannel" class="chat-header d-flex">
-    <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()"><mat-icon><i>tag</i></mat-icon>{{
-        this.currentChannel.name
-        }}<mat-icon>keyboard_arrow_down</mat-icon></span>
+    <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()">
+        <mat-icon>
+            <i>tag</i>
+        </mat-icon>
+        {{ currentChannel.name }}
+        <mat-icon>keyboard_arrow_down</mat-icon>
+    </span>
     <div class="d-flex ai-center p-relative">
-        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="showMembersPopup = true">
+        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="openMembers()">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <img class="avatar-small" src="assets/img/avatar_big.png">
             <span class="assigned-client-count">3</span>
         </div>
-        <div class="add-client-icon-box flex-center pointer">
+        <div class="add-client-icon-box flex-center pointer" (click)="openAddNewMembers()">
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
         </div>
-        <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
-            <div class="members-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()">
-
-            </div>
-        </div>
+        <!-- <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
+            <div class="members-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()"></div>
+        </div> -->
     </div>
 </div>
 
@@ -34,8 +36,12 @@
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
             [class.hover-main-thread]="inEditMessage === i" (mouseenter)="hoveredThreadId = i"
             (mouseleave)="hoveredThreadId = null">
+<<<<<<< HEAD
             <img (click)="openDialogThread(thread)" class="thread-avatar pointer"
                 [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+=======
+            <img class="thread-avatar" [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+>>>>>>> refs/remotes/origin/main
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">

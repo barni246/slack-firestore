@@ -27,11 +27,11 @@
                 <span class="material-symbols-outlined mr-10">
                     tag
                 </span>
-                <span class="font-adjust">{{ channel.name }}</span>
+                <span class="font-adjust channel-name-wrap">{{ channel.name }}</span>
             </div>
             <div class="d-flex ai-center channel-box add-channel-span" (click)="openAddChannel()">
                 <mat-icon class="mr-10">add_circle_outline</mat-icon>
-                <span class="font-adjust">Channel hinzufügen</span>
+                <span class="font-adjust channel-name-wrap">Channel hinzufügen</span>
             </div>
 
         </div>
@@ -50,11 +50,11 @@
 
         <div class="friends-wrapper" [ngClass]="{'up': !isDropdownOpenDm}">
             <div class="friends-section d-flex" style="margin-top: 30px;">
-                <div class="d-flex ai-center friend-box pointer">
+                <div class="d-flex ai-center friend-box pointer" (click)="openDirectMessage(accountService.getLoggedInUser().id)">
                     <div class="p-relative mr-20 d-flex">
-                        <img class="friends-avatar" src="{{ this.accountService.getLoggedInUser().avatarSrc }}">
+                        <img class="friends-avatar" src="{{ accountService.getLoggedInUser().avatarSrc }}">
                     </div>
-                    <span class="font-adjust">{{ this.accountService.getLoggedInUser().name }} (Du)</span>
+                    <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
                 </div>
             </div>
             <div class="friends-section d-flex" *ngFor="let user of allUsers">
@@ -62,7 +62,7 @@
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
                     </div>
-                    <span class="font-adjust">{{ user.name }}</span>
+                    <span class="font-adjust user-name-wrap">{{ user.name }}</span>
                 </div>
             </div>
         </div>

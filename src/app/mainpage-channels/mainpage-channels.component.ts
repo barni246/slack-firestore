@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -11,6 +11,7 @@ import { ChannelServiceService } from '../channel-service.service';
   styleUrls: ['./mainpage-channels.component.scss']
 })
 export class MainpageChannelsComponent {
+  @Output() closeEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   allChannels = [];
   allUsers = [];  // all Friends later
@@ -58,8 +59,13 @@ export class MainpageChannelsComponent {
   }
 
   openDirectMessage(user_id) {
+    this.closeThreads();
     console.log(user_id);
     this.channelService.inDirectMessage = true;
+  }
+
+  closeThreads() {
+    this.closeEvent.emit();
   }
 
   ngOnDestroy() {
