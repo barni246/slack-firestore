@@ -10,6 +10,7 @@ import { ChatServiceService } from '../chat-service.service';
 import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
+import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -204,6 +205,12 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     if (this.unsubAnswers) {
       this.unsubAnswers();
     }
+  }
+
+  openDialogThread(currentThread:any) {
+    this.chatService.ownerData = currentThread;
+   // event.preventDefault();
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
   openDialog() {

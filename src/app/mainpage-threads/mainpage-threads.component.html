@@ -12,7 +12,7 @@
 
     <div class="main-thread-container d-flex ai-start g-20"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
-        <img class="thread-avatar" src="{{ currentThread.ownerAvatarSrc }}">
+        <img (click)="openDialogThread(currentThread)" class="thread-avatar" src="{{ currentThread.ownerAvatarSrc }}">
         <div class="d-flex f-column g-10"
             [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
             <div class="d-flex ai-baseline"
