@@ -173,6 +173,13 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     }
   }
 
+  threadSentOnNewDate(index: number, threadAnswers: any[]): boolean {
+    if (index === 0) return false;
+    const currentDate = this.getFormattedDate(threadAnswers[index].date);
+    const prevDate = this.getFormattedDate(threadAnswers[index - 1].date);
+    return currentDate !== prevDate;
+  }
+
   getAmountOfAnswers() {
     if (this.threadAnswers?.length === 1) {
       return '1 Antwort';

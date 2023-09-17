@@ -83,7 +83,7 @@
 }
 
 .thread-avatar {
-    height: 70px;
+    height: 60px;
     border-radius: 50%;
     object-fit: contain;
 }
@@ -355,4 +355,23 @@
         cursor: pointer;
     }
 
+}
+
+.message-date-container {
+    margin: 10px 35px;
+}
+
+.message-date {
+    border: 1px solid #ADB0D9;
+    border-radius: 50px;
+    padding: 4px 15px;
+    padding-top: 6px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.message-date-line {
+    flex: 1;
+    height: 1px;
+    background-color: #ADB0D9;
 }
