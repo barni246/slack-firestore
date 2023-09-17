@@ -11,6 +11,8 @@ import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { NgForm } from '@angular/forms';
 import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
+import { DialogUserPtofileComponent } from '../dialog-user-ptofile/dialog-user-ptofile.component';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -33,7 +35,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannel;
   unsubChannel: Unsubscribe;
   unsubThreads: Unsubscribe;
-
+  user:User;
   message = new Thread();
   threads = [];
 
@@ -58,7 +60,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-    this.subscription = this.channelService.currentChannel$.subscribe(channel => {
+   this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
         this.noCurrentChannel = false;
@@ -80,6 +82,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.message.ownerID = this.accountService.getLoggedInUser().id;
       this.message.ownerName = this.accountService.getLoggedInUser().name;
       this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+      this.message.ownerEmail = this.accountService.getLoggedInUser().email;
 
       const threadData = this.message.toJSON();
       const newThread = await addDoc(threadCollection, threadData);
@@ -104,6 +107,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       threadSnapshot.forEach(element => {
         const threadData = element.data();
         this.threads.push(threadData);
+        console.log('this.threads',this.threads);
       });
 
       this.threads.sort((a, b) => {
@@ -243,6 +247,14 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.unsubThreads();
     }
   }
+
+  openDialogThread(thread:any) {
+    this.chatService.ownerData = thread;
+    console.log(' this.chatService.ownerNameService', this.chatService.ownerData);
+    
+    this.dialog.open(DialogUserPtofileComponent, { restoreFocus: false });
+  }
+
 
   openDialog() {
     this.chatService.serviceThread = this.message;

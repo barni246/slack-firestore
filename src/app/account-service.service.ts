@@ -19,11 +19,10 @@ export class AccountServiceService {
   usersArray = [];
   firestoreLoggedInUsers: any = [];
   firestoreLoggedInUsersImage:any = [];
-
   loggedInUser: User | null = null;
   localStorageKey = 'loggedInUser';
   getLoggedInUserName: string;
-
+  loggedInUsersArray = [];
 
   constructor() {
     const storedUser = localStorage.getItem(this.localStorageKey);
@@ -33,7 +32,7 @@ export class AccountServiceService {
       // Wenn kein gespeicherter Benutzer gefunden wurde, initialisiere loggedInUser
       this.loggedInUser = null; // Oder eine geeignete Standardwerte
     }
-    //this.getLoggedInUsers();
+    this.getLoggedInUsers();
   }
 
  
@@ -76,13 +75,16 @@ export class AccountServiceService {
       querySnapshot.forEach((doc) => {
         const userData = doc.data() as User;
         const documentId = doc.id;
+      
         const loggedInListener = onSnapshot(doc.ref, (snapshot) => {
           const loggedInValue = snapshot.data()?.['loggedIn'];
           //const loggedInName = snapshot.data();
+            this.loggedInUsersArray.push(snapshot.data())
           if (loggedInValue !== undefined) {
-            if (loggedInValue && userData.name !== this.getLoggedInUser().name) {
+            if (loggedInValue && userData.email !== this.getLoggedInUser().email) {
               this.firestoreLoggedInUsers.push(userData.name);
               this.firestoreLoggedInUsersImage.push(userData.avatarSrc);
+              this.firestoreLoggedInUsersImage.push(userData.email);
               this.getLoggedInUserName = userData.name;
             } else {
             }

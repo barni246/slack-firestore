@@ -32,15 +32,17 @@
 
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
-            [class.hover-main-thread]="inEditMessage === i"
-            (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
-            <img class="thread-avatar" [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+            [class.hover-main-thread]="inEditMessage === i" (mouseenter)="hoveredThreadId = i"
+            (mouseleave)="hoveredThreadId = null">
+            <img (click)="openDialogThread(thread)" class="thread-avatar pointer"
+                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                    <span class="thread-creator">{{ thread.ownerName }}</span>
+                    <span (click)="openDialogThread(thread)" class="thread-creator pointer">{{ thread.ownerName
+                        }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{
                         getFormattedTime(thread.date) }}</span>
@@ -78,7 +80,8 @@
                     <span class="thread-time">Letzte Antwort - {{ getFormattedTime(thread.lastAnswerTime) }}</span>
                 </div>
             </div>
-            <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)" class="thread-reaction-container flex-center g-10"
+            <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
+                class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
                     (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
@@ -90,7 +93,8 @@
                 <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
-                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer" (click)="openEditMessage(thread.id, i)">
+                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer"
+                        (click)="openEditMessage(thread.id, i)">
                         Nachricht bearbeiten</div>
                 </div>
             </div>
