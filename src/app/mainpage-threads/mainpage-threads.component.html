@@ -12,7 +12,7 @@
 
     <div class="main-thread-container d-flex ai-start g-20"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
-        <img class="thread-avatar" src="{{ currentThread.ownerAvatarSrc }}">
+        <img (click)="openDialogThread(currentThread)" class="thread-avatar" src="{{ currentThread.ownerAvatarSrc }}">
         <div class="d-flex f-column g-10"
             [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
             <div class="d-flex ai-baseline"
@@ -46,7 +46,7 @@
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="answer.ownerID === accountService.getLoggedInUser().id"
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
-            <img class="thread-avatar" [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+            <img (click)="openDialogThread(answer)" class="thread-avatar" [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                 <div class="d-flex ai-baseline"
