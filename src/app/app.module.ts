@@ -41,7 +41,7 @@ import { EmojiComponent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { MainpageDirectMessageComponent } from './mainpage-direct-message/mainpage-direct-message.component';
 import { DialogChannelMembersComponent } from './dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-members/dialog-channel-add-new-members.component';
-import { DialogUserPtofileComponent } from './dialog-user-ptofile/dialog-user-ptofile.component';
+import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-profile.component';
 
 
 @NgModule({
@@ -63,7 +63,7 @@ import { DialogUserPtofileComponent } from './dialog-user-ptofile/dialog-user-pt
     DialogEditChannelComponent,
     DialogEmojisComponent,
     MainpageDirectMessageComponent,
-    DialogUserPtofileComponent,
+    DialogUserProfileComponent,
     DialogChannelMembersComponent,
     DialogChannelAddNewMembersComponent,
   ],

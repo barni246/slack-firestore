@@ -5,15 +5,15 @@ import { ChatServiceService } from '../chat-service.service';
 
 
 @Component({
-  selector: 'app-dialog-user-ptofile',
-  templateUrl: './dialog-user-ptofile.component.html',
-  styleUrls: ['./dialog-user-ptofile.component.scss']
+  selector: 'app-dialog-user-profile',
+  templateUrl: './dialog-user-profile.component.html',
+  styleUrls: ['./dialog-user-profile.component.scss']
 })
-export class DialogUserPtofileComponent {
+export class DialogUserProfileComponent {
   @Output() closeEvent = new EventEmitter<void>();
 
   constructor(public chatService: ChatServiceService,
-    public dialogRef: MatDialogRef<DialogUserPtofileComponent>,
+    public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService) {
       console.log('Eingeloggte Benutzers: ', this.accountService.loggedInUsersArray);
       
