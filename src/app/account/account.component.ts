@@ -190,15 +190,39 @@ export class AccountComponent implements OnInit {
   }
 
 
+  // async checkUserEmail() {
+  //   const collRef = collection(this.firestore, "users");
+  //   const querySnapshot = await getDocs(collRef);
+  //   this.isEmailExist = querySnapshot.docs.some((doc) => {
+  //     const userData = doc.data() as User;
+  //     return userData.email === this.user.email;
+  //   });
+
+  //   if (this.user.email === '' || !this.emailPattern.test(this.user.email) || this.isEmailExist) {
+  //     this.isValidEmail = true;
+  //     this.isEmailNotValid = true;
+  //   } else {
+  //     this.isValidEmail = false;
+  //     this.isEmailNotValid = false;
+  //   }
+  // }
+
+
   async checkUserEmail() {
+    if (this.user.email === '' || !this.emailPattern.test(this.user.email)) {
+      this.isValidEmail = true;
+      this.isEmailNotValid = true;
+      return;
+    }
+  
     const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isEmailExist = querySnapshot.docs.some((doc) => {
       const userData = doc.data() as User;
       return userData.email === this.user.email;
     });
-
-    if (this.user.email === '' || !this.emailPattern.test(this.user.email) || this.isEmailExist) {
+  
+    if (this.isEmailExist) {
       this.isValidEmail = true;
       this.isEmailNotValid = true;
     } else {
@@ -206,10 +230,19 @@ export class AccountComponent implements OnInit {
       this.isEmailNotValid = false;
     }
   }
+  
+
+
 
 
   async checkUserPassword() {
-    const collRef = collection(this.firestore, "users");
+
+    if (this.user.password === '' || !this.passwordPattern.test(this.user.password)) {
+      this.isValidPassword = true;
+      this.isPasswordNotValid = true;
+      return;
+    }
+ const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isPasswordExist = querySnapshot.docs.some((doc) => {
       const userData = doc.data() as User;
@@ -225,18 +258,18 @@ export class AccountComponent implements OnInit {
     }
   }
 
+  
+ checkUserName() {
+     this.isName = this.namePattern.test(this.user.name);
+   if (this.user.name === '' || !this.isName) {
+       this.isValidName = true;
+     } else {
+       this.isValidName = false;
+     }
+   }
 
-  checkUserName() {
-    this.isName = this.namePattern.test(this.user.name);
-    if (this.user.name === '' || !this.isName) {
-      this.isValidName = true;
-    } else {
-      this.isValidName = false;
-    }
-  }
 
-
-  saveCurrentUser() {
+ saveCurrentUser() {
     let currentUser = {
       name: this.user.name,
       email: this.user.email,
