@@ -39,6 +39,7 @@ export class AccountComponent implements OnInit {
   uID: any;
   isPasswordNotValid = false;
   isEmailNotValid = false;
+  showPassword = false;
 
 
   @ViewChild('accountForm', { static: false }) accountForm: NgForm;
@@ -254,6 +255,10 @@ export class AccountComponent implements OnInit {
     this.accountService.currentUser.push(currentUser);
     this.accountService.currentBoolean.push(currentBoolean);
 
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
 }

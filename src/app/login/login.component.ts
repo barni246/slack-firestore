@@ -19,6 +19,7 @@ export class LoginComponent implements OnInit{
   firestore: Firestore = inject(Firestore);
   isEmailValid: boolean = false;
   isPasswordValid: boolean = false;
+  showPassword = false;
 
   constructor(public accountService: AccountServiceService,private router: Router, private ref: ChangeDetectorRef) {
     this.isIntro = accountService.isIntro;
@@ -107,5 +108,10 @@ export class LoginComponent implements OnInit{
       console.log('Bitte füllen Sie beide Eingabefelder aus.');
     }
 
+  }
+
+  
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 }

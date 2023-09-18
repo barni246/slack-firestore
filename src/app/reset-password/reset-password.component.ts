@@ -4,6 +4,7 @@ import { Firestore, collection, doc, getDoc, getDocs, setDoc, DocumentReference,
 import { User } from 'src/models/user.class';
 import { updateDoc } from 'firebase/firestore';
 import { Router } from '@angular/router';
+import { LoginComponent } from '../login/login.component';
 
 
 
@@ -20,7 +21,8 @@ export class ResetPasswordComponent {
   isPasswordValid = true;
   isNewPasswordNotValid = false;
   isConfirmPasswordNotValid = false;
-  isPatternNotValid = false;
+  isPatternValid = false;
+  showPassword = false;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
 
 
@@ -29,6 +31,7 @@ export class ResetPasswordComponent {
   }
 
   async passwordCheck() {
+
 
     const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
@@ -71,9 +74,12 @@ export class ResetPasswordComponent {
 
   checkPattern() {
     if (this.passwordPattern.test(this.newPassword)) {
-      this.isPatternNotValid = false;
+      console.log('pattern-test: ',this.passwordPattern.test(this.newPassword));
+      
+      this.isPatternValid = true;
     } else {
-      this.isPatternNotValid = true;
+      this.isPatternValid = false;
+      this.confirmPassword = '';
     }
   }
 
@@ -124,6 +130,10 @@ export class ResetPasswordComponent {
     });
     this.isPasswordValid = true;
     console.log('Das Passwort wurde erfolgreich geändert.');
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
 }
