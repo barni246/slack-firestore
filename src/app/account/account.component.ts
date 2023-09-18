@@ -1,10 +1,10 @@
 import { Component, OnInit, inject, ViewChild } from '@angular/core';
-import { Firestore, addDoc, collection, doc, getDoc, getDocs, setDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDocs, setDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { NgForm } from '@angular/forms';
 import { ThemePalette } from '@angular/material/core';
 import { AccountServiceService } from '../account-service.service';
-import { onSnapshot, query, QuerySnapshot, where } from 'firebase/firestore';
+import { onSnapshot } from 'firebase/firestore';
 import { Router } from '@angular/router';
 
 
@@ -62,8 +62,7 @@ export class AccountComponent implements OnInit {
   }
 
 
-
-  ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonniert für die Änderung
+ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonniert für die Änderung
     this.accountService.meinBoolean$.subscribe((value) => {
       if (value === true) {
         this.formAction();
@@ -191,23 +190,6 @@ export class AccountComponent implements OnInit {
   }
 
 
-  // async checkUserEmail() {
-  //   const collRef = collection(this.firestore, "users");
-  //   const querySnapshot = await getDocs(collRef);
-  //   this.isEmailExist = querySnapshot.docs.some((doc) => {
-  //     const userData = doc.data() as User;
-  //     return userData.email === this.user.email;
-  //   });
-
-  //   if (this.user.email === '' || !this.emailPattern.test(this.user.email) || this.isEmailExist) {
-  //     this.isValidEmail = true;
-  //     this.isEmailNotValid = true;
-  //   } else {
-  //     this.isValidEmail = false;
-  //     this.isEmailNotValid = false;
-  //   }
-  // }
-
 
   async checkUserEmail() {
     if (this.user.email === '' || !this.emailPattern.test(this.user.email)) {
@@ -232,8 +214,6 @@ export class AccountComponent implements OnInit {
     }
   }
   
-
-
 
 
   async checkUserPassword() {

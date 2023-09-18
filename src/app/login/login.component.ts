@@ -34,20 +34,6 @@ export class LoginComponent implements OnInit {
     this.isIntro = false;
   }
 
-  // async checkUserEmail() {
-  //   const collRef = collection(this.firestore, "users");
-  //   const querySnapshot = await getDocs(collRef);
-  //   this.isEmailExist = querySnapshot.docs.some((doc) => {
-  //     const userData = doc.data() as User;
-  //     return userData.email === this.user.email;
-  //   });
-  //   if (this.isEmailExist) {
-  //     this.isEmailValid = true;
-  //   } else {
-  //     this.isEmailValid = false;
-  //   }
-  // }
-
 
   async checkUserEmail() {
     if (this.user.email === '' || !this.emailPattern.test(this.user.email)) {
@@ -67,24 +53,6 @@ export class LoginComponent implements OnInit {
       this.isEmailValid = false;
     }
   }
-
-
-
-  // async checkUserPassword() {
-  //   const collRef = collection(this.firestore, "users");
-  //   const querySnapshot = await getDocs(collRef);
-  //   this.isPasswordExist = querySnapshot.docs.some((doc) => {
-  //     const userData = doc.data() as User;
-  //     return userData.password === this.user.password;
-  //   });
-
-  //   if (this.isPasswordExist) {
-  //     this.isPasswordValid = true;
-  //   } else {
-  //     this.isPasswordValid = false;
-  //   }
-  // }
-
 
 
   async checkUserPassword() {
