@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Firestore, addDoc, collection, doc, setDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, updateDoc } from '@angular/fire/firestore';
 import { NgForm } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { Channel } from 'src/models/channel.class';
@@ -14,6 +14,9 @@ import { ChannelServiceService } from '../channel-service.service';
 export class DialogAddChannelComponent {
   /** Instance of Firestore to interact with the database. */
   firestore: Firestore = inject(Firestore);
+
+  /** Reference to the current collection in Firestore. */
+  channelCollection = collection(this.firestore, 'channels');
 
   /** New channel instance to be added. */
   channel = new Channel();
@@ -49,28 +52,16 @@ export class DialogAddChannelComponent {
 
 
   /**
-   * Creates the new channel in Firestore.
+   * Creates the new channel in Firestore, then updates the channel in Firestore to add its own ID.
    */
   async createNewChannel() {
-    const channelCollection = collection(this.firestore, 'channels');
-    const newChannel = await addDoc(channelCollection, this.channel.toJSON());
+    const newChannel = await addDoc(this.channelCollection, this.channel.toJSON());
 
-    await this.addIdToChannel(newChannel.id);
+    const newChannelDoc = doc(this.channelCollection, newChannel.id);
+    await updateDoc(newChannelDoc, {
+      id: newChannel.id
+    });
+
     this.channelService.currentChannel_ID = newChannel.id;
-  }
-
-
-   /**
-   * Updates the channel in Firestore to add its own ID.
-   * @param {string} _id - The ID of the channel to be updated.
-   */
-  async addIdToChannel(_id: string) {
-    try {
-      const channelDocRef = doc(this.firestore, 'channels', _id);
-      await setDoc(channelDocRef, { id: _id }, { merge: true });
-
-    } catch (error) {
-      console.error("Error updating channel:", error);
-    }
   }
 }

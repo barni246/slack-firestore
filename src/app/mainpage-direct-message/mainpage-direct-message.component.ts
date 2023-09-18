@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
 import { Unsubscribe } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage-direct-message',
@@ -19,27 +20,23 @@ import { DirectMessage } from 'src/models/direct-message.class';
 })
 export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   firestore: Firestore = inject(Firestore);
+
   private subscription: Subscription;
-
-  hoverPlusIcon: boolean = false;
-  hoverSmileyIcon: boolean = false;
-  hoverAtIcon: boolean = false;
-  hoverAddClientIcon: boolean = false;
-  loading: boolean = false;
-
   unsubThreads: Unsubscribe;
 
-  currentDM = new DirectMessage();
-  threads = [];
-
+  currentDmChannel = new DirectMessage();
   directMessage = new Thread();
+  threads = [];
   // message_3;
+
+  isThreadsEmpty: boolean = false;
+  loading: boolean = false;
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
 
-  loadedMessageContent;
+  loadedMessageContent: string;
 
   constructor(
     public dialog: MatDialog,
@@ -50,20 +47,21 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.subscription = this.channelService.currentDm$.subscribe(message => {
-      if (message && Object.keys(message).length > 0) {
-        this.currentDM = message;
+    this.subscription = this.channelService.currentDmChannel$.subscribe(dmChannel => {
+      if (dmChannel && Object.keys(dmChannel).length > 0) {
+        this.currentDmChannel = dmChannel;
         this.setupDMs();
       }
     });
   }
 
   setupDMs() {
-    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDM.id);
+    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDmChannel.id);
     const threadCollection = collection(dmDocRef, 'threads');
 
     this.unsubThreads = onSnapshot(threadCollection, async (threadSnapshot) => {
       this.threads = [];
+      this.isThreadsEmpty = threadSnapshot.size === 0;
       threadSnapshot.forEach(element => {
         const threadData = element.data();
         this.threads.push(threadData);
@@ -81,7 +79,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     if (form.valid) {
       this.loading = true;
       const dmCollection = collection(this.firestore, 'direct-messages');
-      const dmDocRef = doc(dmCollection, this.currentDM.id);
+      const dmDocRef = doc(dmCollection, this.currentDmChannel.id);
       const threadCollection = collection(dmDocRef, 'threads');
 
       this.directMessage.date = new Date();
@@ -155,7 +153,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
   async openEditMessage(threadId: any, i: number) {
     this.inEditMessage = i;
-    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDM.id);
+    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDmChannel.id);
     const threadDocRef = doc(dmDocRef, 'threads', threadId);
 
     const docSnapshot = await getDoc(threadDocRef);
@@ -165,7 +163,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
   async editMessage(threadId: any, i: number) {
-    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDM.id);
+    const dmDocRef = doc(this.firestore, 'direct-messages', this.currentDmChannel.id);
     const threadDocRef = doc(dmDocRef, 'threads', threadId);
 
     await updateDoc(threadDocRef, {

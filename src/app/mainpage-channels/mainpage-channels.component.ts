@@ -6,6 +6,7 @@ import { Firestore, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, s
 import { ChannelServiceService } from '../channel-service.service';
 import { Channel } from 'src/models/channel.class';
 import { DirectMessage } from 'src/models/direct-message.class';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage-channels',
@@ -55,14 +56,16 @@ export class MainpageChannelsComponent {
     this.dialog.open(DialogAddChannelComponent);
   }
 
-  openChannelArea(_id: string) {
+  openChannelArea(channel: any) {
     this.channelService.inDirectMessage = false;
-    this.channelService.currentChannel_ID = _id;
+    this.channelService.currentChannel_ID = channel.id;
+    this.channelService.checkChannelOwner(channel);
   }
 
-  async openDirectMessage(user_id: string) {
+  async openDirectMessage(user: User) {
     this.closeThreads();
-    await this.checkDmChannelExistence(user_id);
+    await this.checkDmChannelExistence(user.id);
+    this.channelService.savedDmPartner = user;
     this.channelService.inDirectMessage = true;
   }
 
@@ -96,7 +99,7 @@ export class MainpageChannelsComponent {
       const messageData = messageDoc.data() as DirectMessage;
       if (messageData.members.includes(loggedInUserId) && messageData.members.includes(userId)) {
         dm_ChannelExists = true;
-        this.channelService.currentDm_ID = messageData.id;
+        this.channelService.currentDmChannel_ID = messageData.id;
         break;
       }
     }
@@ -119,7 +122,7 @@ export class MainpageChannelsComponent {
     const newDM = await addDoc(dm_Collection, this.directMessage.toJSON());
 
     await this.addIdToChannel(newDM.id);
-    this.channelService.currentDm_ID = newDM.id;
+    this.channelService.currentDmChannel_ID = newDM.id;
   }
 
   async addIdToChannel(_id: string) {

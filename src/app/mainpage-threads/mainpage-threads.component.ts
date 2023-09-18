@@ -24,30 +24,26 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   private channelSubscription: Subscription;
   private threadSubscription: Subscription;
-
   unsubAnswers: Unsubscribe;
 
   currentChannel = new Channel();
   currentThread = new Thread();
-
-  hoverPlusIcon: boolean = false;
-  hoverSmileyIcon: boolean = false;
-  hoverAtIcon: boolean = false;
-  loading: boolean = false;
-
-  message_2 = new Thread();  // Hier Änderung, vorher war es "message" , weil MainpageChatComponent hat dei selbe Variable!
+  message_2 = new Thread();  // Hier Änderung, vorher war es "message" , weil MainpageChatComponent hat die selbe Variable!
   threadAnswers = [];
+  
+  loading: boolean = false;
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
 
-  loadedMessageContent;
+  loadedMessageContent: string;
 
   constructor(public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public chatService: ChatServiceService,
     public accountService: AccountServiceService) { }
+
 
   ngOnInit() {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {

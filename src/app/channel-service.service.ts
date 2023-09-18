@@ -4,6 +4,7 @@ import { Channel } from 'src/models/channel.class';
 import { BehaviorSubject } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
+import { AccountServiceService } from './account-service.service';
 
 @Injectable({
   providedIn: 'root'
@@ -19,13 +20,17 @@ export class ChannelServiceService {
   private _currentThread_ID = new BehaviorSubject<string | null>(null);
   private _currentThread = new BehaviorSubject<Thread | null>(null);
 
-  currentDm: DirectMessage;
-  private _currentDm_ID = new BehaviorSubject<string | null>(null);
-  private _currentDm = new BehaviorSubject<DirectMessage | null>(null);
+  currentDmChannel: DirectMessage;
+  private _currentDmChannel_ID = new BehaviorSubject<string | null>(null);
+  private _currentDmChannel = new BehaviorSubject<DirectMessage | null>(null);
 
+  savedDmPartner;
   savedChannel_ID;
 
   inDirectMessage: boolean = false;
+  channelOwnerEqualCurrentUser: boolean = false;
+
+  constructor(private accountService: AccountServiceService) { }
 
   get currentChannel$() {
     return this._currentChannel.asObservable();
@@ -63,20 +68,27 @@ export class ChannelServiceService {
     });
   }
 
-  get currentDm$() {
-    return this._currentDm.asObservable();
+  get currentDmChannel$() {
+    return this._currentDmChannel.asObservable();
   }
 
-  set currentDm_ID(value: string) {
-    this._currentDm_ID.next(value);
+  set currentDmChannel_ID(value: string) {
+    this._currentDmChannel_ID.next(value);
 
     const dmCollection = doc(this.firestore, 'direct-messages', value);
     onSnapshot(dmCollection, (dmDoc) => {
       if (dmDoc.exists()) {
-        this._currentDm.next(new DirectMessage(dmDoc.data()));
+        this._currentDmChannel.next(new DirectMessage(dmDoc.data()));
       } else {
-        this._currentDm.next(null);
+        this._currentDmChannel.next(null);
       }
     });
+  }
+
+  checkChannelOwner(channel: any) {
+    const loggedInUserId = this.accountService.getLoggedInUser().id;
+    if (channel.owner === loggedInUserId) {
+      this.channelOwnerEqualCurrentUser = true;
+    }
   }
 }

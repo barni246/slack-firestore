@@ -8,7 +8,7 @@
             </div>
             <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
         </div>
-        <mat-icon *ngIf="channelOwnerEqualCurrentUser" class="channel-owner-icon">star</mat-icon>
+        <mat-icon *ngIf="channelService.channelOwnerEqualCurrentUser" class="channel-owner-icon">star</mat-icon>
     </div>
     <div class="members-section d-flex ai-center j-between" *ngFor="let member of channelMembers">
         <div class="d-flex ai-center member-box pointer" (click)="openProfile()">
@@ -21,14 +21,15 @@
     </div>
     <div class="members-section d-flex">
         <div class="d-flex ai-center member-box pointer add-member-hover p-relative"
-            (click)="channelOwnerEqualCurrentUser ? openAddMembers() : null"
-            [class.add-member-hover-grey]="!channelOwnerEqualCurrentUser" (mouseenter)="startHover()"
+            (click)="channelService.channelOwnerEqualCurrentUser ? openAddMembers() : null"
+            [class.add-member-hover-grey]="!channelService.channelOwnerEqualCurrentUser" (mouseenter)="startHover()"
             (mouseleave)="stopHover()">
             <div class="add-client-icon-box flex-center pointer">
                 <mat-icon class="add-client-icon">person_add_alt</mat-icon>
             </div>
             <span *ngIf="!showNoPerm" class="font-adjust add-member">Mitglieder hinzufügen</span>
-            <span *ngIf="!channelOwnerEqualCurrentUser && showNoPerm" class="font-adjust add-member">Only channel admin</span>
+            <span *ngIf="!channelService.channelOwnerEqualCurrentUser && showNoPerm" class="font-adjust add-member">Only
+                channel admin</span>
         </div>
     </div>
 </div>

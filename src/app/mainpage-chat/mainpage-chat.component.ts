@@ -15,6 +15,7 @@ import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-p
 import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
+import { Channel } from 'src/models/channel.class';
 
 
 @Component({
@@ -25,28 +26,24 @@ import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-m
 export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
+
   private subscription: Subscription;
-
-  hoverPlusIcon: boolean = false;
-  hoverSmileyIcon: boolean = false;
-  hoverAtIcon: boolean = false;
-  hoverAddClientIcon: boolean = false;
-  // showMembersPopup: boolean = false;
-  noCurrentChannel: boolean = true;
-  loading: boolean = false;
-
-  currentChannel;
   unsubChannel: Unsubscribe;
   unsubThreads: Unsubscribe;
-  user: User;
+
+  currentChannel = new Channel();
   message = new Thread();
   threads = [];
+  user: User;
+
+  noCurrentChannel: boolean = true;
+  loading: boolean = false;
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
 
-  loadedMessageContent;
+  loadedMessageContent: string;
 
   constructor(
     public dialog: MatDialog,
@@ -62,7 +59,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;

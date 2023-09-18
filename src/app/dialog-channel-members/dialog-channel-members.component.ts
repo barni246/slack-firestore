@@ -19,7 +19,6 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
   currentChannel;
   channelMembers = [];
 
-  channelOwnerEqualCurrentUser: boolean = false;
   showNoPerm: boolean = false;
   hoverTimeout: any;
 
@@ -27,11 +26,10 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public dialogRef: MatDialogRef<DialogChannelMembersComponent>,
     public accountService: AccountServiceService,
-    private channelService: ChannelServiceService) { }
+    public channelService: ChannelServiceService) { }
 
   ngOnInit(): void {
     this.subscribeCurrentChannel();
-    this.checkChannelOwner();
   }
 
   subscribeCurrentChannel() {
@@ -54,13 +52,6 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
     });
   }
 
-  checkChannelOwner() {
-    const loggedInUserId = this.accountService.getLoggedInUser().id;
-    if (this.currentChannel.owner === loggedInUserId) {
-      this.channelOwnerEqualCurrentUser = true;
-    }
-  }
-
   openProfile() {
   }
 
@@ -70,9 +61,11 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
   }
 
   startHover() {
-    this.hoverTimeout = setTimeout(() => {
-      this.showNoPerm = true;
-    }, 750);
+    if (!this.channelService.channelOwnerEqualCurrentUser) {
+      this.hoverTimeout = setTimeout(() => {
+        this.showNoPerm = true;
+      }, 750);
+    }
   }
 
   stopHover() {
