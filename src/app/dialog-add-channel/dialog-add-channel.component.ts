@@ -36,28 +36,40 @@ export class DialogAddChannelComponent {
 
 
   /**
-  * Determines the channel creator and creation date for adding a new channel to Firestore if the form is valid.
-  * @param {NgForm} form - The form containing the channel details.
-  */
-  async addChannel(form: NgForm) {
-    if (form.valid) {
-      this.loading = true;
-      this.channel.owner = this.accountService.getLoggedInUser().id;
-      this.channel.members.push(this.accountService.getLoggedInUser().id);
-      this.channel.date = new Date();
-      await this.createNewChannel();
-    }
+   * Attempts to add a new channel if the provided form is valid. It sets the required properties of the channel,
+   * creates the channel in Firestore, and then closes the dialog.
+   * @param {NgForm} form - The form containing the channel details.
+   * @returns {Promise<void>}
+   */
+  async addChannel(form: NgForm): Promise<void> {
+    if (!form.valid) return;
+
+    this.loading = true;
+
+    this.setChannelProperties();
+    await this.createNewChannel();
+
     this.dialogRef.close();
     this.loading = false;
   }
 
 
   /**
+   * Sets the properties for the channel that's about to be added. It sets the owner (current user),
+   * adds the owner to the members list, and sets the current date for the creation date of the channel.
+   */
+  private setChannelProperties(): void {
+    this.channel.owner = this.accountService.getLoggedInUser().id;
+    this.channel.members.push(this.channel.owner);  // this.channel.owner was already extracted
+    this.channel.date = new Date();
+  }
+
+
+  /**
    * Creates the new channel in Firestore, then updates the channel in Firestore to add its own ID.
    */
-  async createNewChannel() {
+  async createNewChannel(): Promise<void> {
     const newChannel = await addDoc(this.channelCollection, this.channel.toJSON());
-
     const newChannelDoc = doc(this.channelCollection, newChannel.id);
     await updateDoc(newChannelDoc, {
       id: newChannel.id
