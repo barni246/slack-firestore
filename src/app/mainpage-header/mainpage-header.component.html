@@ -1,10 +1,6 @@
 <div class="main-page-header d-flex ai-center">
     <div class="logo-container flex-center">
-        <img class="pointer" src="assets/img/logo/logo_&_name.png">
-        <!-- <img class="code-symbol pointer"
-            [src]="hoverCodeIcon ? 'assets/img/icons/code_symbol_purple.png' : 'assets/img/icons/code_symbol.png'"
-            (mouseenter)="hoverCodeIcon = true" (mouseleave)="hoverCodeIcon = false" (click)="closeChannelSection()"
-            [ngStyle]="{ transform: isSidenavOpen ? 'rotate(180deg)' : 'rotate(0)' }"> -->
+        <img class="pointer" src="assets/img/logo/logo_&_name.png" (click)="closeAllChats()">
     </div>
     <div class="search-container flex-center">
         <div class="search-field d-flex ai-center">
@@ -14,9 +10,11 @@
     </div>
     <div class="profile-container d-flex ai-center j-end p-relative">
         <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
-            [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">{{
-            accountService.getLoggedInUser().name }}</span>
-        <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}" (click)="$event.stopPropagation(); toggleLogoutPopup()">
+            [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
+            {{ accountService.getLoggedInUser().name }}
+        </span>
+        <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
+            (click)="$event.stopPropagation(); toggleLogoutPopup()">
         <mat-icon class="arrow-icon pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
@@ -33,7 +31,9 @@
                 <img class="avatar-big mt-40 mb-40" src="{{ accountService.getLoggedInUser().avatarSrc }}">
 
                 <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
-                    <span class="name" *ngIf="accountService.loggedInUser != null">{{ accountService.getLoggedInUser().name }}</span>
+                    <span class="name" *ngIf="accountService.loggedInUser != null">
+                        {{ accountService.getLoggedInUser().name }}
+                    </span>
                     <a class="pointer" (click)="toggleEditProfile()">Bearbeiten</a>
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-30">
@@ -44,9 +44,9 @@
                     <img src="assets/img/icons/email.png">
                     <span>E-Mail-Adresse</span>
                 </div>
-                <span *ngIf="!showEditProfile" class="popup-email mt-30">{{ accountService.getLoggedInUser().email
-                    }}</span>
-
+                <span *ngIf="!showEditProfile" class="popup-email mt-30">
+                    {{ accountService.getLoggedInUser().email }}
+                </span>
                 <div *ngIf="showEditProfile" class="d-flex ai-center w-100 g-20 mb-20">
                     <img src="assets/img/icons/person_in_circle.png">
                     <span>Vollständiger Name</span>

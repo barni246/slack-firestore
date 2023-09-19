@@ -38,7 +38,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannelMembers = [];
   user: User;
 
-  noCurrentChannel: boolean = true;
   loading: boolean = false;
 
   hoveredThreadId: number | null = null;
@@ -65,11 +64,11 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
-        this.noCurrentChannel = false;
+        this.channelService.noCurrentChannel = false;
         this.setupThreads(this.currentChannel.id);
         this.setupChannelMembers(this.currentChannel.members);
       } else {
-        this.noCurrentChannel = true;
+        this.channelService.noCurrentChannel = true;
       }
     });
   }

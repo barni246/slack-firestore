@@ -27,6 +27,7 @@ export class ChannelServiceService {
   savedDmPartner;
   savedChannel_ID;
 
+  noCurrentChannel: boolean = true;
   inDirectMessage: boolean = false;
   channelOwnerEqualCurrentUser: boolean = false;
 

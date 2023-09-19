@@ -1,4 +1,4 @@
-<div *ngIf="!noCurrentChannel" class="chat-header d-flex">
+<div *ngIf="!channelService.noCurrentChannel" class="chat-header d-flex">
     <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()">
         <mat-icon>
             <i>tag</i>
@@ -19,7 +19,7 @@
     </div>
 </div>
 
-<div *ngIf="!noCurrentChannel" class="chat-content">
+<div *ngIf="!channelService.noCurrentChannel" class="chat-content">
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
         <div *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
@@ -106,7 +106,7 @@
     </div>
 </div>
 
-<form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
+<form *ngIf="!channelService.noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
     (ngSubmit)="sendMessage(chatMessageForm)">
 
     <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="main-chat-input"
@@ -139,7 +139,7 @@
     </div>
 </form>
 
-<div *ngIf="noCurrentChannel" class="no-channel-overlay flex-center p-relative">
+<div *ngIf="channelService.noCurrentChannel" class="no-channel-overlay flex-center p-relative">
     <span>No channel selected</span>
     <div class="line line1"></div>
     <div class="line line2"></div>

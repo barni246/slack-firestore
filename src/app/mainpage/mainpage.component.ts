@@ -1,5 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
-import { Firestore } from '@angular/fire/firestore';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { ChannelServiceService } from '../channel-service.service';
 
@@ -11,11 +10,10 @@ import { ChannelServiceService } from '../channel-service.service';
 export class MainpageComponent implements OnInit {
   @ViewChild('leftSidenav') leftSidenav!: MatSidenav;
   @ViewChild('rightSidenav') rightSidenav!: MatSidenav;
-  firestore: Firestore = inject(Firestore);
   hoverCodeIcon: boolean = false;
   isSidenavOpen: boolean = true;
 
-  constructor(public channelService: ChannelServiceService) {  }
+  constructor(public channelService: ChannelServiceService) { }
 
   ngOnInit(): void {
   }
