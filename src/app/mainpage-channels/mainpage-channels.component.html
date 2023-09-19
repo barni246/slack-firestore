@@ -7,6 +7,7 @@
         </span>
     </div>
 </div>
+
 <div class="channels-content d-flex f-column">
     <div class="channels-section d-flex f-column">
         <div class="d-flex ai-center j-between" style="margin-bottom: 15px;">
@@ -23,7 +24,7 @@
         <div [ngClass]="{'up': !isDropdownOpenChannel}">
 
             <div  class="d-flex ai-center channel-box"
-                *ngFor="let channel of allChannels" (click)="openChannelArea(channel.id)">
+                *ngFor="let channel of allChannels" (click)="openChannelArea(channel)">
                 <span class="material-symbols-outlined mr-10">
                     tag
                 </span>
@@ -58,7 +59,7 @@
                 </div>
             </div>
             <div class="friends-section d-flex" *ngFor="let user of allUsers">
-                <div class="d-flex ai-center friend-box pointer" (click)="openDirectMessage(user.id)">
+                <div class="d-flex ai-center friend-box pointer" (click)="openDirectMessage(user)">
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
                     </div>

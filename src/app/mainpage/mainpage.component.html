@@ -8,7 +8,7 @@
             [ngStyle]="{ transform: isSidenavOpen ? 'rotate(180deg)' : 'rotate(0)' }">
     </div>
 
-    <app-mainpage-header (closeEvent)="toggleLeftSidenav()"></app-mainpage-header>
+    <app-mainpage-header (closeLeftSidenav)="toggleLeftSidenav()" (closeRightSidenav)="rightSidenav.close()"></app-mainpage-header>
 
     <mat-sidenav-container class="content">
 

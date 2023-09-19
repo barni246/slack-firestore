@@ -1,4 +1,4 @@
-<div *ngIf="!noCurrentChannel" class="chat-header d-flex">
+<div *ngIf="!channelService.noCurrentChannel" class="chat-header d-flex">
     <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()">
         <mat-icon>
             <i>tag</i>
@@ -7,22 +7,19 @@
         <mat-icon>keyboard_arrow_down</mat-icon>
     </span>
     <div class="d-flex ai-center p-relative">
-        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="openMembers()">
-            <img class="avatar-small" src="assets/img/avatar_big.png">
-            <img class="avatar-small" src="assets/img/avatar_big.png">
-            <img class="avatar-small" src="assets/img/avatar_big.png">
-            <span class="assigned-client-count">3</span>
+        <div (click)="openMembers()" class="d-flex ai-center mr-20 assigned-clients-box pointer">
+            <img *ngFor="let member of currentChannelMembers | slice:0:3" class="avatar-small" [src]="member.avatarSrc">
+            <span class="assigned-client-count">{{ currentChannel.members.length }}</span>
         </div>
-        <div class="add-client-icon-box flex-center pointer" (click)="openAddNewMembers()">
+        <div class="add-client-icon-box flex-center pointer"
+            (click)="channelService.channelOwnerEqualCurrentUser ? openAddNewMembers() : null"
+            [class.add-member-hover-grey]="!channelService.channelOwnerEqualCurrentUser">
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
         </div>
-        <!-- <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
-            <div class="members-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()"></div>
-        </div> -->
     </div>
 </div>
 
-<div *ngIf="!noCurrentChannel" class="chat-content">
+<div *ngIf="!channelService.noCurrentChannel" class="chat-content">
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
         <div *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
@@ -56,7 +53,10 @@
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
                 <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
                     <textarea [(ngModel)]="thread.editMessageContent" class="edit-msg-input"
-                        [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{ loadedMessageContent }}</textarea>
+                        [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                        maxlength="1500">
+                        {{ loadedMessageContent }}
+                    </textarea>
                     <div class="btn-container btn-container-extra">
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-medium"
@@ -87,62 +87,57 @@
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
                 class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
-                    (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
-                <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
-                    (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
-                <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
-                    (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
+                <div class="emoji-icon flex-center pointer">
+                    <span class="material-symbols-outlined">add_reaction</span>
+                </div>
                 <mat-icon (click)="openThreads(thread.id)">comment</mat-icon>
                 <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
                     <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer"
                         (click)="openEditMessage(thread.id, i)">
-                        Nachricht bearbeiten</div>
+                        Nachricht bearbeiten
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<form *ngIf="!noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
+<form *ngIf="!channelService.noCurrentChannel" #chatMessageForm="ngForm" class="message-container d-flex f-column"
     (ngSubmit)="sendMessage(chatMessageForm)">
 
     <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="main-chat-input"
-        placeholder="Nachricht an #{{ currentChannel.name }}" [(ngModel)]="message.content" required></textarea>
+        placeholder="Nachricht an # {{ currentChannel.name }}" [(ngModel)]="message.content" maxlength="1500"
+        required></textarea>
 
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
-            <img class="message-hover-icon"
-                [src]="hoverPlusIcon ? 'assets/img/icons/plus_blue.png' : 'assets/img/icons/plus.png'"
-                (mouseenter)="hoverPlusIcon = true" (mouseleave)="hoverPlusIcon = false">
+
+            <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                add
+            </span>
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
-            <mat-dialog-content>
-                <div class="emojis-container">
-                    <button mat-menu-item (click)="openDialog()">
-                        <img class="message-hover-icon"
-                            [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
-                            (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
-                    </button>
-                </div>
-            </mat-dialog-content>
+            <!-- hallo barnabas der nachfolgende span ist dein emoji-button :)  -->
+            <span (click)="openDialog()"
+                class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
+                sentiment_satisfied
+            </span>
 
-            <img class="message-hover-icon"
-                [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
-                (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">
+            <span class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
+                alternate_email
+            </span>
+
         </div>
         <button class="message-send-btn" type="submit" [disabled]="loading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
             <div *ngIf="loading" class="loading-icon"></div>
         </button>
     </div>
-
 </form>
 
-
-<div *ngIf="noCurrentChannel" class="no-channel-overlay flex-center p-relative">
+<div *ngIf="channelService.noCurrentChannel" class="no-channel-overlay flex-center p-relative">
     <span>No channel selected</span>
     <div class="line line1"></div>
     <div class="line line2"></div>

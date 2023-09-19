@@ -15,6 +15,7 @@ import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-p
 import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
+import { Channel } from 'src/models/channel.class';
 
 
 @Component({
@@ -25,28 +26,25 @@ import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-m
 export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
+  userCollectionRef = collection(this.firestore, 'users');
+
   private subscription: Subscription;
-
-  hoverPlusIcon: boolean = false;
-  hoverSmileyIcon: boolean = false;
-  hoverAtIcon: boolean = false;
-  hoverAddClientIcon: boolean = false;
-  // showMembersPopup: boolean = false;
-  noCurrentChannel: boolean = true;
-  loading: boolean = false;
-
-  currentChannel;
   unsubChannel: Unsubscribe;
   unsubThreads: Unsubscribe;
-  user:User;
+
+  currentChannel = new Channel();
   message = new Thread();
   threads = [];
+  currentChannelMembers = [];
+  user: User;
+
+  loading: boolean = false;
 
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
 
-  loadedMessageContent;
+  loadedMessageContent: string;
 
   constructor(
     public dialog: MatDialog,
@@ -62,14 +60,15 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  ngOnInit() {
-   this.subscription = this.channelService.currentChannel$.subscribe(channel => {
+  ngOnInit(): void {
+    this.subscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
-        this.noCurrentChannel = false;
+        this.channelService.noCurrentChannel = false;
         this.setupThreads(this.currentChannel.id);
+        this.setupChannelMembers(this.currentChannel.members);
       } else {
-        this.noCurrentChannel = true;
+        this.channelService.noCurrentChannel = true;
       }
     });
   }
@@ -110,7 +109,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       threadSnapshot.forEach(element => {
         const threadData = element.data();
         this.threads.push(threadData);
-       // console.log('this.threads',this.threads);
+
+   
       });
 
       this.threads.sort((a, b) => {
@@ -120,6 +120,30 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
     });
   }
+
+  async setupChannelMembers(members: any) {
+    this.currentChannelMembers = [];
+    const querySnapshot = await getDocs(this.userCollectionRef);
+    querySnapshot.forEach((userDoc) => {
+      const userData = userDoc.data() as User;
+      if (members.includes(userData.id)) {
+        this.currentChannelMembers.push(userData);
+      }
+    });
+    this.sortCurrentChannelMembers();
+  }
+
+  sortCurrentChannelMembers() {
+    const loggedInUserId = this.accountService.getLoggedInUser().id;
+    this.currentChannelMembers.sort((a: User, b: User) => {
+      if (a.id === loggedInUserId) return 1;
+      if (b.id === loggedInUserId) return -1;
+      if (a.name < b.name) return -1;
+      if (a.name > b.name) return 1;
+      return 0;
+    });
+  }
+
 
   async getThreadOwnerDetails(id: string): Promise<{ name: string, avatarSrc: string }> {
     const userCollection = collection(this.firestore, 'users');
@@ -189,7 +213,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   getFormattedTime(timestamp: any) {
-    const date = timestamp.toDate();
+    const date = this.timestampToDate(timestamp);
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
 
@@ -259,10 +283,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  openDialogThread(thread:any) {
+  openDialogThread(thread: any) {
     this.chatService.ownerData = thread;
-   // console.log(' this.chatService.ownerNameService', this.chatService.ownerData);
-    
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 

@@ -46,7 +46,8 @@
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="answer.ownerID === accountService.getLoggedInUser().id"
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
-            <img class="thread-avatar" [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+            <img (click)="openDialogThread(answer)" class="thread-avatar"
+                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                 <div class="d-flex ai-baseline"
@@ -63,7 +64,8 @@
                 </span>
                 <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
                     <textarea [(ngModel)]="answer.editMessageContent" class="edit-msg-input"
-                        [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id">{{ loadedMessageContent }}</textarea>
+                        [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
+                        maxlength="1500">{{ loadedMessageContent }}</textarea>
                     <div class="btn-container btn-container-small">
                         <button class="btn-secondary btn-secondary-small" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-small"
@@ -71,7 +73,7 @@
                     </div>
                 </div>
             </div>
-            <div *ngIf="hoveredThreadId === i" class="thread-reaction-container flex-center g-10"
+            <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)" class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                 <div class="emoji-icon flex-center pointer">
                     <span class="material-symbols-outlined">add_reaction</span>
@@ -87,35 +89,34 @@
             </div>
         </div>
     </div>
-
-    <form #chatMessageForm="ngForm" (ngSubmit)="sendMessage(chatMessageForm)" class="message-container d-flex f-column">
-        <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="thread-answer-input" placeholder="Antworten..."
-            [(ngModel)]="message_2.content" required></textarea>
-        <div class="d-flex message-icons">
-            <div class="d-flex ai-center">
-                <img class="message-hover-icon"
-                    [src]="hoverPlusIcon ? 'assets/img/icons/plus_blue.png' : 'assets/img/icons/plus.png'"
-                    (mouseenter)="hoverPlusIcon = true" (mouseleave)="hoverPlusIcon = false">
-                <div class="message-hover-icon" class="icon-divider-line"></div>
-
-                <mat-dialog-content>
-                    <div class="emojis-container">
-                        <button mat-menu-item (click)="openDialog()">
-                            <img class="message-hover-icon"
-                                [src]="hoverSmileyIcon ? 'assets/img/icons/smiley_blue.png' : 'assets/img/icons/smiley.png'"
-                                (mouseenter)="hoverSmileyIcon = true" (mouseleave)="hoverSmileyIcon = false">
-                        </button>
-                    </div>
-                </mat-dialog-content>
-
-                <img class="message-hover-icon"
-                    [src]="hoverAtIcon ? 'assets/img/icons/at_blue.png' : 'assets/img/icons/at.png'"
-                    (mouseenter)="hoverAtIcon = true" (mouseleave)="hoverAtIcon = false">
-            </div>
-            <button class="message-send-btn" type="submit" [disabled]="loading">
-                <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
-                <div *ngIf="loading" class="loading-icon"></div>
-            </button>
-        </div>
-    </form>
 </div>
+
+<form #chatMessageForm="ngForm" class="message-container d-flex f-column" (ngSubmit)="sendMessage(chatMessageForm)">
+    <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="thread-answer-input" placeholder="Antworten..."
+    [(ngModel)]="message_2.content" maxlength="1500" required></textarea>
+
+    <div class="d-flex message-icons">
+        <div class="d-flex ai-center">
+
+            <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                add
+            </span>
+            <div class="message-hover-icon" class="icon-divider-line"></div>
+
+            <!-- hallo barnabas der nachfolgende span ist dein emoji-button :)  -->
+            <span (click)="openDialog()"
+                class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
+                sentiment_satisfied
+            </span>
+
+            <span class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
+                alternate_email
+            </span>
+
+        </div>
+        <button class="message-send-btn" type="submit" [disabled]="loading">
+            <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
+            <div *ngIf="loading" class="loading-icon"></div>
+        </button>
+    </div>
+</form>
