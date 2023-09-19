@@ -14,12 +14,9 @@ export class DialogUserProfileComponent {
 
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
-    public accountService: AccountServiceService) {
-      console.log('Eingeloggte Benutzers: ', this.accountService.loggedInUsersArray);
-      
-    }
+    public accountService: AccountServiceService) { }
 
- closeThreads() : void {
+  closeThreads(): void {
     this.dialogRef.close();
   }
 

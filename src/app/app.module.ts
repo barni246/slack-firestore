@@ -42,6 +42,7 @@ import { MainpageDirectMessageComponent } from './mainpage-direct-message/mainpa
 import { DialogChannelMembersComponent } from './dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-profile.component';
+import { ImprintComponent } from './imprint/imprint.component';
 
 
 @NgModule({
@@ -66,6 +67,7 @@ import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-pr
     DialogUserProfileComponent,
     DialogChannelMembersComponent,
     DialogChannelAddNewMembersComponent,
+    ImprintComponent,
   ],
   imports: [
     BrowserModule,
