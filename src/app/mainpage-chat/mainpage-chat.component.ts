@@ -109,6 +109,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       threadSnapshot.forEach(element => {
         const threadData = element.data();
         this.threads.push(threadData);
+
+   
       });
 
       this.threads.sort((a, b) => {
@@ -283,8 +285,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   openDialogThread(thread: any) {
     this.chatService.ownerData = thread;
-    console.log(' this.chatService.ownerNameService', this.chatService.ownerData);
-
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 

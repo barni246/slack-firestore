@@ -90,6 +90,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       this.message_2.ownerID = this.accountService.getLoggedInUser().id;
       this.message_2.ownerName = this.accountService.getLoggedInUser().name;
       this.message_2.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+      this.message_2.ownerEmail = this.accountService.getLoggedInUser().email;
 
       const threadData = this.message_2.toJSON();
       const newAnswer = await addDoc(answerCollection, threadData);

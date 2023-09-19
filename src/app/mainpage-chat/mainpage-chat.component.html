@@ -37,8 +37,6 @@
             <img (click)="openDialogThread(thread)" class="thread-avatar pointer"
                 [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
 
-            <!-- <img class="thread-avatar" [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'"> -->
-
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
