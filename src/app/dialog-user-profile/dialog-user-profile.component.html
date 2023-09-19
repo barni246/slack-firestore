@@ -24,8 +24,12 @@
 
         <span class="user-email">{{ this.chatService.ownerData.ownerEmail }}</span>
 
-        <div class="nachricht-btn">
+        <!-- <div class="nachricht-btn">
             <img (click)="closeThreads()" src="./assets/img/nachricht.png">
+        </div> -->
+
+        <div class="btn-container">
+            <button class="btn-primary btn-primary-medium" (click)="closeThreads()">Nachricht</button>
         </div>
 
     </div>

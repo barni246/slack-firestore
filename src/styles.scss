@@ -145,7 +145,7 @@ b {
     display: flex;
     align-self: center;
     gap: 40px;
-    margin-top: 40px;
+    // margin-top: 40px;
 }
 
 .btn-primary {
@@ -498,4 +498,65 @@ textarea {
         color: #797EF3;
         border: 1px solid #797EF3;
     }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+.profile-popup {
+    top: 110px;
+    right: 20px;
+    width: 330px;
+    background-color: white;
+    border-radius: 30px;
+    border-top-right-radius: 0;
+    padding: 45px 40px;
+
+    span {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    a {
+        font-size: 16px;
+        font-weight: 600;
+        color: #535AF1;
+    }
+}
+
+.avatar-big {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    align-self: center;
+}
+
+.popup-header-text {
+    font-size: 24px !important;
+}
+
+.online-dot {
+    width: 16px;
+    height: 16px;
+}
+
+.online-text {
+    font-size: 20;
+    font-weight: 400;
+    color: #92C83E;
+}
+
+.popup-email {
+    font-size: 18px;
+    font-weight: 400;
+    color: #535AF1;
+    margin-left: 47px;
 }
