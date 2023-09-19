@@ -26,6 +26,7 @@ import { Channel } from 'src/models/channel.class';
 export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
+  userCollectionRef = collection(this.firestore, 'users');
 
   private subscription: Subscription;
   unsubChannel: Unsubscribe;
@@ -34,6 +35,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannel = new Channel();
   message = new Thread();
   threads = [];
+  currentChannelMembers = [];
   user: User;
 
   noCurrentChannel: boolean = true;
@@ -65,6 +67,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         this.currentChannel = channel;
         this.noCurrentChannel = false;
         this.setupThreads(this.currentChannel.id);
+        this.setupChannelMembers(this.currentChannel.members);
       } else {
         this.noCurrentChannel = true;
       }
@@ -116,6 +119,30 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
     });
   }
+
+  async setupChannelMembers(members: any) {
+    this.currentChannelMembers = [];
+    const querySnapshot = await getDocs(this.userCollectionRef);
+    querySnapshot.forEach((userDoc) => {
+      const userData = userDoc.data() as User;
+      if (members.includes(userData.id)) {
+        this.currentChannelMembers.push(userData);
+      }
+    });
+    this.sortCurrentChannelMembers();
+  }
+
+  sortCurrentChannelMembers() {
+    const loggedInUserId = this.accountService.getLoggedInUser().id;
+    this.currentChannelMembers.sort((a: User, b: User) => {
+      if (a.id === loggedInUserId) return 1;
+      if (b.id === loggedInUserId) return -1;
+      if (a.name < b.name) return -1;
+      if (a.name > b.name) return 1;
+      return 0;
+    });
+  }
+
 
   async getThreadOwnerDetails(id: string): Promise<{ name: string, avatarSrc: string }> {
     const userCollection = collection(this.firestore, 'users');

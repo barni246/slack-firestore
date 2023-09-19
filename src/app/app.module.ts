@@ -32,7 +32,7 @@ import { LoginGoogleComponent } from './login-google/login-google.component';
 import { SuccessBannerComponent } from './success-banner/success-banner.component';
 import { MainpageChannelsComponent } from './mainpage-channels/mainpage-channels.component';
 import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-channel.component';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { DialogEditChannelComponent } from './dialog-edit-channel/dialog-edit-channel.component';
 import { DialogEmojisComponent } from './dialog-emojis/dialog-emojis.component';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -78,6 +78,7 @@ import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-pr
     MatSidenavModule,
     MatToolbarModule,
     MatDialogModule,
+    MatAutocompleteModule,
     ReactiveFormsModule,
     PickerComponent,
     EmojiComponent,

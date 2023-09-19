@@ -7,20 +7,15 @@
         <mat-icon>keyboard_arrow_down</mat-icon>
     </span>
     <div class="d-flex ai-center p-relative">
-        <div class="d-flex ai-center mr-20 assigned-clients-box pointer" (click)="openMembers()">
-            <img class="avatar-small" src="assets/img/avatar_big.png">
-            <img class="avatar-small" src="assets/img/avatar_big.png">
-            <img class="avatar-small" src="assets/img/avatar_big.png">
-            <span class="assigned-client-count">3</span>
+        <div (click)="openMembers()" class="d-flex ai-center mr-20 assigned-clients-box pointer">
+            <img *ngFor="let member of currentChannelMembers | slice:0:3" class="avatar-small" [src]="member.avatarSrc">
+            <span class="assigned-client-count">{{ currentChannel.members.length }}</span>
         </div>
         <div class="add-client-icon-box flex-center pointer"
             (click)="channelService.channelOwnerEqualCurrentUser ? openAddNewMembers() : null"
             [class.add-member-hover-grey]="!channelService.channelOwnerEqualCurrentUser">
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
         </div>
-        <!-- <div *ngIf="showMembersPopup" class="overlay" (click)="showMembersPopup = false">
-            <div class="members-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()"></div>
-        </div> -->
     </div>
 </div>
 

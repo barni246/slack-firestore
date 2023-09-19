@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
-import { Firestore, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, setDoc } from '@angular/fire/firestore';
+import { Firestore, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, setDoc, updateDoc } from '@angular/fire/firestore';
 import { ChannelServiceService } from '../channel-service.service';
 import { Channel } from 'src/models/channel.class';
 import { DirectMessage } from 'src/models/direct-message.class';
@@ -35,7 +35,9 @@ export class MainpageChannelsComponent {
     this.unsubChannels = onSnapshot(channelCollection, (channel) => {
       this.allChannels = [];
       channel.forEach(element => {
-        this.allChannels.push(element.data());
+        let channelData = element.data();
+        if (channelData['members'].includes(this.accountService.getLoggedInUser().id))
+          this.allChannels.push(channelData);
       });
     });
   }
@@ -119,19 +121,12 @@ export class MainpageChannelsComponent {
 
   async createNewDmChannel() {
     const dm_Collection = collection(this.firestore, 'direct-messages');
-    const newDM = await addDoc(dm_Collection, this.directMessage.toJSON());
+    const newDm = await addDoc(dm_Collection, this.directMessage.toJSON());
 
-    await this.addIdToChannel(newDM.id);
-    this.channelService.currentDmChannel_ID = newDM.id;
-  }
-
-  async addIdToChannel(_id: string) {
-    try {
-      const channelDocRef = doc(this.firestore, 'direct-messages', _id);
-      await setDoc(channelDocRef, { id: _id }, { merge: true });
-
-    } catch (error) {
-      console.error("Error updating channel:", error);
-    }
+    const newDmDoc = doc(dm_Collection, newDm.id);
+    await updateDoc(newDmDoc, {
+      id: newDm.id
+    });
+    this.channelService.currentDmChannel_ID = newDm.id;
   }
 }

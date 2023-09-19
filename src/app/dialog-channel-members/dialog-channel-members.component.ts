@@ -52,14 +52,12 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
     });
   }
 
-  openProfile() {
-  }
-
+  
   openAddMembers() {
     this.dialogRef.close();
     this.dialog.open(DialogChannelAddNewMembersComponent);
   }
-
+  
   startHover() {
     if (!this.channelService.channelOwnerEqualCurrentUser) {
       this.hoverTimeout = setTimeout(() => {
@@ -67,10 +65,14 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
       }, 750);
     }
   }
-
+  
   stopHover() {
     clearTimeout(this.hoverTimeout);
     this.showNoPerm = false;
+  }
+
+  
+  openProfile() {
   }
 
   ngOnDestroy() {

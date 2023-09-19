@@ -43,6 +43,7 @@ export class DialogAddChannelComponent {
     if (form.valid) {
       this.loading = true;
       this.channel.owner = this.accountService.getLoggedInUser().id;
+      this.channel.members.push(this.accountService.getLoggedInUser().id);
       this.channel.date = new Date();
       await this.createNewChannel();
     }
@@ -63,5 +64,6 @@ export class DialogAddChannelComponent {
     });
 
     this.channelService.currentChannel_ID = newChannel.id;
+    this.channelService.checkChannelOwner(this.channel);
   }
 }
