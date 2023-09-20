@@ -7,6 +7,9 @@ export class Thread {
     ownerAvatarSrc: string;
     ownerEmail:string;
 
+    reactions: any[] = [];
+    reactIDs: any[] = [];
+
     constructor(obj?: any) {
         this.id = obj && obj.id ? obj.id : '';
         this.content = obj && obj.content ? obj.content : '';

@@ -110,7 +110,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         const threadData = element.data();
         this.threads.push(threadData);
 
-   
+
       });
 
       this.threads.sort((a, b) => {
@@ -126,7 +126,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const querySnapshot = await getDocs(this.userCollectionRef);
     querySnapshot.forEach((userDoc) => {
       const userData = userDoc.data() as User;
-      if (members.includes(userData.id)) {
+      if (members.includes(userData.id) && !this.currentChannelMembers.some(member => member.id === userData.id)) {
         this.currentChannelMembers.push(userData);
       }
     });
