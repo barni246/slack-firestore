@@ -184,7 +184,8 @@ b {
     }
 }
 
-.btn-primary-medium, .btn-secondary-medium {
+.btn-primary-medium,
+.btn-secondary-medium {
     padding: 8px 16px !important;
     font-size: 16px !important;
 }
@@ -194,7 +195,8 @@ b {
     gap: 10px !important;
 }
 
-.btn-primary-small, .btn-secondary-small {
+.btn-primary-small,
+.btn-secondary-small {
     padding: 3px 6px !important;
     font-size: 13px !important;
 }
@@ -259,6 +261,13 @@ textarea {
     border-radius: 30px !important;
     padding: 40px;
 }
+
+.cdk-overlay-pane:not(.mat-mdc-autocomplete-panel-above) 
+div.mat-mdc-autocomplete-panel {
+    border-radius: 30px;
+    border: 1px solid #ADB0D9;
+}
+
 
 @keyframes rotate {
     0% {
@@ -346,18 +355,18 @@ textarea {
         background-color: unset;
         border: none;
     }
-    
+
     .message-send-icon {
         object-fit: contain;
         cursor: pointer;
         height: 18px;
         width: 18px;
-        
+
         &:hover {
             filter: opacity(0.7)
         }
     }
-    
+
     .loading-icon {
         width: 15px;
         height: 15px;

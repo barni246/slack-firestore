@@ -100,12 +100,12 @@ export class LoginComponent implements OnInit {
             await updateDoc(userDocRef, {
               loggedIn: true
             });
-            this.router.navigate(['/main']);
             const userDoc = await getDoc(userDocRef);
             const updatedUserData = userDoc.data() as User;
             console.log('Benutzerdaten nach dem Einloggen:', updatedUserData);
             this.accountService.setLoggedInUser(updatedUserData);
-
+            
+            this.router.navigate(['/main']);
 
           } else {
             console.log('Falsches Passwort');

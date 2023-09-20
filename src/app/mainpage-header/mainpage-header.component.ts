@@ -81,12 +81,13 @@ export class MainpageHeaderComponent {
 
   closeAllChats() {
     this.closeRightSidenav.emit();
-    this.channelService.noCurrentChannel = true;
     this.channelService.inDirectMessage = false;
+    setTimeout(() => {
+      this.channelService.noCurrentChannel = true;
+    });
   }
 
   saveEditedUserInformation() {
-    /// firebase save
     this.toggleEditProfile();
   }
 

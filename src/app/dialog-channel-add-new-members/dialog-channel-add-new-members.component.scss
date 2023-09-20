@@ -28,6 +28,13 @@ input {
     }
 }
 
+.change-input-border {
+    border-radius: 30px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 0;
+}
+
 button {
     margin-top: 12px;
     margin-bottom: -8px;

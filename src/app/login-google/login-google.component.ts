@@ -139,23 +139,32 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
 
 
   /**
-  * Creates a new user entry in Firestore.
+  * Creates a new user entry in Firestore and give the data to the service.
   */
   async createNewUser() {
     this.generatePassword();
+
     const newUser = await addDoc(this.userCollectionRef, this.user.toJSON());
     await this.addIdToUser(newUser.id);
+
+    const userDocRef = doc(this.firestore, 'users', newUser.id);
+    const userSnapshot = await getDoc(userDocRef);
+    const userData = userSnapshot.data() as User;
+
+    this.accountService.setLoggedInUser(userData);
+    this.accountService.currentUser = userData;
     this.ngZone.run(() => this.router.navigate(['/main']));
   }
 
 
+
   /**
-   * Adds an ID to the user's Firestore document.
+   * Adds an ID and the logged in status to the user's Firestore document.
    * @param {string} _id - The ID to be added to the user document.
    */
   async addIdToUser(_id: string) {
     const userDocRef = doc(this.firestore, 'users', _id);
-    await setDoc(userDocRef, { id: _id }, { merge: true });
+    await setDoc(userDocRef, { id: _id, loggedIn: true }, { merge: true });
   }
 
 

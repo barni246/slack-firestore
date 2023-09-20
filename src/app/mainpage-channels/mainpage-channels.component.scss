@@ -2,7 +2,12 @@
     height: 100px;
     width: 300px;
     padding: 0 25px;
-    margin-top: 10px;
+    margin-top: 20px;
+
+    img {
+        object-fit: contain;
+        height: 55px;
+    }
 }
 
 .channels-headline {
@@ -11,7 +16,7 @@
 }
 
 .channels-content {
-    height: 100%;
+    height: calc(100% - 120px);
     padding: 0 25px;
 }
 
@@ -21,14 +26,15 @@
 }
 
 .direct-message-section {
-    height: 100%;
     overflow: hidden;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
 }
 
 .friends-wrapper {
-    height: calc(100% - 15px);
-    overflow: scroll;
+    margin-top: 20px;
+    max-height: calc(100% - 40px);
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .up {
@@ -54,6 +60,15 @@
         .font-adjust {
             font-weight: 700;
         }
+    }
+}
+
+.channel-open {
+    color: #797EF3;
+    background-color: #ECEEFE;
+
+    .font-adjust {
+        font-weight: 700;
     }
 }
 

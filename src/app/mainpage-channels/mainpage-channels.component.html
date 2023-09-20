@@ -12,7 +12,8 @@
     <div class="channels-section d-flex f-column">
         <div class="d-flex ai-center j-between" style="margin-bottom: 15px;">
             <div class="d-flex g-10 ai-center pointer sub-headline-hover">
-                <mat-icon [ngClass]="{'rotate': !isDropdownOpenChannel}" (click)="channelSectionToggle()" class="mr-10">arrow_drop_down</mat-icon>
+                <mat-icon [ngClass]="{'rotate': !isDropdownOpenChannel}" (click)="channelSectionToggle()"
+                    class="mr-10">arrow_drop_down</mat-icon>
                 <span (click)="channelSectionToggle()" class="material-symbols-outlined ml-5-neg">
                     workspaces
                 </span>
@@ -23,8 +24,9 @@
 
         <div [ngClass]="{'up': !isDropdownOpenChannel}">
 
-            <div  class="d-flex ai-center channel-box"
-                *ngFor="let channel of allChannels" (click)="openChannelArea(channel)">
+            <div class="d-flex ai-center channel-box" *ngFor="let channel of allChannels"
+                (click)="openChannelArea(channel)"
+                [class.channel-open]="!channelService.noCurrentChannel && channel.id === channelService.savedChannel_ID">
                 <span class="material-symbols-outlined mr-10">
                     tag
                 </span>
@@ -42,7 +44,8 @@
     </div>
     <div class="direct-message-section" style="margin-top: 20px;">
         <div class="d-flex ai-center g-10 pointer sub-headline-hover">
-            <mat-icon [ngClass]="{'rotate': !isDropdownOpenDm}" (click)="dMSectionToggle()" class="mr-10">arrow_drop_down</mat-icon>
+            <mat-icon [ngClass]="{'rotate': !isDropdownOpenDm}" (click)="dMSectionToggle()"
+                class="mr-10">arrow_drop_down</mat-icon>
             <span (click)="dMSectionToggle()" class="material-symbols-outlined ml-5-neg">
                 account_circle
             </span>
@@ -50,8 +53,9 @@
         </div>
 
         <div class="friends-wrapper" [ngClass]="{'up': !isDropdownOpenDm}">
-            <div class="friends-section d-flex" style="margin-top: 30px;">
-                <div class="d-flex ai-center friend-box pointer">
+            <div class="friends-section d-flex">
+                <div (click)="openSelfMessage()" class="d-flex ai-center friend-box pointer"
+                    [class.channel-open]="channelService.inDirectMessage && accountService.getLoggedInUser().id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" src="{{ accountService.getLoggedInUser().avatarSrc }}">
                     </div>
@@ -59,7 +63,8 @@
                 </div>
             </div>
             <div class="friends-section d-flex" *ngFor="let user of allUsers">
-                <div class="d-flex ai-center friend-box pointer" (click)="openDirectMessage(user)">
+                <div (click)="openDirectMessage(user)" class="d-flex ai-center friend-box pointer"
+                    [class.channel-open]="channelService.inDirectMessage && user.id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
                     </div>

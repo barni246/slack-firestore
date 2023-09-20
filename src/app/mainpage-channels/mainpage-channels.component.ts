@@ -2,11 +2,11 @@ import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
-import { Firestore, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, setDoc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { ChannelServiceService } from '../channel-service.service';
-import { Channel } from 'src/models/channel.class';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { User } from 'src/models/user.class';
+import { Channel } from 'src/models/channel.class';
 
 @Component({
   selector: 'app-mainpage-channels',
@@ -16,38 +16,45 @@ import { User } from 'src/models/user.class';
 export class MainpageChannelsComponent {
   @Output() closeEvent = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
+  usersCollection = collection(this.firestore, 'users');
+  channelsCollection = collection(this.firestore, 'channels');
+  directMessagesCollection = collection(this.firestore, 'direct-messages');
   directMessage = new DirectMessage();
   allChannels = [];
-  allUsers = [];  // all Friends later
+  allUsers = [];
   isDropdownOpenChannel: boolean = true;
   isDropdownOpenDm: boolean = true;
+  currentSelectedUser_ID: string;
 
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
 
-  constructor(public accountService: AccountServiceService, private channelService: ChannelServiceService, public dialog: MatDialog) {
+  constructor(
+    public accountService: AccountServiceService,
+    public channelService: ChannelServiceService,
+    public dialog: MatDialog) {
+
     this.getAllChannels();
     this.getAllUsers();
   }
 
   getAllChannels() {
-    const channelCollection = collection(this.firestore, 'channels');
-    this.unsubChannels = onSnapshot(channelCollection, (channel) => {
+    this.unsubChannels = onSnapshot(this.channelsCollection, (channel) => {
       this.allChannels = [];
       channel.forEach(element => {
-        let channelData = element.data();
-        if (channelData['members'].includes(this.accountService.getLoggedInUser().id))
+        let channelData = element.data() as Channel;
+        if (channelData.members.includes(this.accountService.getLoggedInUser().id))
           this.allChannels.push(channelData);
       });
     });
   }
 
   getAllUsers() {
-    const userCollection = collection(this.firestore, 'users');
-    this.unsubUsers = onSnapshot(userCollection, (user) => {
+    this.unsubUsers = onSnapshot(this.usersCollection, (user) => {
       this.allUsers = [];
       user.forEach(element => {
-        if (!(element.data()['id'] === this.accountService.getLoggedInUser().id)) {
+        let userData = element.data() as User;
+        if (!(userData.id === this.accountService.getLoggedInUser().id)) {
           this.allUsers.push(element.data());
         }
       });
@@ -58,7 +65,7 @@ export class MainpageChannelsComponent {
     this.dialog.open(DialogAddChannelComponent);
   }
 
-  openChannelArea(channel: any) {
+  openChannelArea(channel: Channel) {
     this.channelService.inDirectMessage = false;
     this.channelService.currentChannel_ID = channel.id;
     this.channelService.checkChannelOwner(channel);
@@ -67,18 +74,29 @@ export class MainpageChannelsComponent {
   async openDirectMessage(user: User) {
     this.closeThreads();
     await this.checkDmChannelExistence(user.id);
+    this.setupDmView(user, false);
+  }
+
+  openSelfMessage() {
+    this.closeThreads();
+    const selfUser = this.accountService.getLoggedInUser();
+    this.setupDmView(selfUser, true);
+  }
+
+  private setupDmView(user: User, isOwnDm: boolean) {
     this.channelService.savedDmPartner = user;
+    this.currentSelectedUser_ID = user.id;
+    this.channelService.noCurrentChannel = true;
+    this.channelService.isOwnDmChannel = isOwnDm;
     this.channelService.inDirectMessage = true;
   }
+
 
   closeThreads() {
     this.closeEvent.emit();
   }
 
-  ngOnDestroy() {
-    this.unsubChannels();
-    this.unsubUsers();
-  }
+
 
   channelSectionToggle() {
     this.isDropdownOpenChannel = !this.isDropdownOpenChannel
@@ -89,13 +107,10 @@ export class MainpageChannelsComponent {
   }
 
 
-
-
   async checkDmChannelExistence(userId: string) {
     let dm_ChannelExists = false;
     const loggedInUserId = this.accountService.getLoggedInUser().id;
-    const dm_Collection = collection(this.firestore, 'direct-messages');
-    const querySnapshot = await getDocs(dm_Collection);
+    const querySnapshot = await getDocs(this.directMessagesCollection);
 
     for (const messageDoc of querySnapshot.docs) {
       const messageData = messageDoc.data() as DirectMessage;
@@ -105,12 +120,12 @@ export class MainpageChannelsComponent {
         break;
       }
     }
+
     if (!dm_ChannelExists) {
       await this.getMembersInformation(userId);
       await this.createNewDmChannel();
     }
   }
-
 
   async getMembersInformation(userId: string) {
     this.directMessage.members = [];
@@ -120,13 +135,14 @@ export class MainpageChannelsComponent {
   }
 
   async createNewDmChannel() {
-    const dm_Collection = collection(this.firestore, 'direct-messages');
-    const newDm = await addDoc(dm_Collection, this.directMessage.toJSON());
-
-    const newDmDoc = doc(dm_Collection, newDm.id);
-    await updateDoc(newDmDoc, {
-      id: newDm.id
-    });
+    const newDm = await addDoc(this.directMessagesCollection, this.directMessage.toJSON());
+    const newDmDoc = doc(this.directMessagesCollection, newDm.id);
+    await updateDoc(newDmDoc, { id: newDm.id });
     this.channelService.currentDmChannel_ID = newDm.id;
+  }
+
+  ngOnDestroy() {
+    this.unsubChannels();
+    this.unsubUsers();
   }
 }

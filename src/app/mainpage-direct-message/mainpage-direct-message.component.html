@@ -1,7 +1,8 @@
 <div class="chat-header d-flex">
     <div class="chat-headline d-flex ai-center g-20 pointer">
         <img class="thread-avatar" [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
-        <span>{{ channelService.savedDmPartner.name }}</span>
+        <span *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name }}</span>
+        <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
 </div>
 
@@ -98,7 +99,7 @@
     </div>
 </form>
 
-<div *ngIf="isThreadsEmpty" class="chat-content-before-msg">
+<div *ngIf="isThreadsEmpty && !isOwnDmChannel" class="chat-content-before-msg">
     <div class="d-flex ai-end">
         <img class="thread-avatar-big pointer"
             [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
@@ -110,5 +111,17 @@
             @{{ channelService.savedDmPartner.name }}
         </span>
         und dir statt.
+    </span>
+</div>
+
+<div *ngIf="isThreadsEmpty && isOwnDmChannel" class="chat-content-before-msg">
+    <div class="d-flex ai-end">
+        <img class="thread-avatar-big pointer"
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+        <span class="chat-headline mb-10">{{ channelService.savedDmPartner.name }} (Du)</span>
+    </div>
+    <span class="no-content-span">
+        <b>Dieser Channel ist nur für dich da.</b>Mache dir Notizen, liste To-dos auf oder bewahre Links und Dateien
+        griffbereit auf. Du kannst hier auch gerne Dinge mit dir selbst besprechen.
     </span>
 </div>
