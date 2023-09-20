@@ -57,7 +57,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   /**
   * Initialize Google login process.
   */
-  initializeGoogleLogin() {
+  initializeGoogleLogin(): void {
     if (!sessionStorage.getItem('isRefreshed')) {
       sessionStorage.setItem('isRefreshed', 'true');
       window.location.reload();
@@ -74,7 +74,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
       console.error('Invalid JWT token:', response);
       return;
     } else {
-      await this.saveGoogleData(this.decodeJWT(response.credential));
+      this.saveGoogleData(this.decodeJWT(response.credential));
       await this.login();
     }
   }
@@ -84,7 +84,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   * Save the Google user's decoded JWT payload data.
   * @param {any} decodedPayload - Decoded JWT payload from Google.
   */
-  async saveGoogleData(decodedPayload: any) {
+  saveGoogleData(decodedPayload: any): void {
     this.user.email = decodedPayload.email;
     this.user.name = `${decodedPayload.given_name} ${decodedPayload.family_name}`;
     this.user.avatarSrc = decodedPayload.picture;
@@ -111,7 +111,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   /**
   * Login function to authenticate and redirect user.
   */
-  async login() {
+  async login(): Promise<void> {
     let userFound = false;
     const querySnapshot = await getDocs(this.userCollectionRef);
     querySnapshot.forEach(async (userDoc) => {
@@ -129,7 +129,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   * Sets the user as logged in and updates the user status.
   * @param {any} userData - User data to set as logged in.
   */
-  async setLoggedInStatus(userData: any) {
+  async setLoggedInStatus(userData: any): Promise<void> {
     const userDocRef = doc(this.firestore, "users", userData.id);
     await updateDoc(userDocRef, { loggedIn: true });
     this.accountService.setLoggedInUser(userData);
@@ -141,7 +141,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   /**
   * Creates a new user entry in Firestore and give the data to the service.
   */
-  async createNewUser() {
+  async createNewUser(): Promise<void> {
     this.generatePassword();
 
     const newUser = await addDoc(this.userCollectionRef, this.user.toJSON());
@@ -157,12 +157,11 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   }
 
 
-
   /**
    * Adds an ID and the logged in status to the user's Firestore document.
    * @param {string} _id - The ID to be added to the user document.
    */
-  async addIdToUser(_id: string) {
+  async addIdToUser(_id: string): Promise<void> {
     const userDocRef = doc(this.firestore, 'users', _id);
     await setDoc(userDocRef, { id: _id, loggedIn: true }, { merge: true });
   }
@@ -171,7 +170,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
   /**
   * Generates a random password with 12 digits.
   */
-  generatePassword() {
+  generatePassword(): void {
     const numbers = '0123456789';
     const uppercaseLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const lowercaseLetters = 'abcdefghijklmnopqrstuvwxyz';

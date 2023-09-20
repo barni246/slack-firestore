@@ -33,7 +33,11 @@ export class MainpageHeaderComponent {
     private router: Router) {
   }
 
-  closeChannelSection() {
+
+  /**
+   * Closes the channels sidenav.
+   */
+  closeChannelSection(): void {
     this.closeLeftSidenav.emit();
     this.isSidenavOpen = !this.isSidenavOpen;
   }
@@ -47,8 +51,8 @@ export class MainpageHeaderComponent {
 
 
   /**
-  * Closes the logout popup and resets the state of the edit profile flag.
-  */
+   * Closes the logout popup and resets the state of the edit profile flag.
+   */
   closeLogoutPopup(): void {
     this.showLogoutPopup = false;
     this.showEditProfile = false;
@@ -79,7 +83,10 @@ export class MainpageHeaderComponent {
   }
 
 
-  closeAllChats() {
+  /**
+   * Closes all active chat sessions and the sidenavs.
+   */
+  closeAllChats(): void {
     this.closeRightSidenav.emit();
     this.channelService.inDirectMessage = false;
     setTimeout(() => {
@@ -87,11 +94,21 @@ export class MainpageHeaderComponent {
     });
   }
 
-  saveEditedUserInformation() {
+
+  /**
+   * Saves the edited user information and toggles the profile editing mode.
+   */
+  saveEditedUserInformation(): void {
     this.toggleEditProfile();
+    ///// updateDoc own profile oder so
   }
 
-  async logoutUser() {
+
+  /**
+   * Logs out the current user and updates the user's status in the database.
+   * @returns {Promise<void>} A promise indicating the completion of the logout operation.
+   */
+  async logoutUser(): Promise<void> {
     const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     querySnapshot.forEach(async (queryDocSnapshot) => {
@@ -108,7 +125,11 @@ export class MainpageHeaderComponent {
     });
   }
 
-  checkIntro() {
+
+  /**
+   * Checks if the introduction is shown and sets its status to false.
+   */
+  checkIntro(): void {
     this.accountService.isIntro = false;
   }
 }

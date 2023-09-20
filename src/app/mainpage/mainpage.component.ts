@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { ChannelServiceService } from '../channel-service.service';
 
@@ -7,7 +7,7 @@ import { ChannelServiceService } from '../channel-service.service';
   templateUrl: './mainpage.component.html',
   styleUrls: ['./mainpage.component.scss'],
 })
-export class MainpageComponent implements OnInit {
+export class MainpageComponent {
   @ViewChild('leftSidenav') leftSidenav!: MatSidenav;
   @ViewChild('rightSidenav') rightSidenav!: MatSidenav;
   hoverCodeIcon: boolean = false;
@@ -15,9 +15,9 @@ export class MainpageComponent implements OnInit {
 
   constructor(public channelService: ChannelServiceService) { }
 
-  ngOnInit(): void {
-  }
-
+  /**
+   * Toggles the visibility of the channels sidenav
+   */
   toggleLeftSidenav() {
     this.leftSidenav.toggle();
     this.isSidenavOpen = !this.isSidenavOpen;

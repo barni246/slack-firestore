@@ -13,33 +13,37 @@ import { User } from 'src/models/user.class';
 export class ChannelServiceService {
   firestore: Firestore = inject(Firestore);
 
-  // currentChannel: Channel;
   private _currentChannel_ID = new BehaviorSubject<string | null>(null);
   private _currentChannel = new BehaviorSubject<Channel | null>(null);
 
-  // currentThread: Thread;
   private _currentThread_ID = new BehaviorSubject<string | null>(null);
   private _currentThread = new BehaviorSubject<Thread | null>(null);
 
-  // currentDmChannel: DirectMessage;
   private _currentDmChannel_ID = new BehaviorSubject<string | null>(null);
   private _currentDmChannel = new BehaviorSubject<DirectMessage | null>(null);
 
   savedDmPartner: User = new User();
   savedChannel_ID: string;
 
+  private _isOwnDmChannel = new BehaviorSubject<boolean>(false);
   noCurrentChannel: boolean = true;
-  // noCurrentDm: boolean = true;
   inDirectMessage: boolean = false;
   channelOwnerEqualCurrentUser: boolean = false;
-  private _isOwnDmChannel = new BehaviorSubject<boolean>(false);
 
   constructor(private accountService: AccountServiceService) { }
 
+
+  /**
+   * Observable to get the currently opened channel.
+   */
   get currentChannel$() {
     return this._currentChannel.asObservable();
   }
 
+
+  /**
+   * Setter to set the current channel ID and fetch its data.
+   */
   set currentChannel_ID(value: string) {
     this._currentChannel_ID.next(value);
 
@@ -54,10 +58,18 @@ export class ChannelServiceService {
     });
   }
 
+
+  /**
+   * Observable to get the currently opened thread.
+   */
   get currentThread$() {
     return this._currentThread.asObservable();
   }
 
+
+  /**
+   * Setter to set the current thread ID and fetch its data.
+   */
   set currentThread_ID(value: string) {
     this._currentThread_ID.next(value);
 
@@ -72,10 +84,18 @@ export class ChannelServiceService {
     });
   }
 
+
+  /**
+   * Observable to get the currently opened direct message channel.
+   */
   get currentDmChannel$() {
     return this._currentDmChannel.asObservable();
   }
 
+
+  /**
+   * Setter to set the current direct message channel ID and fetch its data.
+   */
   set currentDmChannel_ID(value: string) {
     this._currentDmChannel_ID.next(value);
 
@@ -89,6 +109,11 @@ export class ChannelServiceService {
     });
   }
 
+
+  /**
+   * Checks if the logged-in user is the owner of the opened direct message  channel.
+   * @param {Channel} channel - The channel to check against.
+   */
   checkChannelOwner(channel: Channel) {
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     if (channel.owner === loggedInUserId) {
@@ -96,10 +121,18 @@ export class ChannelServiceService {
     }
   }
 
+
+  /**
+   * Observable to get the status if the current direct message channel is owned by the logged-in user.
+   */
   get isOwnDmChannel$(): Observable<boolean> {
     return this._isOwnDmChannel.asObservable();
   }
 
+
+  /**
+   * Setter to set the status if the current direct message channel is owned by the logged-in user.
+   */
   set isOwnDmChannel(value: boolean) {
     this._isOwnDmChannel.next(value);
   }

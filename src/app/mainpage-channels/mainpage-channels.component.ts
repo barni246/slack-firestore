@@ -29,6 +29,11 @@ export class MainpageChannelsComponent {
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
 
+  /**
+   * @param {AccountServiceService} accountService - Service for managing accounts.
+   * @param {ChannelServiceService} channelService - Service for managing channels.
+   * @param {MatDialog} dialog - Dialog component.
+   */
   constructor(
     public accountService: AccountServiceService,
     public channelService: ChannelServiceService,
@@ -38,7 +43,11 @@ export class MainpageChannelsComponent {
     this.getAllUsers();
   }
 
-  getAllChannels() {
+
+  /**
+   * Fetches all channels that the logged-in user is a part of.
+   */
+  getAllChannels(): void {
     this.unsubChannels = onSnapshot(this.channelsCollection, (channel) => {
       this.allChannels = [];
       channel.forEach(element => {
@@ -49,41 +58,68 @@ export class MainpageChannelsComponent {
     });
   }
 
-  getAllUsers() {
+
+  /**
+   * Fetches all users except the logged-in user.
+   */
+  getAllUsers(): void {
     this.unsubUsers = onSnapshot(this.usersCollection, (user) => {
       this.allUsers = [];
       user.forEach(element => {
         let userData = element.data() as User;
-        if (!(userData.id === this.accountService.getLoggedInUser().id)) {
+        if (!(userData.id === this.accountService.getLoggedInUser().id))
           this.allUsers.push(element.data());
-        }
       });
     });
   }
 
-  openAddChannel() {
+
+  /**
+   * Opens the dialog to add a new channel.
+   */
+  openAddChannel(): void {
     this.dialog.open(DialogAddChannelComponent);
   }
 
-  openChannelArea(channel: Channel) {
+
+  /**
+   * Opens a specific channel area.
+   * @param {Channel} channel - The channel to open.
+   */
+  openChannelArea(channel: Channel): void {
     this.channelService.inDirectMessage = false;
     this.channelService.currentChannel_ID = channel.id;
     this.channelService.checkChannelOwner(channel);
   }
 
-  async openDirectMessage(user: User) {
+
+  /**
+   * Opens a direct message for a specific user.
+   * @param {User} user - The user to open the direct message with.
+   */
+  async openDirectMessage(user: User): Promise<void> {
     this.closeThreads();
     await this.checkDmChannelExistence(user.id);
     this.setupDmView(user, false);
   }
 
-  openSelfMessage() {
+
+  /**
+   * Opens a self-message thread.
+   */
+  openSelfMessage(): void {
     this.closeThreads();
     const selfUser = this.accountService.getLoggedInUser();
     this.setupDmView(selfUser, true);
   }
 
-  private setupDmView(user: User, isOwnDm: boolean) {
+
+  /**
+   * Setups the DM view based on the given user and the DM ownership.
+   * @param {User} user - The user to set the DM view for.
+   * @param {boolean} isOwnDm - Indicates if the DM is owned by the current user.
+   */
+  private setupDmView(user: User, isOwnDm: boolean): void {
     this.channelService.savedDmPartner = user;
     this.currentSelectedUser_ID = user.id;
     this.channelService.noCurrentChannel = true;
@@ -92,22 +128,35 @@ export class MainpageChannelsComponent {
   }
 
 
-  closeThreads() {
+  /**
+   * Emits a close event to close threads.
+   */
+  closeThreads(): void {
     this.closeEvent.emit();
   }
 
 
-
-  channelSectionToggle() {
+  /**
+   * Toggles the visibility of the channel section.
+   */
+  channelSectionToggle(): void {
     this.isDropdownOpenChannel = !this.isDropdownOpenChannel
   }
 
-  dMSectionToggle() {
+
+  /**
+   * Toggles the visibility of the DM section.
+   */
+  dMSectionToggle(): void {
     this.isDropdownOpenDm = !this.isDropdownOpenDm
   }
 
 
-  async checkDmChannelExistence(userId: string) {
+  /**
+  * Checks if a DM channel exists for a given user.
+  * @param {string} userId - The ID of the user to check the DM channel for.
+  */
+  private async checkDmChannelExistence(userId: string): Promise<void> {
     let dm_ChannelExists = false;
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     const querySnapshot = await getDocs(this.directMessagesCollection);
@@ -122,27 +171,45 @@ export class MainpageChannelsComponent {
     }
 
     if (!dm_ChannelExists) {
-      await this.getMembersInformation(userId);
+      this.getMembersInformation(userId);
       await this.createNewDmChannel();
     }
   }
 
-  async getMembersInformation(userId: string) {
+
+  /**
+   * Sets up member information for creating a new DM.
+   * @param {string} userId - The ID of the user to set the DM member information for.
+   */
+  getMembersInformation(userId: string): void {
     this.directMessage.members = [];
     this.directMessage.members.push(this.accountService.getLoggedInUser().id);
     this.directMessage.members.push(userId);
     this.directMessage.date = new Date();
   }
 
-  async createNewDmChannel() {
+
+  /**
+   * Creates a new DM channel.
+   */
+  private async createNewDmChannel(): Promise<void> {
     const newDm = await addDoc(this.directMessagesCollection, this.directMessage.toJSON());
     const newDmDoc = doc(this.directMessagesCollection, newDm.id);
     await updateDoc(newDmDoc, { id: newDm.id });
     this.channelService.currentDmChannel_ID = newDm.id;
   }
 
-  ngOnDestroy() {
-    this.unsubChannels();
-    this.unsubUsers();
+
+  /**
+   * Unsubscribes from the channels and users observables.
+   */
+  ngOnDestroy(): void {
+    if (this.unsubChannels) {
+      this.unsubChannels();
+    }
+
+    if (this.unsubUsers) {
+      this.unsubUsers();
+    }
   }
 }

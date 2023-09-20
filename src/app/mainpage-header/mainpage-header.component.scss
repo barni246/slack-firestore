@@ -61,7 +61,7 @@
         }
 
         .user-avatar {
-            height: 70px;
+            height: 65px;
             object-fit: contain;
             border-radius: 50%;
             border: 1px solid rgba(0, 0, 0, 0.904);
@@ -77,6 +77,29 @@
             }
         }
     }
+}
+
+.status-check {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 1;
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.status-online {
+    background-color: #92C83E;
+}
+
+.status-offline {
+    background-color: #686868;
+}
+
+.status-active {
+    background-color: #444DF2;
 }
 
 .cancel-hover {

@@ -1,8 +1,8 @@
 .channels-header {
-    height: 100px;
     width: 300px;
     padding: 0 25px;
-    margin-top: 20px;
+    margin-top: 30px;
+    margin-bottom: 20px;
 
     img {
         object-fit: contain;
@@ -163,4 +163,27 @@ mat-icon {
     object-fit: contain;
     border-radius: 50%;
     height: 45px;
+}
+
+.status-check {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 1;
+    height: 9px;
+    width: 9px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.status-online {
+    background-color: #92C83E;
+}
+
+.status-offline {
+    background-color: #686868;
+}
+
+.status-active {
+    background-color: #444DF2;
 }

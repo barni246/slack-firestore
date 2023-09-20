@@ -58,6 +58,11 @@
                     [class.channel-open]="channelService.inDirectMessage && accountService.getLoggedInUser().id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" src="{{ accountService.getLoggedInUser().avatarSrc }}">
+                        <div class="status-check"
+                            [class.status-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                            [class.status-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                            [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                        </div>
                     </div>
                     <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
                 </div>
@@ -67,6 +72,9 @@
                     [class.channel-open]="channelService.inDirectMessage && user.id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
+                        <div class="status-check" [class.status-online]="user.loggedIn && !user.isActive"
+                            [class.status-offline]="!user.loggedIn && !user.isActive"
+                            [class.status-active]="user.loggedIn && user.isActive"></div>
                     </div>
                     <span class="font-adjust user-name-wrap">{{ user.name }}</span>
                 </div>

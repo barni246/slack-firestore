@@ -13,8 +13,15 @@
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
             {{ accountService.getLoggedInUser().name }}
         </span>
-        <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
-            (click)="$event.stopPropagation(); toggleLogoutPopup()">
+        <div class="flex-center p-relative">
+            <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
+                (click)="$event.stopPropagation(); toggleLogoutPopup()">
+            <div class="status-check"
+                [class.status-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                [class.status-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+            </div>
+        </div>
         <mat-icon class="arrow-icon pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
