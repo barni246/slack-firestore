@@ -10,6 +10,13 @@
      animation-delay: 1.5s;
  }
 
+
+ .logo {
+    position: absolute;
+    left: 50px;
+    top: 50px;
+}
+
  
 
  .login-cont {
@@ -26,22 +33,27 @@
 
  .logo-img-cont {
      position: relative;
-     height: 150px;
+     height: 152px;
+     width: 580px;
 
      img {
-         width: 65%;
+         //width: 56%;
+         width: 238px;
          height: 100%;
          object-fit: cover;
          overflow: hidden;
          z-index: 10;
+        
      }
 
      .title {
          width: 0;
          height: 100%;
-         font-size: 68px;
+         font-size: 70px;
+         font-weight: 600;
          position: absolute;
-         left: 500px;
+         left: 440px;
+         margin-left: 25px;
          top: 0;
          z-index: 0;
          opacity: 0;
@@ -56,34 +68,34 @@
 
 
 
- .logo-img-cont-always {
-     position: absolute;
-     width: 250px;
-     left: 50px;
-     top: 50px;
-     display: flex;
+//  .logo-img-cont-always {
+//      position: absolute;
+//      width: 250px;
+//      left: 50px;
+//      top: 50px;
+//      display: flex;
 
-     img {
-         height: 70px;
-         width: 150px;
-         object-fit: cover;
-         position: relative;
-     }
+//      img {
+//          height: 70px;
+//          width: 150px;
+//          object-fit: cover;
+//          position: relative;
+//      }
 
-     .title {
-         font-size: 30px;
-         font-weight: 500;
-         position: absolute;
-         color: black;
-         top: 35%;
-         right: 0px;
-         display: flex;
-         align-items: center;
-         justify-content: flex-end;
+//      .title {
+//          font-size: 30px;
+//          font-weight: 500;
+//          position: absolute;
+//          color: black;
+//          top: 35%;
+//          right: 0px;
+//          display: flex;
+//          align-items: center;
+//          justify-content: flex-end;
 
-     }
+//      }
 
- }
+//  }
 
 
 
@@ -96,8 +108,8 @@
      animation: container-none 3000ms forwards;
 
      .intro-logo-title {
-         width: 600px;
-         height: 160px;
+         width: 625px;
+         height: 152px;
 
          animation: logo-title-animation 1900ms ease-in-out forwards;
          animation-delay: 0.5s;
@@ -157,7 +169,7 @@
      }
 
      100% {
-         transform: translateX(calc(-100vw + 475px)) translateY(calc(-100vh + 233px)) scale(0.465);
+         transform: translateX(calc(-100vw + 508px)) translateY(calc(-100vh + 225px)) scale(0.465);
          color: black;
      }
  }
@@ -185,7 +197,7 @@
      flex-direction: column;
      align-items: flex-end;
      gap: 24px;
-     font-size: 18px;
+     font-size: 17px;
 
      div {
          color: #797EF3;
@@ -211,30 +223,30 @@
 
 
  mat-card {
-     width: 550px;
-     height: 650px;
+     width: 480px;
+     height: 560px;
      border-radius: 32px;
  }
 
 
  .mat-card-cont {
-
      height: 100%;
      display: flex;
      flex-direction: column;
      align-items: center;
-     padding: 64px;
+     padding: 40px;
      box-sizing: border-box;
-     gap: 32px;
+     gap: 26px;
 
      .title {
          color: #444DF2;
-         font-size: 42px;
+         font-size: 40px;
+         margin-top: 10px;
      }
 
      .sub-title {
          text-align: center;
-         font-size: 16px;
+         font-size: 15px;
          font-weight: 200;
      }
  }
@@ -259,7 +271,7 @@
 
          .eye {
             position: absolute;
-            left: 380px;
+            left: 350px;
             top: 15px;
             width: 20px;
             height: 20px;
@@ -280,9 +292,9 @@
 
          input {
              outline: none;
-             height: 48px;
+             height: 42px;
              width: 340px;
-             font-size: 16px;
+             font-size: 15px;
              padding-left: 80px;
              border: unset;
              border-radius: 25px;
@@ -294,7 +306,9 @@
             input::placeholder {
                 color:gray ;
               }
-              
+              input:focus:hover {
+                border: 1px #444DF2 solid;
+            }  
               input:focus::placeholder {
                 color: transparent;
               }
@@ -358,9 +372,12 @@
 
 
  .google-login {
-     scale: 0.85;
+    border: 1px red solid;
+    height: 45px;
+    width: 100%;
+    padding-top: 8px;
      cursor: pointer;
-     border-radius: 35px;
+     border-radius: 25px;
      border: 1px transparent solid;
 
      &:hover {
@@ -372,6 +389,7 @@
  .btn-cont {
      display: flex;
      gap: 32px;
+     padding-top: 8px;
 
      .login-btn {
          padding: 10px 24px;
@@ -419,12 +437,12 @@
 
  footer {
     position: absolute;
-    bottom: 64px;
+    bottom: 48px;
     display: flex;
     gap: 32px;
     color: #797EF3;
     cursor: pointer;
-    font-size: 18px;
+    font-size: 16px;
     span {
         border: 1px solid transparent;
         cursor: pointer;

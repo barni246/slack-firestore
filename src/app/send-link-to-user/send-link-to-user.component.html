@@ -1,10 +1,10 @@
 <div class="send-email-cont">
 
-
-  <div class="logo-img-cont-always">
+  <img class="logo" src="./assets/img/logo.png">
+  <!-- <div class="logo-img-cont-always">
     <img src="./assets/img/logo-intro.png">
     <div class="title">DABubble</div>
-  </div>
+  </div> -->
   
   <mat-card [class.send-email-opacity]="isSent">
     <div class="send-link">
@@ -19,7 +19,7 @@
         
         <div [style.display]="isEmailExist ? 'none' : 'flex'">
           <div [style.display]="emailInput.touched ? (isEmailValid ? 'none' : 'flex') : 'none'"
-            [class.warning-invalid]="!isEmailValid">*Diese E-Mail-Adresse ist leider ungültig.</div>
+            [class.warning-invalid]="isEmailValid && email !=''">*Diese E-Mail-Adresse ist leider ungültig.</div>
         </div>
 
         <div [style.display]="isEmailExist ? 'none' : 'flex'">
