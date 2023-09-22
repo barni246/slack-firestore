@@ -5,6 +5,7 @@ import { User } from 'src/models/user.class';
 import { Router } from '@angular/router';
 import { ChannelServiceService } from '../channel-service.service';
 import { Channel } from 'src/models/channel.class';
+import { ChatServiceService } from '../chat-service.service';
 
 @Component({
   selector: 'app-mainpage-header',
@@ -26,15 +27,28 @@ export class MainpageHeaderComponent {
   isSidenavOpen: boolean = true;
   user: User;
   isUserEmail: boolean;
-  search:string;
+  search: string;
+  userList: any[] = [];
+  channelList: any[] = [];
+  list: any = [];
 
   constructor(
     public accountService: AccountServiceService,
     private channelService: ChannelServiceService,
     private firestore: Firestore,
+    private chatService: ChatServiceService,
     private router: Router) {
   }
 
+  ngOnInit() {
+    this.chatService.userList$.subscribe((users) => {
+      this.userList = users;
+    });
+
+    this.chatService.channelList$.subscribe((channels) => {
+      this.channelList = channels;
+    });
+  }
 
   /**
    * Closes the channels sidenav.
@@ -128,49 +142,47 @@ export class MainpageHeaderComponent {
   }
 
 
+
   async generalSearch() {
-    const searchValue = this.search?.toLowerCase(); // Suchwert in Kleinbuchstaben umwandeln
-  
-    // Überprüfen, ob ein Suchwert vorhanden ist
+    const searchValue = this.search?.toLowerCase();
+
+    const collRefUsers = collection(this.firestore, "users");
+    const querySnapshotUsers = await getDocs(collRefUsers);
+
+    querySnapshotUsers.forEach((queryDocSnapshotUsers) => {
+      const userData = queryDocSnapshotUsers.data() as User;
+      this.list.push({ type: "user", data: userData });
+    });
+
+    const collRefChannels = collection(this.firestore, "channels");
+    const querySnapshotChannels = await getDocs(collRefChannels);
+
+    querySnapshotChannels.forEach((queryDocSnapshotChannels) => {
+      const channelData = queryDocSnapshotChannels.data() as Channel;
+      this.list.push({ type: "channel", data: channelData });
+    });
+    console.log('this.list', this.list);
+
     if (searchValue) {
-      // Suchergebnisse für Benutzer
-      const collRefUsers = collection(this.firestore, "users");
-      const querySnapshotUsers = await getDocs(collRefUsers);
-  
-      querySnapshotUsers.forEach((queryDocSnapshotUsers) => {
-        const userData = queryDocSnapshotUsers.data() as User;
-        const userName = userData.name.toLowerCase();
-  
-        // Aufteilen des Namens in Vorname und Nachname
-        const nameParts = userName.split(" ");
-        const firstName = nameParts[0];
-        const lastName = nameParts.slice(1).join(" ");
-  
-        // Überprüfen, ob der Suchwert am Anfang des Vornamens oder des Nachnamens vorkommt
-        if (firstName.startsWith(searchValue) || lastName.startsWith(searchValue)) {
-          console.log(userData.name);
+      const searchResults = this.list.filter(item => {
+        if (item.type === "user") {
+          const userName = item.data.name.toLowerCase();
+          const nameParts = userName.split(" ");
+          const firstName = nameParts[0];
+          const lastName = nameParts.slice(1).join(" ");
+          return firstName.startsWith(searchValue) || lastName.startsWith(searchValue);
+        } else if (item.type === "channel") {
+          const channelName = item.data.name.toLowerCase();
+          return channelName.startsWith(searchValue);
         }
       });
-  
-      // Suchergebnisse für Kanalnamen
-      const collRefChannels = collection(this.firestore, "channels");
-      const querySnapshotChannels = await getDocs(collRefChannels);
-  
-      querySnapshotChannels.forEach((queryDocSnapshotChannels) => {
-        const channelData = queryDocSnapshotChannels.data() as Channel;
-        const channelName = channelData.name.toLowerCase();
-  
-        // Überprüfen, ob der Suchwert am Anfang des Kanalnamens vorkommt
-        if (channelName.startsWith(searchValue)) {
-          console.log('#',channelData.name);
-        }
-      });
+
+      console.log("Suchergebnisse:", searchResults);
     } else {
-      // Wenn kein Suchwert vorhanden ist, kannst du hier geeignete Maßnahmen ergreifen oder einfach nichts tun.
       console.log("Kein Suchwert vorhanden.");
     }
   }
-  
+
 
   /**
    * Checks if the introduction is shown and sets its status to false.

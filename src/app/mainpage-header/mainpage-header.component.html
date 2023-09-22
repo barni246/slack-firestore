@@ -5,11 +5,17 @@
 
     <div class="search-container flex-center">
         <div class="search-field d-flex ai-center">
-            <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()" placeholder="Code learning durchsuchen">
+          
+         
+                <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
+                placeholder="Code learning durchsuchen">
             <img class="pointer" src="assets/img/icons/loupe.png">
+              
         </div>
     </div>
 
+
+    
     <div class="profile-container d-flex ai-center j-end p-relative">
         <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">

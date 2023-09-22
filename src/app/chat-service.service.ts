@@ -1,7 +1,8 @@
-import { ElementRef, Injectable, ViewChild } from '@angular/core';
+import { ElementRef, Injectable, ViewChild, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { EmojiEvent, Emoji, EmojiData } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { Thread } from 'src/models/thread.class';
+import { Firestore, collection, getDocs } from '@angular/fire/firestore';
 
 @Injectable({
   providedIn: 'root'
@@ -11,10 +12,29 @@ export class ChatServiceService {
   serviceThread:any;
   ownerData:any;
  
+  firestore: Firestore = inject(Firestore);
+  private userListSubject = new BehaviorSubject<any[]>([]);
+  private channelListSubject = new BehaviorSubject<any[]>([]);
 
-  constructor() { }
+  userList$ = this.userListSubject.asObservable();
+  channelList$ = this.channelListSubject.asObservable();
 
+  constructor() {
+    this.loadUsers();
+    this.loadChannels();
+  }
 
+  private async loadUsers() {
+    const userDocs = await getDocs(collection(this.firestore, "users"));
+    const users = userDocs.docs.map((doc) => doc.data());
+    this.userListSubject.next(users);
+  }
+
+  private async loadChannels() {
+    const channelDocs = await getDocs(collection(this.firestore, "channels"));
+    const channels = channelDocs.docs.map((doc) => doc.data());
+    this.channelListSubject.next(channels);
+  }
 
    insertEmoji(event: EmojiEvent) {
    

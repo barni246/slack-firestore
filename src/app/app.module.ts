@@ -43,6 +43,7 @@ import { DialogChannelMembersComponent } from './dialog-channel-members/dialog-c
 import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-profile.component';
 import { ImprintComponent } from './imprint/imprint.component';
+import {MatListModule} from '@angular/material/list';
 
 
 @NgModule({
@@ -84,6 +85,7 @@ import { ImprintComponent } from './imprint/imprint.component';
     ReactiveFormsModule,
     PickerComponent,
     EmojiComponent,
+    MatListModule,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),
