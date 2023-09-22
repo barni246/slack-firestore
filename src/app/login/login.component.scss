@@ -17,7 +17,7 @@
     top: 50px;
 }
 
- 
+
 
  .login-cont {
      width: 100vw;
@@ -371,20 +371,35 @@
  }
 
 
- .google-login {
-    border: 1px red solid;
+ .login-with-google {
+    background-color: #ECEEFE;
     height: 45px;
     width: 100%;
-    padding-top: 8px;
-     cursor: pointer;
-     border-radius: 25px;
-     border: 1px transparent solid;
+    border-radius: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid transparent;
+    img {
+        width: 35px;
+        height: 35px;
+        object-fit: contain;
+    }
+    span {
+        color: #444DF2;
+        font-size: 15px;
+    }
 
-     &:hover {
-         border: 1px #444DF2 solid;
-     }
+    &:hover {
+        border: 1px solid gray;
 
- }
+    }
+
+    &:hover:focus {
+        border: 1px solid #444DF2; 
+    }
+}
 
  .btn-cont {
      display: flex;

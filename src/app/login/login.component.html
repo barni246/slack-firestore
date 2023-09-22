@@ -69,8 +69,11 @@
                 <div class="oder-text">ODER</div>
                 <div class="underline"></div>
             </div>
-
-            <img class="google-login" src="./assets/img/google-login.png" [routerLink]="'/login-google'">
+           
+            <div class="login-with-google pointer" [routerLink]="'/login-google'">
+                  <img src="./assets/img/Google.png">
+                  <span>Anmelden mit Google</span>
+            </div>
 
             <div class="btn-cont">
                 <button (click)="login()" [disabled]="!isEmailExist || !isPasswordExist" type="submit"
