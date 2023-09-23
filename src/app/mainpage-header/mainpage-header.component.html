@@ -1,21 +1,33 @@
-<div class="main-page-header d-flex ai-center">
-    <div class="logo-container flex-center">
+<div class="main-page-header d-flex ai-center j-between">
+    <div class="logo-container ">
         <img class="pointer" src="assets/img/logo/logo_&_name.png" (click)="closeAllChats()">
     </div>
 
-    <div class="search-container flex-center">
-        <div class="search-field d-flex ai-center">
-          
-         
-                <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
-                placeholder="Code learning durchsuchen">
-            <img class="pointer" src="assets/img/icons/loupe.png">
-              
+
+    <div class="search-main-container">
+        <div class="search-wrapper">
+            <div class="search-container pointer">
+                <div class="search-field d-flex ai-center j-between" #searchFieldContainer>
+                    <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
+                        placeholder="Code learning durchsuchen" autocomplete="off">
+                    <img src="assets/img/icons/loupe.png">
+                </div>
+                <div class="result-container">
+                    <div class="result-search pointer">
+                            <div class="item" *ngFor="let user of searchResultsName">{{ user.data.name }} <div [class.online]="user.data.loggedIn &&
+                                !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
+                                [class.offline]="!user.data.loggedIn &&
+                                !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"></div></div>
+
+                        <div class="item" *ngFor="let user of searchResultsEmail">{{ user.data.email }}</div>
+                        <div class="item" *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
 
-    
     <div class="profile-container d-flex ai-center j-end p-relative">
         <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">

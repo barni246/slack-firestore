@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Output, Renderer2, ViewChild } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
@@ -31,12 +31,20 @@ export class MainpageHeaderComponent {
   userList: any[] = [];
   channelList: any[] = [];
   list: any = [];
+  searchResults: any = [];
+  searchValue: string;
+  searchResultsName: any = [];
+  searchResultsEmail: any = [];
+  searchResultsChannel: any = [];
+
+  @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
   constructor(
     public accountService: AccountServiceService,
     private channelService: ChannelServiceService,
     private firestore: Firestore,
     private chatService: ChatServiceService,
+    private renderer: Renderer2,
     private router: Router) {
   }
 
@@ -142,9 +150,10 @@ export class MainpageHeaderComponent {
   }
 
 
-
   async generalSearch() {
-    const searchValue = this.search?.toLowerCase();
+    this.clearSearchResults();
+    this.list = [];
+    this.searchValue = this.search?.toLowerCase();
 
     const collRefUsers = collection(this.firestore, "users");
     const querySnapshotUsers = await getDocs(collRefUsers);
@@ -163,23 +172,82 @@ export class MainpageHeaderComponent {
     });
     console.log('this.list', this.list);
 
-    if (searchValue) {
-      const searchResults = this.list.filter(item => {
-        if (item.type === "user") {
-          const userName = item.data.name.toLowerCase();
-          const nameParts = userName.split(" ");
-          const firstName = nameParts[0];
-          const lastName = nameParts.slice(1).join(" ");
-          return firstName.startsWith(searchValue) || lastName.startsWith(searchValue);
-        } else if (item.type === "channel") {
-          const channelName = item.data.name.toLowerCase();
-          return channelName.startsWith(searchValue);
-        }
-      });
+    if (this.searchValue) {
+      this.updateSearchResults();
 
-      console.log("Suchergebnisse:", searchResults);
+      if (this.searchResultsName.length > 0 || this.searchResultsEmail.length > 0 || this.searchResultsChannel.length > 0) {
+        this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
+      } else {
+        this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
+      }
+
+      console.log("Suchergebnisse (Namen):", this.searchResultsName);
+      console.log("Suchergebnisse (E-Mails):", this.searchResultsEmail);
+      console.log("Suchergebnisse (Kanalnamen):", this.searchResultsChannel);
     } else {
+      this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
       console.log("Kein Suchwert vorhanden.");
+    }
+  }
+
+
+  clearSearchResults() {
+    this.searchResultsName = [];
+    this.searchResultsEmail = [];
+    this.searchResultsChannel = [];
+  }
+
+
+  updateSearchResults() {
+    this.searchResultsName = this.list.filter(item => {
+      if (item.type === "user") {
+        const userName = item.data.name.toLowerCase();
+        const nameParts = userName.split(" ");
+        const firstName = nameParts[0];
+        // const lastName = nameParts.slice(1).join(" ");
+        return (
+          firstName.startsWith(this.searchValue) // ||
+          // lastName.startsWith(searchValue)
+        );
+      }
+    });
+
+    this.searchResultsEmail = this.list.filter(item => {
+      if (item.type === "user") {
+        const userEmail = item.data.email.toLowerCase();
+        const userEmailArray = userEmail.split(" ");
+        const userEmailFirstLetter = userEmailArray[0];
+        return (
+          userEmailFirstLetter.startsWith(this.searchValue) ||
+          item.data.email.startsWith(this.searchValue)
+        );
+      }
+    });
+
+    this.searchResultsChannel = this.list.filter(item => {
+      if (item.type === "channel") {
+        const channel = item.data.name.toLowerCase();
+        const channelArray = channel.split(" ");
+        const channelFirstLetter = channelArray[0];
+        return (
+          channelFirstLetter.startsWith(this.searchValue)
+        );
+      }
+    });
+  }
+
+
+  /**
+   * If the click occurs outside of the
+   * searchFieldContainer element, it clears the search 
+   * input field and triggers the generalSearch function.
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.searchFieldContainer.nativeElement &&
+      !this.searchFieldContainer.nativeElement.contains(event.target as Node)) {
+      this.search = '';
+      this.generalSearch();
     }
   }
 
