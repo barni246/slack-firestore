@@ -27,7 +27,7 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('this.accountService.usersArray: ', this.accountService.usersArray);
+   // console.log('this.accountService.usersArray: ', this.accountService.usersArray);
   }
 
   checkIntro() {

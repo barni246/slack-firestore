@@ -35,7 +35,7 @@ export class MainpageHeaderComponent {
   userList: any[] = [];
   channelList: any[] = [];
   list: any = [];
-  status:string;
+  status: string;
   searchValue: string;
   searchResultsName: any = [];
   searchResultsEmail: any = [];
@@ -52,7 +52,7 @@ export class MainpageHeaderComponent {
   }
 
   ngOnInit() {
-   this.chatService.userList$.subscribe((users) => {
+    this.chatService.userList$.subscribe((users) => {
       this.userList = users;
     });
 
@@ -158,33 +158,49 @@ export class MainpageHeaderComponent {
     this.clearSearchResults();
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
+    await this.fetchUserDataAndChannelData();
+    if (this.searchValue) {
+      this.updateSearchResults();
+      this.addSearchFieldStyles();
+    } else {
+      this.removeSearchFieldStyles();
+    }
+  }
+
+
+  async fetchUserDataAndChannelData() {
+    await this.fetchUserData();
+    await this.fetchChannelData();
+  }
+
+
+  async fetchUserData() {
     const collRefUsers = collection(this.firestore, "users");
     const querySnapshotUsers = await getDocs(collRefUsers);
     querySnapshotUsers.forEach((queryDocSnapshotUsers) => {
       const userData = queryDocSnapshotUsers.data() as User;
       this.list.push({ type: "user", data: userData });
     });
+  }
+
+
+  async fetchChannelData() {
     const collRefChannels = collection(this.firestore, "channels");
     const querySnapshotChannels = await getDocs(collRefChannels);
     querySnapshotChannels.forEach((queryDocSnapshotChannels) => {
       const channelData = queryDocSnapshotChannels.data() as Channel;
       this.list.push({ type: "channel", data: channelData });
     });
-   // console.log('this.list', this.list);
-    if (this.searchValue) {
-      this.updateSearchResults();
-      if (this.searchResultsName.length > 0 || this.searchResultsEmail.length > 0 || this.searchResultsChannel.length > 0) {
-        this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
-      } else {
-        this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
-      }
-      //console.log("Suchergebnisse (Namen):", this.searchResultsName);
-      //console.log("Suchergebnisse (E-Mails):", this.searchResultsEmail);
-      //console.log("Suchergebnisse (Kanalnamen):", this.searchResultsChannel);
-    } else {
-      this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
-     // console.log("Kein Suchwert vorhanden.");
-    }
+  }
+
+
+  addSearchFieldStyles() {
+    this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
+  }
+
+
+  removeSearchFieldStyles() {
+    this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
   }
 
 
@@ -196,21 +212,33 @@ export class MainpageHeaderComponent {
 
 
   updateSearchResults() {
-    this.searchResultsName = this.list.filter(item => {
-      if (item.type === "user") {
-        const userName = item.data.name.toLowerCase();
-        const nameParts = userName.split(" ");
-        const firstName = nameParts[0];
-        const lastName = nameParts.slice(1).join(" ");
-        return (
-          firstName.startsWith(this.searchValue)||
-          lastName.startsWith(this.searchValue)
-        );
-      }
-    });
+    this.searchResultsName = this.filterByName();
+    this.searchResultsEmail = this.filterByEmail();
+    this.searchResultsChannel = this.filterByChannel();
+  }
 
-    this.searchResultsEmail = this.list.filter(item => {
-      if (item.type === "user") {
+
+  filterByName() {
+    return this.list
+      .filter(item => item.type === "user")
+      .filter(item => {
+        const userName = item.data.name.toLowerCase();
+        const searchValue = this.searchValue.toLowerCase();
+        const nameParts = userName.split(" ");
+        const firstName = nameParts[0].toLowerCase();
+        const lastName = nameParts[1].toLowerCase();
+        if (firstName.startsWith(searchValue) || lastName.startsWith(searchValue)) {
+          return true;
+        }
+        return userName.startsWith(searchValue);
+      });
+  }
+
+
+  filterByEmail() {
+    return this.list
+      .filter(item => item.type === "user")
+      .filter(item => {
         const userEmail = item.data.email.toLowerCase();
         const userEmailArray = userEmail.split(" ");
         const userEmailFirstLetter = userEmailArray[0];
@@ -218,21 +246,25 @@ export class MainpageHeaderComponent {
           userEmailFirstLetter.startsWith(this.searchValue) ||
           item.data.email.startsWith(this.searchValue)
         );
-      }
-    });
+      });
+  }
 
-    this.searchResultsChannel = this.list.filter(item => {
-      if (item.type === "channel") {
+
+  filterByChannel() {
+    return this.list
+      .filter(item => item.type === "channel")
+      .filter(item => {
         const channel = item.data.name.toLowerCase();
         const channelArray = channel.split(" ");
         const channelFirstLetter = channelArray[0];
+        if (channelFirstLetter.startsWith(this.searchValue)) {
+          return true;
+        }
         return (
-          channelFirstLetter.startsWith(this.searchValue)
+          channel.startsWith(this.searchValue)
         );
-      }
-    });
+      });
   }
-
 
 
   /**
@@ -258,11 +290,11 @@ export class MainpageHeaderComponent {
   }
 
   getStatusUser() {
-    if(this.accountService.loggedInUser.loggedIn) {
-     this.status = 'Online';
-    }else if(this.accountService.loggedInUser.isActive) {
+    if (this.accountService.loggedInUser.loggedIn) {
+      this.status = 'Online';
+    } else if (this.accountService.loggedInUser.isActive) {
       this.status = 'Active';
-    }else {
+    } else {
       this.status = 'Offline';
     }
   }
