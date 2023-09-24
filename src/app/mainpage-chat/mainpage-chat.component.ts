@@ -298,6 +298,20 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   }
 
+  openDialogEmojisChat(thread:any,index:any) {
+    this.chatService.serviceThread = thread;
+    console.log(thread, index);
+    
+    const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
+
+  handleDivClick(event: MouseEvent) {
+    const clickedDivId = (event.target as HTMLElement).id;
+    console.log('Geklicktes Div-ID:', clickedDivId);
+    const clickedDivClass = (event.target as HTMLElement).classList;
+    console.log('Geklickte Div-Klasse:', clickedDivClass);
+  }
+
   insertEmoji(event: EmojiEvent) {
     // this.chatService.insertEmoji(event);
   }

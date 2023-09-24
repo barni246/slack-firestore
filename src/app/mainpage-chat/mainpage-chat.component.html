@@ -57,7 +57,8 @@
                         maxlength="1500">
                         {{ loadedMessageContent }}
                     </textarea>
-                    <div class="btn-container btn-container-extra">
+                    <div (click)="handleDivClick($event)" class="btn-container btn-container-extra">
+                        <button (click)="openDialogEmojisChat(thread,i)">Emojis</button>
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-medium"
                             (click)="editMessage(thread.id, i)">Speichern</button>
