@@ -71,12 +71,12 @@
                 <div (click)="openDirectMessage(user)" class="d-flex ai-center friend-box pointer"
                     [class.channel-open]="channelService.inDirectMessage && user.id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
-                        <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
+                        <img   class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
                         <div class="status-check" [class.status-online]="user.loggedIn && !user.isActive"
                             [class.status-offline]="!user.loggedIn && !user.isActive"
                             [class.status-active]="user.loggedIn && user.isActive"></div>
                     </div>
-                    <span class="font-adjust user-name-wrap">{{ user.name }}</span>
+                    <span  class="font-adjust user-name-wrap">{{ user.name }}</span>
                 </div>
             </div>
         </div>

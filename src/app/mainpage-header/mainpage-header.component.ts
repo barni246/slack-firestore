@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Output, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, inject, Output, Renderer2, ViewChild } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
@@ -6,6 +6,10 @@ import { Router } from '@angular/router';
 import { ChannelServiceService } from '../channel-service.service';
 import { Channel } from 'src/models/channel.class';
 import { ChatServiceService } from '../chat-service.service';
+import { MainpageChannelsComponent } from '../mainpage-channels/mainpage-channels.component';
+import { AppComponent } from '../app.component';
+import { AppModule } from '../app.module';
+
 
 @Component({
   selector: 'app-mainpage-header',
@@ -31,7 +35,7 @@ export class MainpageHeaderComponent {
   userList: any[] = [];
   channelList: any[] = [];
   list: any = [];
-  searchResults: any = [];
+  status:string;
   searchValue: string;
   searchResultsName: any = [];
   searchResultsEmail: any = [];
@@ -44,18 +48,18 @@ export class MainpageHeaderComponent {
     private channelService: ChannelServiceService,
     private firestore: Firestore,
     private chatService: ChatServiceService,
-    private renderer: Renderer2,
     private router: Router) {
   }
 
   ngOnInit() {
-    this.chatService.userList$.subscribe((users) => {
+   this.chatService.userList$.subscribe((users) => {
       this.userList = users;
     });
 
     this.chatService.channelList$.subscribe((channels) => {
       this.channelList = channels;
     });
+    this.getStatusUser();
   }
 
   /**
@@ -154,39 +158,32 @@ export class MainpageHeaderComponent {
     this.clearSearchResults();
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
-
     const collRefUsers = collection(this.firestore, "users");
     const querySnapshotUsers = await getDocs(collRefUsers);
-
     querySnapshotUsers.forEach((queryDocSnapshotUsers) => {
       const userData = queryDocSnapshotUsers.data() as User;
       this.list.push({ type: "user", data: userData });
     });
-
     const collRefChannels = collection(this.firestore, "channels");
     const querySnapshotChannels = await getDocs(collRefChannels);
-
     querySnapshotChannels.forEach((queryDocSnapshotChannels) => {
       const channelData = queryDocSnapshotChannels.data() as Channel;
       this.list.push({ type: "channel", data: channelData });
     });
-    console.log('this.list', this.list);
-
+   // console.log('this.list', this.list);
     if (this.searchValue) {
       this.updateSearchResults();
-
       if (this.searchResultsName.length > 0 || this.searchResultsEmail.length > 0 || this.searchResultsChannel.length > 0) {
         this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
       } else {
         this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
       }
-
-      console.log("Suchergebnisse (Namen):", this.searchResultsName);
-      console.log("Suchergebnisse (E-Mails):", this.searchResultsEmail);
-      console.log("Suchergebnisse (Kanalnamen):", this.searchResultsChannel);
+      //console.log("Suchergebnisse (Namen):", this.searchResultsName);
+      //console.log("Suchergebnisse (E-Mails):", this.searchResultsEmail);
+      //console.log("Suchergebnisse (Kanalnamen):", this.searchResultsChannel);
     } else {
       this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
-      console.log("Kein Suchwert vorhanden.");
+     // console.log("Kein Suchwert vorhanden.");
     }
   }
 
@@ -204,10 +201,10 @@ export class MainpageHeaderComponent {
         const userName = item.data.name.toLowerCase();
         const nameParts = userName.split(" ");
         const firstName = nameParts[0];
-        // const lastName = nameParts.slice(1).join(" ");
+        const lastName = nameParts.slice(1).join(" ");
         return (
-          firstName.startsWith(this.searchValue) // ||
-          // lastName.startsWith(searchValue)
+          firstName.startsWith(this.searchValue)||
+          lastName.startsWith(this.searchValue)
         );
       }
     });
@@ -237,6 +234,7 @@ export class MainpageHeaderComponent {
   }
 
 
+
   /**
    * If the click occurs outside of the
    * searchFieldContainer element, it clears the search 
@@ -257,5 +255,15 @@ export class MainpageHeaderComponent {
    */
   checkIntro(): void {
     this.accountService.isIntro = false;
+  }
+
+  getStatusUser() {
+    if(this.accountService.loggedInUser.loggedIn) {
+     this.status = 'Online';
+    }else if(this.accountService.loggedInUser.isActive) {
+      this.status = 'Active';
+    }else {
+      this.status = 'Offline';
+    }
   }
 }

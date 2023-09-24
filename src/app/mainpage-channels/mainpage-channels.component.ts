@@ -7,6 +7,8 @@ import { ChannelServiceService } from '../channel-service.service';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { User } from 'src/models/user.class';
 import { Channel } from 'src/models/channel.class';
+import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
+import { ChatServiceService } from '../chat-service.service';
 
 @Component({
   selector: 'app-mainpage-channels',
@@ -37,7 +39,9 @@ export class MainpageChannelsComponent {
   constructor(
     public accountService: AccountServiceService,
     public channelService: ChannelServiceService,
+    public chatService: ChatServiceService,
     public dialog: MatDialog) {
+     
 
     this.getAllChannels();
     this.getAllUsers();
@@ -212,4 +216,12 @@ export class MainpageChannelsComponent {
       this.unsubUsers();
     }
   }
+
+
+  openDialogThread(thread: any) {
+    this.chatService.ownerData = thread;
+     console.log('thread',thread);
+     
+     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+   }
 }

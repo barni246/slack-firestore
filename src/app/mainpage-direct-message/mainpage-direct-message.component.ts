@@ -10,6 +10,7 @@ import { Subscription } from 'rxjs';
 import { Unsubscribe } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
+import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 
 @Component({
   selector: 'app-mainpage-direct-message',
@@ -234,16 +235,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialog() {
-    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-  }
-
-
-  openDialogThread(thread) {
-
-  }
-
-
+  
   closeEdit() {
     this.inEditMessage = null;
   }
@@ -284,5 +276,21 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     if (this.unsubThreads) {
       this.unsubThreads();
     }
+  }
+
+
+  openDialogEmojis() {
+    this.chatService.serviceThread = this.directMessage;
+    event.preventDefault();
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
+
+
+  openDialogDm(thread: any) {  // hier funktioniert es nicht! nur bei mir und ohne e-mail
+    console.log('openDialogDm(thread: any)');
+    
+   this.chatService.ownerData = thread;
+    console.log('dialig direct message ',thread);
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 }

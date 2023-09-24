@@ -20,13 +20,13 @@
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
             [class.hover-main-thread]="inEditMessage === i" (mouseenter)="hoveredThreadId = i"
             (mouseleave)="hoveredThreadId = null">
-            <img (click)="openDialogThread(thread)" class="thread-avatar pointer"
+            <img (click)="openDialogDm(thread)" class="thread-avatar pointer"
                 [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                    <span class="thread-creator">{{ thread.ownerName }}</span>
+                    <span (click)="openDialogDm(thread)" class="thread-creator">{{ thread.ownerName }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                         {{ getFormattedTime(thread.date) }}
@@ -81,8 +81,9 @@
             </span>
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
-            <!-- hallo barnabas der nachfolgende span ist dein emoji-button :)  -->
-            <span (click)="openDialog()"
+            <!-- hallo barnabas der nachfolgende span ist dein emoji-button :),
+                Hallo Tim, danke aber 'content' ist undefined!  -->
+            <span (click)="openDialogEmojis()"
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 sentiment_satisfied
             </span>

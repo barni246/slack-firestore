@@ -1,5 +1,5 @@
 .user-profile-container-wrapper {
-    width: 300px;
+    width: 330px;
     position: relative;
 
     .profile-text {
@@ -58,17 +58,41 @@
         margin-bottom: 16px;
     }
 
-    .active-container {
+    .status-container {
         display: flex;
         align-items: center;
         gap: 16px;
         color: #92C83E;
         margin-bottom: 32px;
 
+        .status {
+            font-size: 16px;
+        }
 
         img {
             width: 16px;
             height: 16px;
+        }
+
+        .online {
+            width: 15px;
+            height: 15px;
+            border-radius: 100%;
+            background-color: #92C83E;
+        }
+
+        .offline {
+            width: 15px;
+            height: 15px;
+            border-radius: 100%;
+            background-color: #686868;
+        }
+
+        .active {
+            width: 15px;
+            height: 15px;
+            border-radius: 100%;
+            background-color: #444DF2;
         }
     }
 
@@ -86,7 +110,7 @@
 
 
     .user-email {
-        font-size: 12px;
+        font-size: 15px;
         margin-left: 41px;
         color: #444DF2;
         margin-bottom: 32px;

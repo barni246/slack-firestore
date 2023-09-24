@@ -9,7 +9,7 @@ import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 })
 export class DialogEmojisComponent {
 
-  content;
+ content;
 
   constructor(public chatService: ChatServiceService) { }
 

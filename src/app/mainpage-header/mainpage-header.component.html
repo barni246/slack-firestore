@@ -14,11 +14,12 @@
                 </div>
                 <div class="result-container">
                     <div class="result-search pointer">
-                            <div class="item" *ngFor="let user of searchResultsName">{{ user.data.name }} <div [class.online]="user.data.loggedIn &&
-                                !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
-                                [class.offline]="!user.data.loggedIn &&
-                                !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"></div></div>
-
+                        <div class="item" *ngFor="let user of searchResultsName">{{ user.data.name }}
+                            <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
+                                [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
+                                [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
+                            </div>
+                        </div>
                         <div class="item" *ngFor="let user of searchResultsEmail">{{ user.data.email }}</div>
                         <div class="item" *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
                     </div>
@@ -31,8 +32,8 @@
     <div class="profile-container d-flex ai-center j-end p-relative">
         <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
-            {{ accountService.getLoggedInUser().name }}
-        </span>
+           <span class="your-name">{{ accountService.getLoggedInUser().name }}</span>
+        </span> 
         <div class="flex-center p-relative">
             <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
                 (click)="$event.stopPropagation(); toggleLogoutPopup()">
@@ -64,8 +65,16 @@
                     <a class="pointer" (click)="toggleEditProfile()">Bearbeiten</a>
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-30">
-                    <img class="online-dot" src="assets/img/icons/online.png">
-                    <span class="online-text">Aktiv</span>
+
+                    <div class="status-container">
+                        <div [class.online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                            [class.offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                            [class.active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                           
+                        </div>
+                         <div class="status">{{ status }}</div> 
+                    </div>
+                  
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex w-100 g-20 mt-40">
                     <img src="assets/img/icons/email.png">

@@ -12,9 +12,13 @@
 
         <span class="user-name">{{ this.chatService.ownerData.ownerName }}</span>
 
-        <div class="active-container">
-            <img class="online-dot" src="assets/img/icons/online.png">
-            <span class="online-text">Aktiv</span>
+        <div class="status-container">
+            <div [class.online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                [class.offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                [class.active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+               
+            </div>
+             <span class="status">{{ status }}</span> 
         </div>
 
         <div class="email-icon-text-container">
