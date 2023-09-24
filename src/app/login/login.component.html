@@ -2,8 +2,6 @@
 
 
     <div [style.display]="!isIntro ? 'flex' : 'none' " >
-        <!-- <img src="./assets/img/logo-intro.png">
-        <div class="title">DABubble</div> -->
         <img class="logo" src="./assets/img/logo.png">
     </div>
 
@@ -11,6 +9,8 @@
         <span> Neu bei DABubble?</span>
         <div (click)="checkIntro()" [routerLink]="'/account'">Konto erstellen</div>
     </div>
+
+
 
     <div style="position: absolute;">
         <div style="position: relative; width: 100vw; height: 100vh;">

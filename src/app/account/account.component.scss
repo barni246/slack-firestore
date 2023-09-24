@@ -86,16 +86,16 @@ mat-card {
         border-radius: 100%;
     }
 
-   
+
     .mat-mdc-button {
         width: 70px;
         height: 70px;
         border-radius: 100%;
     }
 
-.mat-mdc-button:not(:disabled):hover {
-    color: #444DF2;
-}
+    .mat-mdc-button:not(:disabled):hover {
+        color: #444DF2;
+    }
 }
 
 
@@ -145,9 +145,9 @@ form {
     flex-direction: column;
     align-items: center;
     gap: 32px;
-   
 
-   
+
+
     .email-cont,
     .password-cont,
     .name-cont {
@@ -166,9 +166,9 @@ form {
             cursor: pointer;
             opacity: 0.6;
         }
-    
+
         input {
-    
+
             outline: none;
             height: 42px;
             font-size: 15px;
@@ -176,27 +176,28 @@ form {
             border: unset;
             border-radius: 25px;
             background-color: #ECEEFE;
-             width: 330px;
+            width: 330px;
             border: 1px transparent solid;
             cursor: pointer;
         }
-    
+
         input:hover {
             border: 1px gray solid;
         }
 
         input::placeholder {
-            color:gray ;
-          }
+            color: gray;
+        }
+
         input:focus:hover {
             border: 1px #444DF2 solid;
         }
 
-          
-          input:focus::placeholder {
+
+        input:focus::placeholder {
             color: transparent;
-          }
-    
+        }
+
         img {
             position: absolute;
             width: 15px;
@@ -205,7 +206,7 @@ form {
             left: 35px;
             top: 18px;
         }
-    
+
         .warning {
             display: block !important;
             position: absolute;
@@ -218,7 +219,7 @@ form {
 
 
 
-   
+
 }
 
 
@@ -249,6 +250,7 @@ mat-checkbox {
 .mat-mdc-checkbox label {
     cursor: default !important;
 }
+
 .account-btn {
     padding: 10px 24px;
     font-size: 18px;
@@ -287,6 +289,7 @@ footer {
     color: #797EF3;
     cursor: pointer;
     font-size: 16px;
+
     span {
         border: 1px solid transparent;
         cursor: pointer;
@@ -299,4 +302,31 @@ footer {
             transition: all 225ms ease-in-out;
         }
     }
+}
+
+@media screen and (max-width: 1200px) {
+    mat-card {
+        scale: 0.8;
+    }
+
+    .logo {
+        scale: 0.8;
+    }
+
+    footer {
+        font-size: 14px;
+
+    }
+}
+
+@media screen and (max-width: 800px) {
+
+    .logo {
+        top: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-left: -25px;
+    }
+
+
 }
