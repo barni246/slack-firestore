@@ -45,6 +45,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   inEditMessage: number | null = null;
 
   loadedMessageContent: string;
+  event: EmojiEvent
 
   constructor(
     public dialog: MatDialog,
@@ -177,13 +178,11 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.threads[i].editMessageContent = docSnapshot.data()['content'];
     }
   }
-
   async editMessage(threadId: any, i: number) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
-
     await updateDoc(threadDocRef, {
-      content: this.threads[i].editMessageContent
+      content: this.threads[i].editMessageContent 
     });
 
     this.inEditMessage = null;
@@ -289,21 +288,21 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialogEmojis() {
+  openDialogEmojis() {  // Textarea für channel und hier wird emojis ins chat eingefügt
     this.chatService.serviceThread = this.message;
     event.preventDefault();
-
     const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
    // dialog.componentInstance.content = this.message;
 
   }
+ 
 
-  openDialogEmojisChat(thread:any,index:any) {
-    this.chatService.serviceThread = thread;
-    console.log(thread, index);
-    
-    const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-  }
+   openDialogEmojisChat(thread:any,index:any) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
+  this.chatService.serviceThread = thread;
+     event.preventDefault();
+     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+   }
+
 
   handleDivClick(event: MouseEvent) {
     const clickedDivId = (event.target as HTMLElement).id;
@@ -312,7 +311,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     console.log('Geklickte Div-Klasse:', clickedDivClass);
   }
 
-  insertEmoji(event: EmojiEvent) {
-    // this.chatService.insertEmoji(event);
-  }
+  // insertEmoji(event: EmojiEvent) {
+  //   // this.chatService.insertEmoji(event);
+  // }
 }

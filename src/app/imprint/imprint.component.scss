@@ -2,9 +2,14 @@
     width: 100vw;
     max-width: 100%;
     min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     background-color: #ECEEFE;
     position: relative;
 
+
+   
 
 
     .logo {
@@ -45,4 +50,28 @@ mat-card {
         overflow: scroll;
        
     }
+}
+
+@media screen and (max-width: 1200px) {
+    mat-card {
+       // scale: 0.9;
+    }
+
+    .logo {
+        scale: 0.8;
+    }
+
+   
+}
+
+@media screen and (max-width: 800px) {
+
+    .logo {
+        top: 50px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        margin-left: -25px !important;
+    }
+
+
 }

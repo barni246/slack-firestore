@@ -211,7 +211,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
-  openDialog() {
+  openDialogThradsComp() {
     this.chatService.serviceThread = this.message_2;
     event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
