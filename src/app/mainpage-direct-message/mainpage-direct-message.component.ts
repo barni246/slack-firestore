@@ -7,7 +7,7 @@ import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { Firestore, addDoc, collection, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
-import { Unsubscribe } from '@angular/fire/auth';
+import { Unsubscribe, User } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
@@ -235,7 +235,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  
+
   closeEdit() {
     this.inEditMessage = null;
   }
@@ -287,10 +287,25 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
 
   openDialogDm(thread: any) {  // hier funktioniert es nicht! nur bei mir und ohne e-mail
-    console.log('openDialogDm(thread: any)');
-    
-   this.chatService.ownerData = thread;
-    console.log('dialig direct message ',thread);
+    // console.log('openDialogDm(thread: any)');
+
+    console.log('dialig direct message ', thread);
+    this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+  }
+
+  openExtra(user) {
+    console.log(user);
+    const content = {
+      ownerName: user.name,
+      ownerAvatarSrc: user.avatarSrc,
+      ownerEmail: user.email,
+      ownerID: user.id
+    };
+
+    this.chatService.ownerData = content;
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+
+    console.log(content);
   }
 }
