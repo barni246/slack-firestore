@@ -13,12 +13,12 @@
         <span class="user-name">{{ this.chatService.ownerData.ownerName }}</span>
 
         <div class="status-container">
-            <div [class.online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                [class.offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                [class.active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+            <div [class.online]="channelService.savedDmPartner.loggedIn"
+                [class.offline]="!channelService.savedDmPartner.loggedIn"
+                [class.active]="channelService.savedDmPartner.isActive">
                
             </div>
-             <span class="status">{{ status }}</span> 
+             <span [ngStyle]="{ 'color': getStatusColor() }" class="status">{{ status }}</span> 
         </div>
 
         <div class="email-icon-text-container">

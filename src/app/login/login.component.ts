@@ -4,6 +4,7 @@ import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, getDocs } from '@angular/fire/firestore';
 import { updateDoc, doc, getDoc } from 'firebase/firestore';
 import { Router } from '@angular/router';
+import { ChatServiceService } from '../chat-service.service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +23,8 @@ export class LoginComponent implements OnInit {
   isPasswordValid: boolean = false;
   showPassword = false;
 
-  constructor(public accountService: AccountServiceService, private router: Router, private ref: ChangeDetectorRef) {
+  constructor(public accountService: AccountServiceService,
+     private router: Router, private ref: ChangeDetectorRef) {
     this.isIntro = accountService.isIntro;
   }
 
@@ -119,7 +121,9 @@ export class LoginComponent implements OnInit {
     } else {
       console.log('Bitte füllen Sie beide Eingabefelder aus.');
     }
-
+   
+    
+this.accountService.getLoggedInUser
   }
 
   

@@ -286,13 +286,12 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialogDm(thread: any) {  // hier funktioniert es nicht! nur bei mir und ohne e-mail
-    // console.log('openDialogDm(thread: any)');
-
+  openDialogDm(thread: any) {  
     console.log('dialig direct message ', thread);
     this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
+  
 
   openExtra(user) {
     console.log(user);
