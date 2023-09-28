@@ -113,6 +113,13 @@
     }
 }
 
+.headline-no-hover {
+    &:hover {
+        background-color: unset !important;
+        color: unset !important;
+    }
+}
+
 .thread-avatar {
     height: 50px;
     border-radius: 50%;

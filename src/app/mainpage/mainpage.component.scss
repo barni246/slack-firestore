@@ -29,12 +29,16 @@
 
 .threads-container {
     height: 100%;
-    width: 450px;
+    width: 420px;
     background-color: white;
     border-radius: 30px;
     position: relative;
     display: flex;
     margin-right: 20px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 320px;
+    }
 }
 
 .channel-container {
@@ -46,6 +50,10 @@
     display: flex;
     margin-left: 20px;
     overflow: hidden;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 320px;
+    }
 }
 
 .toggle-sidenav-container {
