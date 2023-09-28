@@ -4,7 +4,7 @@
     </div>
 
 
-    <div class="search-main-container">
+    <div *ngIf="!screenService.mobileMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
                 <div class="search-field d-flex ai-center j-between" #searchFieldContainer>
@@ -30,7 +30,7 @@
 
 
     <div class="profile-container d-flex ai-center j-end p-relative">
-        <span class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
+        <span *ngIf="!screenService.mobileMode" class="name pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
            <span class="your-name">{{ accountService.getLoggedInUser().name }}</span>
         </span> 
@@ -43,7 +43,7 @@
                 [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
             </div>
         </div>
-        <mat-icon class="arrow-icon pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
+        <mat-icon *ngIf="!screenService.mobileMode" class="arrow-icon pointer" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
             <div class="logout-popup p-absolute flex-center f-column" (click)="$event.stopPropagation()">

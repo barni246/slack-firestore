@@ -120,6 +120,10 @@
             font-size: 22px;
         }
     }
+
+    @media (max-width: 1300px) {
+        display: none;
+    }
 }
 
 
@@ -148,6 +152,10 @@
         span {
             color: #797EF3;
         }
+    }
+
+    @media (max-width: 1300px) {
+        margin-right: 0 !important;
     }
 }
 

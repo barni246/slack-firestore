@@ -31,7 +31,7 @@ body {
 }
 
 .d-none {
-    display: none;
+    display: none !important;
 }
 
 .j-center {
@@ -285,6 +285,13 @@ textarea {
     border: 1px solid #ADB0D9;
 }
 
+.mat-drawer-backdrop.mat-drawer-shown {
+    display: none;
+}
+
+.mat-drawer {
+    box-shadow: none !important;
+}
 
 @keyframes rotate {
     0% {
@@ -315,6 +322,10 @@ textarea {
     @media (max-width: 1550px) or (max-height: 750px) {
         padding: 0 25px;
         height: 85px;
+    }
+
+    @media (max-width: 920px) {
+        border-radius: 0;
     }
 }
 

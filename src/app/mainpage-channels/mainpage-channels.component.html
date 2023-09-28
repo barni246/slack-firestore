@@ -1,4 +1,4 @@
-<div class="channels-header d-flex ai-center g-20">
+<div *ngIf="!screenService.mobileMode" class="channels-header d-flex ai-center g-20">
     <img src="assets/img/code_learning.png">
     <span class="channels-headline">Code Learning</span>
     <!-- <div class="new-message-icon flex-center pointer">
@@ -8,9 +8,35 @@
     </div> -->
 </div>
 
+<div *ngIf="screenService.mobileMode" class="search-main-container">
+    <div class="search-wrapper">
+        <div class="search-container pointer">
+            <div class="search-field d-flex ai-center j-between" #searchFieldContainer>
+                <!-- <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
+                    placeholder="Code learning durchsuchen" autocomplete="off">
+                <img src="assets/img/icons/loupe.png"> -->
+                <input [(ngModel)]="search" name="search-field" placeholder="Code learning durchsuchen" autocomplete="off">
+                <img src="assets/img/icons/loupe.png">
+            </div>
+            <div class="result-container">
+                <!-- <div class="result-search pointer">
+                    <div class="item" *ngFor="let user of searchResultsName">{{ user.data.name }}
+                        <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
+                            [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
+                            [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
+                        </div>
+                    </div>
+                    <div class="item" *ngFor="let user of searchResultsEmail">{{ user.data.email }}</div>
+                    <div class="item" *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
+                </div> -->
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="channels-content d-flex f-column">
     <div class="channels-section d-flex f-column">
-        <div class="d-flex ai-center j-between" style="margin-bottom: 15px;">
+        <div class="d-flex ai-center j-between channel-hl-mobile" style="margin-bottom: 15px;">
             <div class="d-flex g-10 ai-center pointer sub-headline-hover">
                 <mat-icon [ngClass]="{'rotate': !isDropdownOpenChannel}" (click)="channelSectionToggle()"
                     class="mr-10">arrow_drop_down</mat-icon>
