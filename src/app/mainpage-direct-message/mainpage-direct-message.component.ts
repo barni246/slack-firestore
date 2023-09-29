@@ -286,15 +286,23 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialogDm(thread: any) {  
+  openDialogDm(thread: any) {
     console.log('dialig direct message ', thread);
     this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
+
   
+  openDialogProfileDmHeader() {
+    this.chatService.ownerData = this.channelService.savedDmPartner;
+    this.chatService.ownerData.ownerAvatarSrc = this.channelService.savedDmPartner.avatarSrc;
+    this.chatService.ownerData.ownerName = this.channelService.savedDmPartner.name;
+    this.chatService.ownerData.ownerEmail = this.channelService.savedDmPartner.email;
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+  }
+
 
   openExtra(user) {
-   // console.log(user);
     const content = {
       ownerName: user.name,
       ownerAvatarSrc: user.avatarSrc,

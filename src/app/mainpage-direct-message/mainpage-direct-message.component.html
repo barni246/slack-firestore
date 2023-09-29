@@ -1,6 +1,6 @@
 <div class="chat-header d-flex">
     <div class="chat-headline d-flex ai-center g-20 pointer">
-        <img class="thread-avatar" [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+        <img (click)="openDialogProfileDmHeader()"  class="thread-avatar" [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
         <span *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name }}</span>
         <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
