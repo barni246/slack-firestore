@@ -12,7 +12,7 @@ import { User } from 'src/models/user.class'
 })
 export class AccountServiceService {
   currentUser: any = [];
-  currentBoolean: any = []
+  currentBoolean: any = [];
   isIntro = true;
   imagePathService: any;
   loggedInUsers = [];
