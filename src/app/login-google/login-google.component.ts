@@ -88,8 +88,6 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
     this.user.email = decodedPayload.email;
     this.user.name = `${decodedPayload.given_name} ${decodedPayload.family_name}`;
     this.user.avatarSrc = decodedPayload.picture;
-    this.accountService.googleLoginAvatar = decodedPayload.picture;
-    this.accountService.googleLoginEmail = decodedPayload.email;
   }
 
 

@@ -41,7 +41,12 @@ export class MainpageChannelsComponent {
     public channelService: ChannelServiceService,
     public chatService: ChatServiceService,
     public dialog: MatDialog) {
-     
+    this.accountService.openDirectMessage$.subscribe((user) => {
+      this.openDirectMessage(user);
+    });
+    this.accountService.openChannelArea$.subscribe((channel) => {
+      this.openChannelArea(channel);
+    });
 
     this.getAllChannels();
     this.getAllUsers();
@@ -102,7 +107,8 @@ export class MainpageChannelsComponent {
    * @param {User} user - The user to open the direct message with.
    */
   async openDirectMessage(user: User): Promise<void> {
-    this.closeThreads();
+    console.log('channel component', user);
+        this.closeThreads();
     await this.checkDmChannelExistence(user.id);
     this.setupDmView(user, false);
   }
@@ -220,8 +226,8 @@ export class MainpageChannelsComponent {
 
   openDialogThread(thread: any) {
     this.chatService.ownerData = thread;
-     console.log('thread',thread);
-     
-     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
-   }
+    console.log('thread', thread);
+
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+  }
 }

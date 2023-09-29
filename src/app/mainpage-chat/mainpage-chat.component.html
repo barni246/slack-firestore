@@ -22,7 +22,7 @@
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
-        <div *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
+        <div  [id]="currentChannel.name + i "  *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
             [ngStyle]="{ 'margin-top': i === threads.length - 1 ? '120px' : '30px' }">
             <div class="message-date-line"></div>
             <span class="message-date">{{ getFormattedDate(thread.date) }}</span>

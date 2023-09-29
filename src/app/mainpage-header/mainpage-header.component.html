@@ -14,14 +14,16 @@
                 </div>
                 <div class="result-container">
                     <div class="result-search pointer">
-                        <div class="item" *ngFor="let user of searchResultsName">{{ user.data.name }}
+                        <div  (click)="onClickDirectMessage(user.data,i)" class="item" *ngFor="let user of searchResultsName; let i = index">{{ user.data.name }}
                             <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
                                 [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
                                 [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
                             </div>
                         </div>
-                        <div class="item" *ngFor="let user of searchResultsEmail">{{ user.data.email }}</div>
-                        <div class="item" *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
+                        <div (click)="onClickDirectMessage(user.data,i)" class="item" *ngFor="let user of searchResultsEmail; let i = index">{{ user.data.email }}</div>
+                        <div (click)="onClickOpenChannelArea(channel.data)" class="item" *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
+                        <div (click)="onClickOpenChannelAreaAndThread(thread)" class="item" *ngFor="let thread of searchResultsThreads; let i = index">{{ thread.threadContent }}</div>
+
                     </div>
                 </div>
             </div>

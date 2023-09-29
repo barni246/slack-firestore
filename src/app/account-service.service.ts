@@ -4,14 +4,15 @@ import { Firestore, onSnapshot } from '@angular/fire/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytesResumable } from '@angular/fire/storage';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Subject } from 'rxjs';
-import { User } from 'src/models/user.class';
+import { Channel } from 'src/models/channel.class';
+import { User } from 'src/models/user.class'
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccountServiceService {
   currentUser: any = [];
-  currentBoolean: any = [];
+  currentBoolean: any = []
   isIntro = true;
   imagePathService: any;
   loggedInUsers = [];
@@ -24,10 +25,14 @@ export class AccountServiceService {
   localStorageKey = 'loggedInUser';
   getLoggedInUserName: string;
   loggedInUsersArray = [];
-  googleLoginAvatar:any;
-  googleLoginEmail:any;
-  private storage = getStorage();
-  imagePath:any;
+  private openDirectMessageSource = new Subject<User>();
+  openDirectMessage$ = this.openDirectMessageSource.asObservable();
+
+  private openChannelAreaSource = new Subject<Channel>();
+  openChannelArea$ = this.openChannelAreaSource.asObservable();
+
+  private meinBooleanSubject = new Subject<boolean>();  // Wenn die Variable true ist, wird <form> gesendet
+  meinBoolean$ = this.meinBooleanSubject.asObservable();  // Wenn die Variable true ist, wird <form> gesendet
 
   constructor() {
     const storedUser = localStorage.getItem(this.localStorageKey);
@@ -38,6 +43,19 @@ export class AccountServiceService {
     }
    
   }
+
+
+   triggerOpenDirectMessage(user: User) {
+     this.openDirectMessageSource.next(user);
+   }
+
+
+   triggerOpenChannelArea(channel: Channel) {
+    this.openChannelAreaSource.next(channel);
+    
+    
+  }
+
 
   setLoggedInUser(user: User) {
     this.loggedInUser = user;
@@ -58,22 +76,10 @@ export class AccountServiceService {
 
   }
 
-  private meinBooleanSubject = new Subject<boolean>();  // Wenn die Variable true ist, wird <form> gesendet
-  meinBoolean$ = this.meinBooleanSubject.asObservable();  // Wenn die Variable true ist, wird <form> gesendet
-  setMeinBoolean(value: boolean) {   // Wenn die Variable true ist, wird <form> gesendet
+
+  setMeinBoolean(value: boolean) {   // Wenn die Variable true ist, wird <form> account component gesendet
     this.meinBooleanSubject.next(value);
   }
-
-
-  async saveGoogleAvatar() {
-    const fileName = this.googleLoginAvatar;
-        const filePath = `${fileName}`;
-        const fileRef = ref(this.storage, filePath);
-        const imageBlob = await fetch(`${this.googleLoginEmail}/${fileName}`).then((response) => response.blob());
-        const uploadTask = uploadBytesResumable(fileRef, imageBlob);
-        await uploadTask;
-        this.imagePath = await getDownloadURL(fileRef);
-      }
 
   }
 

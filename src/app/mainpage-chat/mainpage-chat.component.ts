@@ -72,7 +72,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         this.channelService.noCurrentChannel = true;
       }
     });
-  }
+ }
 
   async sendMessage(form: NgForm) {
     if (form.valid) {

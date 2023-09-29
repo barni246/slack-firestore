@@ -294,7 +294,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   
 
   openExtra(user) {
-    console.log(user);
+   // console.log(user);
     const content = {
       ownerName: user.name,
       ownerAvatarSrc: user.avatarSrc,
@@ -305,6 +305,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.chatService.ownerData = content;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
 
-    console.log(content);
+    //console.log(content);
   }
 }

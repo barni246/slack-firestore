@@ -9,6 +9,7 @@ import { ChatServiceService } from '../chat-service.service';
 import { MainpageChannelsComponent } from '../mainpage-channels/mainpage-channels.component';
 import { AppComponent } from '../app.component';
 import { AppModule } from '../app.module';
+import { Thread } from 'src/models/thread.class';
 
 
 @Component({
@@ -19,6 +20,7 @@ import { AppModule } from '../app.module';
 export class MainpageHeaderComponent {
   @Output() closeLeftSidenav = new EventEmitter<void>();
   @Output() closeRightSidenav = new EventEmitter<void>();
+  //@Output() openDirectMessageEvent = new EventEmitter<User>();
 
   showLogoutPopup: boolean = false;
   showProfilePopup: boolean = false;
@@ -40,6 +42,7 @@ export class MainpageHeaderComponent {
   searchResultsName: any = [];
   searchResultsEmail: any = [];
   searchResultsChannel: any = [];
+  searchResultsThreads: any = [];
 
   @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
@@ -60,6 +63,9 @@ export class MainpageHeaderComponent {
       this.channelList = channels;
     });
     this.getStatusUser();
+    // this.checkChannelsThreadsContent();
+
+
   }
 
   /**
@@ -159,18 +165,25 @@ export class MainpageHeaderComponent {
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
     await this.fetchUserDataAndChannelData();
+
+
+    await this.fetchThreadsData();
     if (this.searchValue) {
       this.updateSearchResults();
+      this.fetchThreadsFromChannelsCollection();
       this.addSearchFieldStyles();
+
     } else {
       this.removeSearchFieldStyles();
     }
+
   }
 
 
   async fetchUserDataAndChannelData() {
     await this.fetchUserData();
     await this.fetchChannelData();
+
   }
 
 
@@ -193,6 +206,15 @@ export class MainpageHeaderComponent {
     });
   }
 
+  async fetchThreadsData() {
+    const collRefThreads = collection(this.firestore, "threads"); 
+    const querySnapshotThreads = await getDocs(collRefThreads);
+    querySnapshotThreads.forEach((queryDocSnapshotThreads) => {
+      const threadData = queryDocSnapshotThreads.data() as Thread;
+      this.list.push({ type: "thread", data: threadData });
+    });
+  }
+
 
   addSearchFieldStyles() {
     this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
@@ -208,6 +230,7 @@ export class MainpageHeaderComponent {
     this.searchResultsName = [];
     this.searchResultsEmail = [];
     this.searchResultsChannel = [];
+    this.searchResultsThreads = [];
   }
 
 
@@ -215,6 +238,18 @@ export class MainpageHeaderComponent {
     this.searchResultsName = this.filterByName();
     this.searchResultsEmail = this.filterByEmail();
     this.searchResultsChannel = this.filterByChannel();
+    //this.searchResultsThreads = this.filterByThreads();
+  }
+
+
+  filterByThreads() {
+
+    return this.list
+      .filter(item => item.type === "thread")
+      .filter(item => {
+        const threadContent = item.data.content.toLowerCase();
+        return threadContent.includes(this.searchValue);
+      });
   }
 
 
@@ -232,6 +267,7 @@ export class MainpageHeaderComponent {
         }
         return userName.startsWith(searchValue);
       });
+
   }
 
 
@@ -265,6 +301,146 @@ export class MainpageHeaderComponent {
         );
       });
   }
+
+
+
+  async fetchThreadsFromChannelsCollection() {  // alegobb eddig!
+    const collRefChannels = collection(this.firestore, "channels");
+    const querySnapshotChannels = await getDocs(collRefChannels);
+
+    for (const queryDocSnapshotChannels of querySnapshotChannels.docs) {
+      const channelData = queryDocSnapshotChannels.data() as Channel;
+      const channelId = queryDocSnapshotChannels.id;
+
+      const collRefThreads = collection(collRefChannels, channelId, "threads");
+      const querySnapshotThreads = await getDocs(collRefThreads);
+
+      for (const queryDocSnapshotThreads of querySnapshotThreads.docs) {
+        const threadData = queryDocSnapshotThreads.data() as Thread;
+        const threadContent = threadData.content.toLowerCase();
+        const threadId = queryDocSnapshotThreads.id;
+        if (threadContent.includes(this.searchValue.toLowerCase())) {
+          this.searchResultsThreads.push({
+            channelId: channelId,
+            channelName: channelData.name,
+            channelDescription: channelData.description,
+            channelOwner: channelData.owner,
+            channelDate: channelData.date,
+            channelMembers: channelData.members,
+            threadId: threadId,
+            threadName: threadData.ownerName,
+            threadContent: threadContent,
+          });
+        }
+      }
+    }
+  }
+
+
+
+
+  async checkChannelsThreadsContent() {  // Test
+    const collRefChannels = collection(this.firestore, "channels");
+    const querySnapshotChannels = await getDocs(collRefChannels);
+
+    for (const queryDocSnapshotChannels of querySnapshotChannels.docs) {
+      const channelData = queryDocSnapshotChannels.data() as Channel;
+      const channelId = queryDocSnapshotChannels.id;
+
+      const collRefThreads = collection(collRefChannels, channelId, "threads");
+      const querySnapshotThreads = await getDocs(collRefThreads);
+
+      for (const queryDocSnapshotThreads of querySnapshotThreads.docs) {
+        const threadData = queryDocSnapshotThreads.data() as Thread;
+        const threadContent = threadData.content;
+        const threadId = queryDocSnapshotThreads.id;
+
+        console.log(`Channel Name: ${channelData.name}`);
+        console.log(`Channel ID: ${channelId}`);
+        console.log(`Thread Name: ${threadData.ownerName}`);
+        console.log(`Thread ID: ${threadId}`);
+        console.log(`Thread Content: ${threadContent}`);
+      }
+    }
+  }
+
+
+
+  onClickDirectMessage(user: User, i: number) {
+    this.accountService.triggerOpenDirectMessage(user);
+  }
+
+
+  onClickOpenChannelArea(channel: Channel) {
+    this.accountService.triggerOpenChannelArea(channel);
+
+  }
+
+
+
+ async onClickOpenChannelAreaAndThread(currentThread) {
+
+
+
+     const selectedThread = this.searchResultsThreads.find((thread )=> thread.threadId === currentThread.threadId);
+
+    if (selectedThread) {
+      const channelObject = new Channel();
+      channelObject.id = selectedThread.channelId;
+      channelObject.name = selectedThread.channelName;
+      channelObject.description = selectedThread.channelDescription;
+      channelObject.owner = selectedThread.channelOwner;
+      channelObject.date = selectedThread.channelDate;
+      channelObject.members = [];
+
+      this.accountService.triggerOpenChannelArea(channelObject);
+
+      const indexOfThread = await this.findThreadIndexInChannel(selectedThread.channelId, selectedThread.threadId);
+      setTimeout(() => {
+        const threadId = selectedThread.channelName + indexOfThread;
+        const threadContentElement = document.getElementById(threadId);
+        console.log(' threadId', threadId);
+
+
+        if (threadContentElement) {
+          threadContentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+
+    }
+    console.log('array', this.searchResultsThreads);
+
+  }
+
+// noch bearbeiten!!!!
+  async findThreadIndexInChannel(channelId: string, currentThreadId: string): Promise<number> {
+    const collRefThreads = collection(this.firestore, "channels", channelId, "threads");
+    const querySnapshotThreads = await getDocs(collRefThreads);
+  
+    let indexOfThread = -1;
+  
+    for (let index = 0; index < querySnapshotThreads.docs.length; index++) {
+      const queryDocSnapshotThreads = querySnapshotThreads.docs[index];
+      const threadId = queryDocSnapshotThreads.id;
+      
+      if (threadId === currentThreadId) {
+        indexOfThread = index;
+        break; 
+      }
+    }
+  
+    return indexOfThread;
+  }
+  
+  
+  
+
+
+  showThreads(thread) {
+    console.log('thread', thread);
+
+  }
+
 
 
   /**

@@ -44,6 +44,7 @@ import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-me
 import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-profile.component';
 import { ImprintComponent } from './imprint/imprint.component';
 import {MatListModule} from '@angular/material/list';
+import { HttpClientModule } from '@angular/common/http';
 
 
 
@@ -87,6 +88,7 @@ import {MatListModule} from '@angular/material/list';
     PickerComponent,
     EmojiComponent,
     MatListModule,
+    HttpClientModule,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),

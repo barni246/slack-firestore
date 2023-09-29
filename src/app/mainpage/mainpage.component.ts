@@ -1,6 +1,7 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { ChannelServiceService } from '../channel-service.service';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage',

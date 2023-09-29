@@ -28,7 +28,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   currentChannel = new Channel();
   currentThread = new Thread();
-  message_2 = new Thread();  // Hier Änderung, vorher war es "message" , weil MainpageChatComponent hat die selbe Variable!
+  message_2 = new Thread(); 
   threadAnswers = [];
   
   loading: boolean = false;

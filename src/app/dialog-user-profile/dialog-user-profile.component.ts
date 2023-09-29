@@ -5,6 +5,7 @@ import { ChatServiceService } from '../chat-service.service';
 import { Firestore, collection, getDocs } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { ChannelServiceService } from '../channel-service.service';
+import { Thread } from 'src/models/thread.class';
 
 
 @Component({
@@ -14,22 +15,25 @@ import { ChannelServiceService } from '../channel-service.service';
 })
 export class DialogUserProfileComponent {
   @Output() closeEvent = new EventEmitter<void>();
-  status ='';
-user:User;
+  status = '';
+  user = new User();
+  
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService,
-    public firestore:Firestore, public channelService: ChannelServiceService) {
+    public firestore: Firestore, public channelService: ChannelServiceService) {
     this.getStatusUser();
-      }
+    console.log('this.chatService.ownerData', this.chatService.ownerData);
 
-     
+  }
+
+
   getStatusUser() {
-    if(this.channelService.savedDmPartner.loggedIn) {
-     this.status = 'Online';
-    }if(this.channelService.savedDmPartner.isActive) {
+    if (this.channelService.savedDmPartner.loggedIn) {
+      this.status = 'Online';
+    } if (this.channelService.savedDmPartner.isActive) {
       this.status = 'Active';
-    }if(!this.channelService.savedDmPartner.loggedIn) {
+    } if (!this.channelService.savedDmPartner.loggedIn) {
       this.status = 'Offline';
     }
   }
@@ -44,10 +48,18 @@ user:User;
       case 'Offline':
         return '#686868';
       default:
-        return 'black'; 
+        return 'black';
     }
   }
-  
+
+
+  onClickDirectMessage(thread: Thread) {
+    this.user.id = thread.id;
+    this.user.name = thread.ownerName;
+    this.user.avatarSrc = thread.ownerAvatarSrc;
+    this.accountService.triggerOpenDirectMessage(this.user);
+    this.closeThreads();
+  }
 
 
   closeThreads(): void {
