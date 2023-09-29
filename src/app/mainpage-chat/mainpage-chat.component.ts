@@ -54,6 +54,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public chatService: ChatServiceService) {
   }
 
+
   containsVisibleCharacter(control) {
     const value = control.value;
     const visibleCharacterPattern = /[^\s\p{C}]/u; // Überprüft, ob mindestens ein sichtbares Zeichen (Buchstabe oder Emoji) vorhanden ist

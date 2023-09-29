@@ -46,7 +46,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
       google.accounts.id.renderButton(
         // @ts-ignore
         document.getElementById("buttonDiv"),
-        { theme: "outline", size: "large", width: "100%" }
+        { theme: "outline", size: "large" }
       );
       // @ts-ignore
       google.accounts.id.prompt((notification: PromptMomentNotification) => { });

@@ -10,6 +10,7 @@ import { MainpageChannelsComponent } from '../mainpage-channels/mainpage-channel
 import { AppComponent } from '../app.component';
 import { AppModule } from '../app.module';
 import { Thread } from 'src/models/thread.class';
+import { ScreenServiceService } from '../screen-service.service';
 
 
 @Component({
@@ -18,6 +19,7 @@ import { Thread } from 'src/models/thread.class';
   styleUrls: ['./mainpage-header.component.scss']
 })
 export class MainpageHeaderComponent {
+  @Output() openLeftSidenav = new EventEmitter<void>();
   @Output() closeLeftSidenav = new EventEmitter<void>();
   @Output() closeRightSidenav = new EventEmitter<void>();
   //@Output() openDirectMessageEvent = new EventEmitter<User>();
@@ -51,7 +53,8 @@ export class MainpageHeaderComponent {
     private channelService: ChannelServiceService,
     private firestore: Firestore,
     private chatService: ChatServiceService,
-    private router: Router) {
+    private router: Router,
+    public screenService: ScreenServiceService) {
   }
 
   ngOnInit() {
@@ -122,6 +125,9 @@ export class MainpageHeaderComponent {
    */
   closeAllChats(): void {
     this.closeRightSidenav.emit();
+    if (this.screenService.mobileMode) {
+      this.openLeftSidenav.emit();
+    }
     this.channelService.inDirectMessage = false;
     setTimeout(() => {
       this.channelService.noCurrentChannel = true;
@@ -450,10 +456,12 @@ export class MainpageHeaderComponent {
    */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    if (this.searchFieldContainer.nativeElement &&
-      !this.searchFieldContainer.nativeElement.contains(event.target as Node)) {
-      this.search = '';
-      this.generalSearch();
+    if (!this.screenService.mobileMode) {
+      if (this.searchFieldContainer.nativeElement &&
+        !this.searchFieldContainer.nativeElement.contains(event.target as Node)) {
+        this.search = '';
+        this.generalSearch();
+      }
     }
   }
 

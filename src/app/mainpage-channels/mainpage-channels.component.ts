@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnDestroy, Output, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,14 +9,18 @@ import { User } from 'src/models/user.class';
 import { Channel } from 'src/models/channel.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { ChatServiceService } from '../chat-service.service';
+import { Subscription, debounceTime, fromEvent } from 'rxjs';
+import { ScreenServiceService } from '../screen-service.service';
 
 @Component({
   selector: 'app-mainpage-channels',
   templateUrl: './mainpage-channels.component.html',
   styleUrls: ['./mainpage-channels.component.scss']
 })
-export class MainpageChannelsComponent {
-  @Output() closeEvent = new EventEmitter<void>();
+export class MainpageChannelsComponent implements OnDestroy {
+  @Output() closeRightSidenav = new EventEmitter<void>();
+  @Output() closeLeftSidenav = new EventEmitter<void>();
+  @Output() openChat = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   usersCollection = collection(this.firestore, 'users');
   channelsCollection = collection(this.firestore, 'channels');
@@ -27,6 +31,10 @@ export class MainpageChannelsComponent {
   isDropdownOpenChannel: boolean = true;
   isDropdownOpenDm: boolean = true;
   currentSelectedUser_ID: string;
+  search;
+
+  resizeSubscription: Subscription;
+  mobileMode: boolean = false;
 
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
@@ -40,7 +48,8 @@ export class MainpageChannelsComponent {
     public accountService: AccountServiceService,
     public channelService: ChannelServiceService,
     public chatService: ChatServiceService,
-    public dialog: MatDialog) {
+    public dialog: MatDialog,
+    public screenService: ScreenServiceService) {
     this.accountService.openDirectMessage$.subscribe((user) => {
       this.openDirectMessage(user);
     });
@@ -50,8 +59,21 @@ export class MainpageChannelsComponent {
 
     this.getAllChannels();
     this.getAllUsers();
+    // this.checkWindowSize();
   }
 
+
+  // checkWindowSize() {
+  //   if (window.innerWidth <= 920) {
+  //     this.mobileMode = true;
+  //   } else {
+  //     this.mobileMode = false;
+  //   }
+  // }
+
+  // ngAfterViewInit() {
+  //   this.cdRef.detectChanges();
+  // }
 
   /**
    * Fetches all channels that the logged-in user is a part of.
@@ -96,6 +118,7 @@ export class MainpageChannelsComponent {
    * @param {Channel} channel - The channel to open.
    */
   openChannelArea(channel: Channel): void {
+    this.closeThreads();
     this.channelService.inDirectMessage = false;
     this.channelService.currentChannel_ID = channel.id;
     this.channelService.checkChannelOwner(channel);
@@ -142,7 +165,11 @@ export class MainpageChannelsComponent {
    * Emits a close event to close threads.
    */
   closeThreads(): void {
-    this.closeEvent.emit();
+    this.closeRightSidenav.emit();
+    if (this.screenService.mobileMode) {
+      this.closeLeftSidenav.emit();
+      this.openChat.emit();
+    }
   }
 
 
@@ -220,6 +247,10 @@ export class MainpageChannelsComponent {
 
     if (this.unsubUsers) {
       this.unsubUsers();
+    }
+
+    if (this.resizeSubscription) {
+      this.resizeSubscription.unsubscribe();
     }
   }
 

@@ -10,6 +10,10 @@
     background-color: transparent !important;
     height: 100%;
     margin-bottom: 20px;
+
+    @media (max-width: 920px) {
+        margin-bottom: 0;
+    }
 }
 
 .wrapper {
@@ -25,16 +29,73 @@
     display: flex;
     margin-left: 20px;
     margin-right: 20px;
+    overflow: hidden;
+
+    @media (min-width: 920px) and (max-width: 1300px) {
+        // display: block;
+    }
+
+    @media (max-width: 920px) {
+        margin: 0;
+        border-radius: 0;
+    }
+}
+
+.hide-main-chat {
+    @media (max-width: 920px) {
+        display: none;
+    }
+}
+
+.hide-sidenav-toggle-div {
+    @media (max-width: 1300px) {
+        display: none !important;
+    }
 }
 
 .threads-container {
     height: 100%;
-    width: 450px;
+    width: 420px;
     background-color: white;
     border-radius: 30px;
     position: relative;
     display: flex;
     margin-right: 20px;
+    overflow: hidden;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 320px;
+    }
+
+    @media (max-width: 920px) {
+        margin: 0;
+        border-radius: 0;
+    }
+}
+
+.thread-take-space {
+    @media (min-width: 920px) and (max-width: 1300px) {
+        width: calc(100vw - 372px);
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+}
+
+.thread-full-width {
+    @media (max-width: 1300px) {
+        width: calc(100vw - 40px);
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+}
+
+
+.left-sidenav-active {
+    @media (min-width: 920px) and (max-width: 1300px) {
+        width: calc(100vw);
+        margin-left: 20px;
+        margin-right: 20px;
+    }
 }
 
 .channel-container {
@@ -46,6 +107,17 @@
     display: flex;
     margin-left: 20px;
     overflow: hidden;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 312px;
+    }
+
+    @media (max-width: 920px) {
+        width: calc(100vw - 40px);
+        margin: 0;
+        border-radius: 0;
+        padding: 20px;
+    }
 }
 
 .toggle-sidenav-container {
@@ -86,4 +158,8 @@
     &:hover {
         color: #797EF3;
     }
+
+    // @media (max-width: 920px) {
+    //     display: none;
+    // }
 }

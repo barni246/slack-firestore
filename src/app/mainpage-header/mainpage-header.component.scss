@@ -27,7 +27,7 @@ $project-bg: #ECEEFE;
 
     .search-main-container {
         position: absolute;
-        z-index: 1000;
+        z-index: 98;
         left: 389px;
         width: 40%;
     }
@@ -101,9 +101,13 @@ $project-bg: #ECEEFE;
 
         width: 100%;
         position: absolute;
+<<<<<<< HEAD
         z-index: 1000;
         height: 250px;
         overflow: scroll;
+=======
+        z-index: 98;
+>>>>>>> eaddca55f38335a99b89cd3f97e577cf8c458ef5
 
 
 
@@ -246,9 +250,6 @@ $project-bg: #ECEEFE;
         background-color: #444DF2;
     }
 }
-
-
-
 
 
 
