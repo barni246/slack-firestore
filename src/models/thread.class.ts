@@ -6,8 +6,8 @@ export class Thread {
     ownerName: string;
     ownerAvatarSrc: string;
     ownerEmail:string;
-    reactions: any[] = [];
-    reactIDs: any[] = [];
+    lastAnswerTime: any;
+    amountOfAnswers: number;
     userReactions: { [key: string]: string } = {};
     editMessageContent:string;
 
@@ -19,8 +19,8 @@ export class Thread {
         this.ownerName = obj && obj.ownerName ? obj.ownerName : '';
         this.ownerAvatarSrc = obj && obj.ownerAvatarSrc ? obj.ownerAvatarSrc : '';
         this.ownerEmail = obj && obj.ownerEmail ? obj.ownerEmail : '';
-        this.reactions = obj && obj.reactions ? obj.reactions : [];
-        this.reactIDs = obj && obj.reactIDs ? obj.reactIDs : [];
+        this.lastAnswerTime = obj && obj.lastAnswerTime ? obj.lastAnswerTime : '';
+        this.amountOfAnswers = obj && obj.amountOfAnswers ? obj.amountOfAnswers : '';
         this.userReactions = obj && obj.userReactions ? obj.userReactions : {};
         this.editMessageContent = obj && obj.editMessageContent ? obj.editMessageContent : '';
     }
@@ -34,10 +34,13 @@ export class Thread {
             ownerName: this.ownerName,
             ownerAvatarSrc: this.ownerAvatarSrc,
             ownerEmail: this.ownerEmail,
-            reactions: this.reactions,
-            reactIDs: this.reactIDs,
+           // reactions: this.reactions,
+           // reactIDs: this.reactIDs,
             userReactions: this.userReactions,
-            editMessageContent: this.editMessageContent
+            editMessageContent: this.editMessageContent,
+          //  lastAnswerTime: this.lastAnswerTime,
+             amountOfAnswers: this.amountOfAnswers,
+          //  userReactions: this.userReactions
         };
     }
 }

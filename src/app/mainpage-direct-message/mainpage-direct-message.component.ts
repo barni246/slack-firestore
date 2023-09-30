@@ -5,7 +5,7 @@ import { ChannelServiceService } from '../channel-service.service';
 import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
-import { Firestore, addDoc, collection, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Unsubscribe, User } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
@@ -286,5 +286,40 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
 
     //console.log(content);
+  }
+
+
+  
+  async addReaction(threadId: string, reactionType: string, userID: string) {
+
+    const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
+    const threadCollection = this.getThreadCollection(threadType);
+    const threadDocRef = doc(threadCollection, threadId);
+
+    const threadSnap = await getDoc(threadDocRef);
+    const threadData = threadSnap.data() as Thread;
+    const userReactions = threadData.userReactions || {};
+
+    // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
+    if (userReactions[userID] === reactionType) {
+      delete userReactions[userID];
+    } else {
+      userReactions[userID] = reactionType;
+    }
+
+    await updateDoc(threadDocRef, {
+      userReactions: userReactions
+    });
+  }
+
+  userHasReacted(thread: Thread, reaction: string, userId: string): boolean {
+    return thread.userReactions && thread.userReactions[userId] === reaction;
+  }
+
+  async deleteMessage(threadId: string) {
+    const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
+    const threadCollection = this.getThreadCollection(threadType);
+    const threadDocRef = doc(threadCollection, threadId);
+    await deleteDoc(threadDocRef);
   }
 }

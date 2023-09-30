@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, arrayUnion, collection, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -280,6 +280,20 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   //   // this.chatService.insertEmoji(event);
   // }
 
+  // async addReaction(threadId: string, reactionType: string, userID: string) {
+  //   const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+  //   const threadDocRef = doc(channelDocRef, 'threads', threadId);
+
+  //   const threadSnap = await getDoc(threadDocRef);
+  //   const threadData = threadSnap.data() as Thread;
+  //   const userReactions = threadData.userReactions || {};
+
+  //   userReactions[userID] = reactionType;  // This will either set or update the reaction for the user
+  //   await updateDoc(threadDocRef, {
+  //     userReactions: userReactions
+  //   });
+  // }
+
   async addReaction(threadId: string, reactionType: string, userID: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
@@ -288,9 +302,25 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const threadData = threadSnap.data() as Thread;
     const userReactions = threadData.userReactions || {};
 
-    userReactions[userID] = reactionType;  // This will either set or update the reaction for the user
+    // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
+    if (userReactions[userID] === reactionType) {
+      delete userReactions[userID];
+    } else {
+      userReactions[userID] = reactionType;
+    }
+
     await updateDoc(threadDocRef, {
       userReactions: userReactions
     });
+  }
+
+  userHasReacted(thread: Thread, reaction: string, userId: string): boolean {
+    return thread.userReactions && thread.userReactions[userId] === reaction;
+  }
+
+  async deleteMessage(threadId: string) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadId);
+    await deleteDoc(threadDocRef);
   }
 }
