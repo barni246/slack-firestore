@@ -68,7 +68,7 @@ export class MainpageHeaderComponent {
     this.getStatusUser();
     // this.checkChannelsThreadsContent();
 
-
+    this.searchFieldContainer = new ElementRef(null);
   }
 
   /**
@@ -177,10 +177,10 @@ export class MainpageHeaderComponent {
     if (this.searchValue) {
       this.updateSearchResults();
       this.fetchThreadsFromChannelsCollection();
-      this.addSearchFieldStyles();
+      // this.addSearchFieldStyles();
 
     } else {
-      this.removeSearchFieldStyles();
+      //this.removeSearchFieldStyles();
     }
 
   }
@@ -213,7 +213,7 @@ export class MainpageHeaderComponent {
   }
 
   async fetchThreadsData() {
-    const collRefThreads = collection(this.firestore, "threads"); 
+    const collRefThreads = collection(this.firestore, "threads");
     const querySnapshotThreads = await getDocs(collRefThreads);
     querySnapshotThreads.forEach((queryDocSnapshotThreads) => {
       const threadData = queryDocSnapshotThreads.data() as Thread;
@@ -310,7 +310,7 @@ export class MainpageHeaderComponent {
 
 
 
-  async fetchThreadsFromChannelsCollection() {  // alegobb eddig!
+  async fetchThreadsFromChannelsCollection() {  // a legjobb eddig!
     const collRefChannels = collection(this.firestore, "channels");
     const querySnapshotChannels = await getDocs(collRefChannels);
 
@@ -374,23 +374,27 @@ export class MainpageHeaderComponent {
 
   onClickDirectMessage(user: User, i: number) {
     this.accountService.triggerOpenDirectMessage(user);
+    this.search = '';
+    this.generalSearch();
   }
 
 
   onClickOpenChannelArea(channel: Channel) {
     this.accountService.triggerOpenChannelArea(channel);
-
+    this.search = '';
+    this.generalSearch();
   }
 
 
 
- async onClickOpenChannelAreaAndThread(currentThread) {
+  async onClickOpenChannelAreaAndThread(currentThread: any) {
 
 
-
-     const selectedThread = this.searchResultsThreads.find((thread )=> thread.threadId === currentThread.threadId);
+    const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
 
     if (selectedThread) {
+      console.log('itt meg müködik!!!!!!!!!!!!!!!!!!!!');
+
       const channelObject = new Channel();
       channelObject.id = selectedThread.channelId;
       channelObject.name = selectedThread.channelName;
@@ -401,50 +405,63 @@ export class MainpageHeaderComponent {
 
       this.accountService.triggerOpenChannelArea(channelObject);
 
-      const indexOfThread = await this.findThreadIndexInChannel(selectedThread.channelId, selectedThread.threadId);
+      let indexOfThread = await this.findThreadIndexInChannel(selectedThread.channelId, selectedThread.threadId);
+      // setTimeout(() => {
+      //   const threadId = selectedThread.channelName + indexOfThread;
+      //   const threadContentElement = document.getElementById(threadId);
+      //   console.log(' threadId', threadId);
+
+
+      //   if (threadContentElement) {
+      //     threadContentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      //   }
+      // }, 100);
+
+
       setTimeout(() => {
         const threadId = selectedThread.channelName + indexOfThread;
         const threadContentElement = document.getElementById(threadId);
         console.log(' threadId', threadId);
 
-
         if (threadContentElement) {
-          threadContentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const container = threadContentElement.parentElement;
+          const containerHeight = container.clientHeight;
+          const elementHeight = threadContentElement.clientHeight;
+
+          const scrollOptions: ScrollIntoViewOptions = {
+            behavior: 'smooth',
+            block: 'center',
+            inline: 'nearest',
+          };
+          const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
+          threadContentElement.scrollIntoView(scrollOptions);
+          threadContentElement.scrollTop += scrollOffsetInPixels;
         }
       }, 100);
-
     }
-    console.log('array', this.searchResultsThreads);
-
+    this.search = '';
+    this.generalSearch();
   }
 
-// noch bearbeiten!!!!
+
+  // noch bearbeiten!!!!
   async findThreadIndexInChannel(channelId: string, currentThreadId: string): Promise<number> {
     const collRefThreads = collection(this.firestore, "channels", channelId, "threads");
     const querySnapshotThreads = await getDocs(collRefThreads);
-  
+
     let indexOfThread = -1;
-  
+
     for (let index = 0; index < querySnapshotThreads.docs.length; index++) {
       const queryDocSnapshotThreads = querySnapshotThreads.docs[index];
       const threadId = queryDocSnapshotThreads.id;
-      
+
       if (threadId === currentThreadId) {
         indexOfThread = index;
-        break; 
+        //break; 
       }
     }
-  
+
     return indexOfThread;
-  }
-  
-  
-  
-
-
-  showThreads(thread) {
-    console.log('thread', thread);
-
   }
 
 

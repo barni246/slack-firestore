@@ -44,7 +44,7 @@ $project-bg: #ECEEFE;
         flex-grow: 1;
 
         .search-field {
-            height: 65px;
+            height: 72px; //65
             background-color: white;
             padding-left: 30px;
             padding-right: 30px;
@@ -81,6 +81,8 @@ $project-bg: #ECEEFE;
         }
     }
 
+    
+
     .border-radius-bottom-none {
         border-bottom-left-radius: 0 !important;
         border-bottom-right-radius: 0 !important;
@@ -97,14 +99,20 @@ $project-bg: #ECEEFE;
     }
 
 
+    .general-search-form {
+        width: 100%;
+    }
+
+
     .result-container {
 
         width: 100%;
-        position: absolute;
+        //position: absolute;
         z-index: 1000;
-        height: 60px;
-        overflow: scroll;
+       // height: 300px;
+        //overflow: scroll;
         z-index: 98;
+      
 
 
 
@@ -116,7 +124,7 @@ $project-bg: #ECEEFE;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            top: 0;
+            top: 45px; // vorher 0
             right: 0;
             left: 0;
 
@@ -124,7 +132,7 @@ $project-bg: #ECEEFE;
             .item {
                 font-size: 16px !important;
                 background-color: white;
-                padding: 8px 32px;
+                padding: 12px 32px;
                 font-size: 20px;
                 color: gray;
                 border-left: 1px solid $black-rgba-01;
