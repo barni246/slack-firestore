@@ -253,6 +253,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   openDialogEmojis() {  // Textarea für channel und hier wird emojis ins chat eingefügt
     this.chatService.serviceThread = this.message;
+    this.chatService.isContent = true;
     event.preventDefault();
     const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
     // dialog.componentInstance.content = this.message;
@@ -260,8 +261,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialogEmojisChat(thread: any, index: any) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
+  openDialogEmojisChat(thread) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
     this.chatService.serviceThread = thread;
+    this.chatService.isEditMessageContent = true;
     event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }

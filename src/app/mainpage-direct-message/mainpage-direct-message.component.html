@@ -1,6 +1,7 @@
 <div class="chat-header d-flex">
     <div class="chat-headline d-flex ai-center g-20 pointer">
-        <img (click)="openDialogProfileDmHeader()"  class="dm-headline-avatar" [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+        <img (click)="openDialogProfileDmHeader()" class="dm-headline-avatar"
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
         <span *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name }}</span>
         <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
@@ -43,6 +44,11 @@
                         {{ loadedMessageContent }}
                     </textarea>
                     <div class="btn-container btn-container-extra">
+                        <span (click)="openDialogEmojisEditDm(thread)"
+                        
+                            class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
+                            sentiment_satisfied
+                        </span>
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-medium"
                             (click)="editMessage(thread.id, i)">Speichern</button>

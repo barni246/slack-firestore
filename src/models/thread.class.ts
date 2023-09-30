@@ -9,6 +9,7 @@ export class Thread {
     reactions: any[] = [];
     reactIDs: any[] = [];
     userReactions: { [key: string]: string } = {};
+    editMessageContent:string;
 
     constructor(obj?: any) {
         this.id = obj && obj.id ? obj.id : '';
@@ -21,6 +22,7 @@ export class Thread {
         this.reactions = obj && obj.reactions ? obj.reactions : [];
         this.reactIDs = obj && obj.reactIDs ? obj.reactIDs : [];
         this.userReactions = obj && obj.userReactions ? obj.userReactions : {};
+        this.editMessageContent = obj && obj.editMessageContent ? obj.editMessageContent : '';
     }
 
     public toJSON() {
@@ -34,7 +36,8 @@ export class Thread {
             ownerEmail: this.ownerEmail,
             reactions: this.reactions,
             reactIDs: this.reactIDs,
-            userReactions: this.userReactions
+            userReactions: this.userReactions,
+            editMessageContent: this.editMessageContent
         };
     }
 }

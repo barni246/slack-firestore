@@ -11,6 +11,8 @@ export class ChatServiceService {
 
   serviceThread:any;
   ownerData:any;
+  isContent = false;
+  isEditMessageContent = false;
  
   firestore: Firestore = inject(Firestore);
   private userListSubject = new BehaviorSubject<any[]>([]);
@@ -36,11 +38,11 @@ export class ChatServiceService {
     this.channelListSubject.next(channels);
   }
 
-   insertEmoji(event: EmojiEvent) {
+   insertEmoji(event: EmojiEvent) {  // thread antwort braucht es
    
-    const emojiNative: string = event.emoji.native;
+     const emojiNative: string = event.emoji.native;
     this.serviceThread.content += emojiNative; // Fügt das Emoji-Id dem Text hinzu
-}
+   }
 
   //@ViewChild('myTextarea') textarea: ElementRef;
 

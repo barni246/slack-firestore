@@ -60,7 +60,11 @@
                         {{ loadedMessageContent }}
                     </textarea>
                     <div (click)="handleDivClick($event)" class="btn-container btn-container-extra">
-                        <button (click)="openDialogEmojisChat(thread,i)">Emojis</button>
+                        <span (click)="openDialogEmojisChat(thread)"
+                            class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
+                            sentiment_satisfied
+                        </span>
+                        <!-- <button (click)="openDialogEmojisChat(thread)">Emojis</button> -->
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-medium"
                             (click)="editMessage(thread.id, i)">Speichern</button>
@@ -91,12 +95,14 @@
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
                 class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)" class="emoji-icon flex-center pointer">
+                <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)"
+                    class="emoji-icon flex-center pointer">
                     <span class="material-symbols-outlined thumb-icon">
                         thumb_up
                     </span>
                 </div>
-                <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)" class="emoji-icon flex-center pointer">
+                <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)"
+                    class="emoji-icon flex-center pointer">
                     <span class="material-symbols-outlined thumb-icon">
                         thumb_down
                     </span>

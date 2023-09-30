@@ -11,6 +11,7 @@ import { Unsubscribe, User } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
+import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 
 @Component({
   selector: 'app-mainpage-direct-message',
@@ -62,6 +63,8 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
         this.subscribeToDirectMessages();
       }
     });
+
+    
   }
 
   /**
@@ -238,6 +241,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
   openDialogEmojis() {
     this.chatService.serviceThread = this.directMessage;
+    this.chatService.isContent = true;
     event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
@@ -248,6 +252,17 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
+
+  openDialogEmojisEditDm(thread) {
+    this.chatService.isEditMessageContent = true;
+    this.chatService.serviceThread = thread;    
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
+
+    //  insertEmoji(event: EmojiEvent) {
+    //    this.chatService.serviceThread = this.threads[this.inEditMessage].editMessageContent;
+    //   this.chatService.insertEmoji(event);
+    // }
 
   
   openDialogProfileDmHeader() {

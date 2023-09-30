@@ -9,15 +9,21 @@ import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 })
 export class DialogEmojisComponent {
 
- content:any;
+ //content:any;
 
   constructor(public chatService: ChatServiceService) { }
 
   insertEmoji(event: EmojiEvent) {
     this.chatService.serviceThread;
     console.log('this.chatService.serviceThread;', this.chatService.serviceThread);
-
     const emojiNative: string = event.emoji.native;
-    this.chatService.serviceThread.content += `${emojiNative}`;
+
+    if(this.chatService.isContent) {
+      this.chatService.serviceThread.content += `${emojiNative}`; // aus MainpageChatComponent und MainpageThreadsComponent
+    }
+    if(this.chatService.isEditMessageContent) {
+       this.chatService.serviceThread.editMessageContent += emojiNative; // aus MainpageDirectMessageComponent
+    }
+   
   }
 }
