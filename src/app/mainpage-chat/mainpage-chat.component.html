@@ -91,12 +91,12 @@
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
                 class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                <div class="emoji-icon flex-center pointer">
+                <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)" class="emoji-icon flex-center pointer">
                     <span class="material-symbols-outlined thumb-icon">
                         thumb_up
                     </span>
                 </div>
-                <div class="emoji-icon flex-center pointer">
+                <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)" class="emoji-icon flex-center pointer">
                     <span class="material-symbols-outlined thumb-icon">
                         thumb_down
                     </span>

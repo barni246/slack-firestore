@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, arrayUnion, collection, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -73,7 +73,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         this.channelService.noCurrentChannel = true;
       }
     });
- }
+  }
 
   async sendMessage(form: NgForm) {
     if (form.valid) {
@@ -183,7 +183,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await updateDoc(threadDocRef, {
-      content: this.threads[i].editMessageContent 
+      content: this.threads[i].editMessageContent
     });
 
     this.inEditMessage = null;
@@ -255,16 +255,16 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.chatService.serviceThread = this.message;
     event.preventDefault();
     const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-   // dialog.componentInstance.content = this.message;
+    // dialog.componentInstance.content = this.message;
 
   }
- 
 
-   openDialogEmojisChat(thread:any,index:any) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
-  this.chatService.serviceThread = thread;
-     event.preventDefault();
-     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-   }
+
+  openDialogEmojisChat(thread: any, index: any) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
+    this.chatService.serviceThread = thread;
+    event.preventDefault();
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
 
 
   handleDivClick(event: MouseEvent) {
@@ -277,4 +277,18 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   // insertEmoji(event: EmojiEvent) {
   //   // this.chatService.insertEmoji(event);
   // }
+
+  async addReaction(threadId: string, reactionType: string, userID: string) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadId);
+
+    const threadSnap = await getDoc(threadDocRef);
+    const threadData = threadSnap.data() as Thread;
+    const userReactions = threadData.userReactions || {};
+
+    userReactions[userID] = reactionType;  // This will either set or update the reaction for the user
+    await updateDoc(threadDocRef, {
+      userReactions: userReactions
+    });
+  }
 }
