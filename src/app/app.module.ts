@@ -45,6 +45,7 @@ import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-pr
 import { ImprintComponent } from './imprint/imprint.component';
 import {MatListModule} from '@angular/material/list';
 import { HttpClientModule } from '@angular/common/http';
+import {MatFormFieldModule} from '@angular/material/form-field';
 
 
 
@@ -89,6 +90,7 @@ import { HttpClientModule } from '@angular/common/http';
     EmojiComponent,
     MatListModule,
     HttpClientModule,
+    MatFormFieldModule,
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideDatabase(() => getDatabase()),
