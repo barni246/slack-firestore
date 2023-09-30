@@ -3,33 +3,67 @@ $project-bg: #ECEEFE;
 
 
 .main-page-header {
-    min-height: 110px;
-    width: 100vw;
+    height: 110px;
     max-width: 100%;
     position: relative;
+    // margin-left: 50px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        height: 95px;
+    }
+
+    @media (max-width: 920px) {
+        height: 80px;
+    }
 
     .logo-container {
         // height: 100%;
-        // width: 385px;
+        width: 350px;
         // gap: 20px;
-        margin-left: 22px;
+        margin-left: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-        .code-symbol {
-            transform: rotate(180deg);
-            transition: all 125 ease-in-out;
+        @media (max-width: 1550px) or (max-height: 750px) {
+            width: 312px;
+        }
 
-            &:hover {
-                transform: none;
+        @media (max-width: 920px) {
+            width: unset;
+        }
+
+        // .code-symbol {
+            //     transform: rotate(180deg);
+            //     transition: all 125 ease-in-out;
+            
+            //     &:hover {
+                //         transform: none;
+                //     }
+                // }
+                
+        img {
+            object-fit: contain;
+
+            @media (max-width: 1550px) or (max-height: 750px) {
+                height: 60px;
+            }
+
+            @media (max-width: 920px) {
+                height: 50px;
             }
         }
     }
 
 
     .search-main-container {
-        position: absolute;
+        // position: absolute;
+        flex: 1;
         z-index: 1000;
-        left: 389px;
-        width: 40%;
+        // left: 389px;
+        // width: 40%;
+        margin-left: 20px;
+        margin-right: 20px;
     }
 
 
@@ -52,6 +86,10 @@ $project-bg: #ECEEFE;
             border-radius: 50px;
             border: 1px solid transparent;
 
+            @media (max-width: 1550px) or (max-height: 750px) {
+                height: 55px;
+            }
+
             input {
                 height: 30px;
                 width: 100%;
@@ -62,6 +100,10 @@ $project-bg: #ECEEFE;
 
                 &::placeholder {
                     font-family: 'Nunito', sans-serif;
+                }
+
+                @media (max-width: 1550px) or (max-height: 750px) {
+                    font-size: 18px;
                 }
             }
 
@@ -77,6 +119,10 @@ $project-bg: #ECEEFE;
             img {
                 width: 32px;
                 height: auto;
+
+                @media (max-width: 1550px) or (max-height: 750px) {
+                    width: 30px;
+                }
             }
         }
     }
@@ -105,6 +151,10 @@ $project-bg: #ECEEFE;
         height: 60px;
         overflow: scroll;
         z-index: 98;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            height: 55px;
+        }
 
 
 
@@ -177,13 +227,26 @@ $project-bg: #ECEEFE;
 
     .profile-container {
         height: 100%;
-        width: 467px;
+        width: 420px;
         margin-right: 20px;
         gap: 20px;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            width: 320px;
+        }
+
+        @media (max-width:1300px) {
+            width: unset;
+            padding-left: 32px;
+        }
 
         .name {
             font-size: 30px;
             font-weight: 700;
+
+            @media (max-width: 1550px) or (max-height: 750px) {
+                font-size: 26px;
+            }
 
             &:hover {
                 color: #797EF3;
@@ -195,6 +258,14 @@ $project-bg: #ECEEFE;
             object-fit: contain;
             border-radius: 50%;
             border: 1px solid rgba(0, 0, 0, 0.904);
+
+            @media (max-width: 1550px) or (max-height: 750px) {
+                height: 55px;
+            }
+
+            @media (max-width: 920px) {
+                height: 50px;
+            }
         }
 
         .arrow-icon {
@@ -291,6 +362,14 @@ $project-bg: #ECEEFE;
     border-top-right-radius: 0;
     gap: 45px;
 
+    @media (max-width: 1550px) or (max-height: 750px) {
+        top: 95px;
+    }
+
+    @media (max-width: 920px) {
+        top: 80px;
+    }
+
     span {
         font-size: 24px;
         font-weight: 600;
@@ -310,6 +389,14 @@ $project-bg: #ECEEFE;
     border-radius: 30px;
     border-top-right-radius: 0;
     padding: 45px 40px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        top: 95px;
+    }
+
+    @media (max-width: 920px) {
+        top: 80px;
+    }
 
     span {
         font-size: 18px;
@@ -365,9 +452,8 @@ $project-bg: #ECEEFE;
     }
 }
 
-@media screen and (max-width:1350px) {
-
-    .your-name {
+.hide-name {
+    @media (max-width:1300px) {
         display: none;
     }
 }

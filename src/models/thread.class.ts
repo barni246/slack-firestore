@@ -6,7 +6,6 @@ export class Thread {
     ownerName: string;
     ownerAvatarSrc: string;
     ownerEmail:string;
-
     reactions: any[] = [];
     reactIDs: any[] = [];
 

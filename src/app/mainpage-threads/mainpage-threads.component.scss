@@ -1,95 +1,47 @@
-.threads-container.closed {
-    transform: translateX(100%);
+.threads-headline {
+    font-size: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    img {
+        margin-left: 10px;
+    }
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 20px;
+    }
+
+    @media (max-width: 920px) {
+        font-size: 18px;
+    }
 }
 
+.cancel-thread-hl-overflow {
+    max-width: 340px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
 
-.content {
-    height: 100%;
-    max-width: 100%;
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-bottom: 25px;
-    display: flex;
+    @media (max-width: 1550px) or (max-height: 750px) {
+        max-width: 240px;
+    }
 }
 
+.threads-channel {
+    font-size: 15px;
+    font-weight: 500;
+    color: #797EF3;
+    margin-left: 22px;
 
-
-
-.main-thread-container {
-    padding: 10px 40px;
-    word-break: break-all;
-
-    &:hover {
-        background-color: #ECEEFE;
-
-        .thread-text {
-            background-color: white;
-        }
-
-        .emoji-box {
-            background-color: white;
-        }
-
-        .add-emoji-box {
-            background-color: white;
-        }
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 13px;
+        margin-left: 4px;
     }
 }
 
 .threads-content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    overflow-y: scroll;
-    margin-bottom: 180px;
+    flex-direction: column !important;
 }
-
-
-.chat-container {
-    flex: 1;
-    max-height: calc(100% - 130px);
-    width: 450px;
-    background-color: white;
-    border-radius: 30px;
-    position: relative;
-    display: flex;
-}
-
-
-
-
-.edit-msg-input {
-    font-family: 'Nunito', sans-serif !important;
-    height: 100%;
-    outline: none;
-    border: none;
-    resize: none;
-    font-size: 14px;
-    font-weight: 400;
-    background-color: white;
-    padding: 6px;
-}
-
-.edit-msg-input-box {
-    height: 100px;
-    width: 280px;
-    padding: 6px;
-    border-radius: 20px;
-    border-top-right-radius: 0;
-    border: 1px solid #ADB0D9;
-    background-color: white;
-}
-
-
-
-
-
-
-
-
-
-//  nur threads
-
 
 .thread-divider {
     width: 100%;

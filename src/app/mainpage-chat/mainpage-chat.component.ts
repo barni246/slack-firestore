@@ -116,8 +116,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
 
       this.threads.sort((a, b) => {
-        const dateA = this.timestampToDate(a.date);
-        const dateB = this.timestampToDate(b.date);
+        const dateA = this.channelService.timestampToDate(a.date);
+        const dateB = this.channelService.timestampToDate(b.date);
         return dateB.getTime() - dateA.getTime();
       });
     });
@@ -210,44 +210,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     } else {
       return amount + ' Antworten';
     }
-  }
-
-  getFormattedTime(timestamp: any) {
-    const date = this.timestampToDate(timestamp);
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-
-    const formattedTime = `${hours}:${minutes} Uhr`;
-    return formattedTime;
-  }
-
-  getFormattedDate(timestamp: { seconds: number, nanoseconds: number }): string {
-    const options: Intl.DateTimeFormatOptions = {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    };
-    const date = this.timestampToDate(timestamp);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const dateToCompare = new Date(date.getTime());
-    dateToCompare.setHours(0, 0, 0, 0);
-    if (dateToCompare.getTime() === today.getTime()) {
-      return 'Heute';
-    } else {
-      return new Intl.DateTimeFormat('de-DE', options).format(date);
-    }
-  }
-
-  timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
-    return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
-  }
-
-  threadSentOnNewDate(index: number, threads: any[]): boolean {
-    if (index === threads.length - 1) return false;
-    const currentDate = this.getFormattedDate(threads[index].date);
-    const nextDate = this.getFormattedDate(threads[index + 1].date);
-    return currentDate === nextDate;
   }
 
   // isOwnerDifferentFromPrevious(index: number, threads: any[]): boolean {

@@ -2,7 +2,6 @@
 @import '@ctrl/ngx-emoji-mart/picker';
 
 
-
 html,
 body {
     height: 100%;
@@ -259,6 +258,10 @@ textarea {
         padding: 6px;
         font-size: 20px;
     }
+
+    @media (max-width: 920px) {
+        top: 12px;
+    }
 }
 
 .close-icon-dialog {
@@ -293,6 +296,10 @@ textarea {
     box-shadow: none !important;
 }
 
+.mat-drawer-inner-container {
+    overflow: hidden !important;
+}
+
 @keyframes rotate {
     0% {
         transform: rotate(0deg);
@@ -304,8 +311,7 @@ textarea {
 }
 
 
-////mainpage components 
-// threads
+////  Chat Styles for Main-Chat, Threads and Direct Messages
 
 .threads-header,
 .chat-header {
@@ -326,104 +332,45 @@ textarea {
 
     @media (max-width: 920px) {
         border-radius: 0;
+        height: 55px;
     }
 }
 
-.threads-headline {
-    font-size: 24px;
-    font-weight: 700;
-    white-space: nowrap;
-
-    img {
-        margin-left: 10px;
-    }
+.chat-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    overflow-y: scroll;
+    margin-bottom: 180px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 20px;
+        margin-bottom: 170px;
     }
 }
 
-.cancel-thread-hl-overflow {
-    max-width: 340px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-
-    @media (max-width: 1550px) or (max-height: 750px) {
-        max-width: 240px;
-    }
-}
-
-.threads-channel {
-    font-size: 15px;
-    font-weight: 500;
-    color: #797EF3;
-    margin-left: 22px;
-
-    @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 13px;
-        margin-left: 4px;
-    }
-}
-
-////mainpage components 
-// chat
-
-.chat-headline {
-    height: 38px;
-    font-size: 24px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 50px;
-    white-space: nowrap;
-
-
-    mat-icon:first-child {
-        margin-right: 10px;
-        font-size: 26px;
-        padding-right: 2px;
-        padding-bottom: 2px;
-
-        @media (max-width: 1550px) or (max-height: 750px) {
-            font-size: 24px;
-        }
-    }
-
-    mat-icon:nth-child(2) {
-        margin-left: 10px;
-        font-size: 28px;
-        font-weight: 600;
-        padding-bottom: 2px;
-
-        @media (max-width: 1550px) or (max-height: 750px) {
-            font-size: 24px;
-        }
-    }
+.main-thread-container {
+    padding: 14px 40px 18px 40px;
+    word-break: break-all;
 
     &:hover {
         background-color: #ECEEFE;
-        color: #797EF3;
-    }
 
-    @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 20px;
-        height: 28px;
+        .thread-text {
+            background-color: white;
+        }
+
+        .emoji-box {
+            background-color: white;
+        }
+
+        .add-emoji-box {
+            background-color: white;
+        }
     }
 }
 
-
-.avatar-small {
-    height: 38px;
-    width: 38px;
-    border-radius: 50%;
-    border: 2px solid white;
-    margin-left: -10px;
-    background-color: #c4c4c4;
-
-    @media (max-width: 1550px) or (max-height: 750px) {
-        height: 32px;
-        width: 32px;
-    }
+.hover-main-thread {
+    background-color: #ECEEFE;
 }
 
 .thread-avatar {
@@ -436,7 +383,6 @@ textarea {
     }
 }
 
-
 .thread-creator {
     font-size: 18px;
     font-weight: 700;
@@ -445,7 +391,6 @@ textarea {
         font-size: 16px;
     }
 }
-
 
 .thread-time {
     font-size: 14px;
@@ -482,7 +427,162 @@ textarea {
     }
 }
 
+.own-thread-container {
+    flex-direction: row-reverse;
 
+    .thread-message-box-reverse {
+        flex-direction: row-reverse;
+    }
+
+    .thread-time-reverse {
+        margin-left: 0 !important;
+        margin-right: 20px;
+    }
+
+    .thread-text-reverse {
+        border-radius: 30px !important;
+        border-top-right-radius: 0 !important;
+        background-color: #797EF3 !important;
+        color: white;
+        font-size: 500;
+    }
+}
+
+.thread-container-reverse {
+    flex-direction: row-reverse;
+
+    .thread-message-box-reverse {
+        flex-direction: row-reverse;
+    }
+
+    .thread-time-reverse {
+        margin-left: 0 !important;
+        margin-right: 20px;
+    }
+
+    .thread-text-reverse {
+        border-radius: 30px !important;
+        border-top-right-radius: 0 !important;
+        color: white;
+        font-size: 500;
+    }
+}
+
+.thread-reaction-container {
+    position: absolute;
+    top: -22px;
+    right: 40px;
+    z-index: 8;
+    background-color: white;
+    padding: 2px 10px;
+    border-radius: 50px;
+    border-bottom-left-radius: 0;
+    border: 1px solid #ADB0D9;
+
+    &:hover {
+        border: 1px solid #797EF3;
+    }
+
+    img {
+        height: 20px;
+        object-fit: contain;
+        padding: 6px;
+        border-radius: 50%;
+
+        &:hover {
+            background-color: #ECEEFE;
+        }
+    }
+
+    mat-icon {
+        font-size: 20px;
+        padding: 6px;
+        border-radius: 50%;
+        cursor: pointer;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            color: #797EF3;
+            background-color: #ECEEFE;
+        }
+    }
+
+    .emoji-icon {
+        border-radius: 50%;
+        padding: 6px;
+
+        &:hover {
+            color: #797EF3;
+            background-color: #ECEEFE;
+        }
+    }
+}
+
+.thread-reaction-container-reverse {
+    border-radius: 50px !important;
+    border-bottom-right-radius: 0 !important;
+    right: unset !important;
+    left: 40px;
+}
+
+.thread-edit-btn {
+    position: absolute;
+    left: 30px;
+    top: 18px;
+    padding: 8px 14px;
+    border-radius: 50px;
+    border-top-left-radius: 0;
+    font-weight: 400;
+    font-size: 18px;
+    white-space: nowrap;
+    background-color: white;
+    border: 1px solid #ADB0D9;
+
+    &:hover {
+        font-weight: 600;
+        color: #797EF3;
+        border: 1px solid #797EF3;
+    }
+}
+
+.edit-msg-icon {
+    transform: rotate(90deg);
+}
+
+.edit-msg-input-box {
+    min-height: 75px;
+    padding: 20px;
+    gap: 10px;
+    border-radius: 20px;
+    border-top-right-radius: 0;
+    border: 1px solid #ADB0D9;
+    background-color: white;
+}
+
+.edit-msg-input {
+    font-family: 'Nunito', sans-serif !important;
+    height: 100%;
+    outline: none;
+    border: none;
+    resize: none;
+    font-size: 16px;
+    font-weight: 400;
+    background-color: white;
+}
+
+.thumb-icon {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.btn-container-extra {
+    align-self: flex-end;
+    gap: 20px !important;
+    margin-top: 0 !important;
+}
 
 .message-date-container {
     margin: 10px 35px;
@@ -507,15 +607,6 @@ textarea {
     height: 1px;
     background-color: #ADB0D9;
 }
-
-
-
-
-
-
-
-
-
 
 .message-container {
     position: absolute;
@@ -635,197 +726,4 @@ textarea {
             height: 12px;
         }
     }
-}
-
-
-
-
-
-
-
-
-.own-thread-container {
-    flex-direction: row-reverse;
-
-    .thread-message-box-reverse {
-        flex-direction: row-reverse;
-    }
-
-    .thread-time-reverse {
-        margin-left: 0 !important;
-        margin-right: 20px;
-    }
-
-    .thread-text-reverse {
-        border-radius: 30px !important;
-        border-top-right-radius: 0 !important;
-        background-color: #797EF3 !important;
-        color: white;
-        font-size: 500;
-    }
-}
-
-.thread-container-reverse {
-    flex-direction: row-reverse;
-
-    .thread-message-box-reverse {
-        flex-direction: row-reverse;
-    }
-
-    .thread-time-reverse {
-        margin-left: 0 !important;
-        margin-right: 20px;
-    }
-
-    .thread-text-reverse {
-        border-radius: 30px !important;
-        border-top-right-radius: 0 !important;
-        color: white;
-        font-size: 500;
-    }
-}
-
-.thread-reaction-container {
-    position: absolute;
-    top: -22px;
-    right: 40px;
-    z-index: 8;
-    background-color: white;
-    padding: 2px 10px;
-    border-radius: 50px;
-    border-bottom-left-radius: 0;
-    border: 1px solid #ADB0D9;
-
-    &:hover {
-        border: 1px solid #797EF3;
-    }
-
-    img {
-        height: 20px;
-        object-fit: contain;
-        padding: 6px;
-        border-radius: 50%;
-
-        &:hover {
-            background-color: #ECEEFE;
-        }
-    }
-
-    mat-icon {
-        font-size: 20px;
-        padding: 6px;
-        border-radius: 50%;
-        cursor: pointer;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-            color: #797EF3;
-            background-color: #ECEEFE;
-        }
-    }
-
-    .emoji-icon {
-        border-radius: 50%;
-        padding: 6px;
-
-        &:hover {
-            color: #797EF3;
-            background-color: #ECEEFE;
-        }
-    }
-}
-
-.thread-reaction-container-reverse {
-    border-radius: 50px !important;
-    border-bottom-right-radius: 0 !important;
-    right: unset !important;
-    left: 40px;
-}
-
-.edit-msg-icon {
-    transform: rotate(90deg);
-}
-
-.thread-edit-btn {
-    position: absolute;
-    left: 30px;
-    top: 18px;
-    padding: 8px 14px;
-    border-radius: 50px;
-    border-top-left-radius: 0;
-    font-weight: 400;
-    font-size: 18px;
-    white-space: nowrap;
-    background-color: white;
-    border: 1px solid #ADB0D9;
-
-    &:hover {
-        font-weight: 600;
-        color: #797EF3;
-        border: 1px solid #797EF3;
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-.profile-popup {
-    top: 110px;
-    right: 20px;
-    width: 330px;
-    background-color: white;
-    border-radius: 30px;
-    border-top-right-radius: 0;
-    padding: 45px 40px;
-
-    span {
-        font-size: 18px;
-        font-weight: 700;
-    }
-
-    a {
-        font-size: 16px;
-        font-weight: 600;
-        color: #535AF1;
-    }
-}
-
-.avatar-big {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    align-self: center;
-}
-
-.popup-header-text {
-    font-size: 24px !important;
-}
-
-.online-dot {
-    width: 16px;
-    height: 16px;
-}
-
-.online-text {
-    font-size: 20;
-    font-weight: 400;
-    color: #92C83E;
-}
-
-.popup-email {
-    font-size: 18px;
-    font-weight: 400;
-    color: #535AF1;
-    margin-left: 47px;
 }
