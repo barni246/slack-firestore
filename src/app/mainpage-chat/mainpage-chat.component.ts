@@ -99,6 +99,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       form.resetForm();
       this.message.content = '';
       this.loading = false;
+      this.chatService.isContent = false;
     }
   }
 
@@ -187,6 +188,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     });
 
     this.inEditMessage = null;
+    this.chatService.isEditMessageContent = false;
   }
 
   openThreads(_id: string) {

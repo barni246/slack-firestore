@@ -96,26 +96,16 @@
                 class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)"
-<<<<<<< HEAD
-                    class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined thumb-icon">
-=======
                     class="thumb-icon flex-center pointer">
                     <span class="material-symbols-rounded"
                         [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
->>>>>>> 3fbb70b796c8f1f908b66da6ea4f9bd0a53b4cd2
                         thumb_up
                     </span>
                 </div>
                 <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)"
-<<<<<<< HEAD
-                    class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined thumb-icon">
-=======
                     class="thumb-icon flex-center pointer">
                     <span class="material-symbols-rounded"
                         [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
->>>>>>> 3fbb70b796c8f1f908b66da6ea4f9bd0a53b4cd2
                         thumb_down
                     </span>
                 </div>

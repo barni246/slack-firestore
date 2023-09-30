@@ -40,7 +40,7 @@ export class Thread {
             editMessageContent: this.editMessageContent,
           //  lastAnswerTime: this.lastAnswerTime,
              amountOfAnswers: this.amountOfAnswers,
-          //  userReactions: this.userReactions
+            // userReactions: this.userReactions
         };
     }
 }

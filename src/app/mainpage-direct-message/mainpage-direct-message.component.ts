@@ -193,6 +193,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
       content: this.threads[i].editMessageContent
     });
     this.inEditMessage = null;
+    this.chatService.isEditMessageContent = false;
   }
 
 

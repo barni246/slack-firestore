@@ -109,6 +109,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       form.resetForm();
       this.message_2.content = '';
       this.loading = false;
+      this.chatService.isContent = false;
     }
   }
 
