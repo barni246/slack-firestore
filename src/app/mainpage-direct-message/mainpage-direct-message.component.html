@@ -1,6 +1,6 @@
 <div class="chat-header d-flex">
     <div class="chat-headline d-flex ai-center g-20 pointer">
-        <img (click)="openDialogProfileDmHeader()"  class="thread-avatar" [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+        <img (click)="openDialogProfileDmHeader()"  class="dm-headline-avatar" [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
         <span *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name }}</span>
         <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
@@ -9,10 +9,10 @@
 <div *ngIf="!isThreadsEmpty" class="chat-content">
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
-        <div *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
+        <div *ngIf="!channelService.threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
             [ngStyle]="{ 'margin-top': i === threads.length - 1 ? '120px' : '30px' }">
             <div class="message-date-line"></div>
-            <span class="message-date">{{ getFormattedDate(thread.date) }}</span>
+            <span class="message-date">{{ channelService.getFormattedDate(thread.date) }}</span>
             <div class="message-date-line"></div>
         </div>
 
@@ -29,7 +29,7 @@
                     <span (click)="openDialogDm(thread)" class="thread-creator">{{ thread.ownerName }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                        {{ getFormattedTime(thread.date) }}
+                        {{ channelService.getFormattedTime(thread.date) }}
                     </span>
                 </div>
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
@@ -53,7 +53,14 @@
                 class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 <div class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined">add_reaction</span>
+                    <span class="material-symbols-outlined thumb-icon">
+                        thumb_up
+                    </span>
+                </div>
+                <div class="emoji-icon flex-center pointer">
+                    <span class="material-symbols-outlined thumb-icon">
+                        thumb_down
+                    </span>
                 </div>
                 <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">

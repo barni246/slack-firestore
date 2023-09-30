@@ -32,18 +32,29 @@
 }
 
 .channels-content {
-    height: calc(100% - 120px);
+    height: calc(100% - 95px);
     padding: 0 25px;
+
+    @media (max-width: 920px) {
+        padding-left: 29px;
+    }
+
+    @media (max-width: 450px) {
+        padding: 0;
+    }
 }
 
 .channels-section,
 .direct-message-section {
     margin-top: 20px;
+
+    @media (max-width: 920px) {
+        margin-top: 25px;
+    }
 }
 
 .direct-message-section {
     overflow: hidden;
-    margin-bottom: 20px;
 }
 
 .friends-wrapper {
@@ -125,6 +136,10 @@
     &:hover {
         color: #797EF3;
         background-color: #ECEEFE;
+    }
+
+    @media (max-width:920px) {
+        display: none;
     }
 }
 

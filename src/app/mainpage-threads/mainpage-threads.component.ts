@@ -72,8 +72,8 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       });
 
       this.threadAnswers.sort((a, b) => {
-        const dateA = this.timestampToDate(a.date);
-        const dateB = this.timestampToDate(b.date);
+        const dateA = this.channelService.timestampToDate(a.date);
+        const dateB = this.channelService.timestampToDate(b.date);
         return dateA.getTime() - dateB.getTime();
       });
     });
@@ -139,44 +139,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     });
 
     this.inEditMessage = null;
-  }
-
-  timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
-    return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
-  }
-
-  getFormattedTime(timestamp: any) {
-    const date = this.timestampToDate(timestamp);
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-
-    const formattedTime = `${hours}:${minutes} Uhr`;
-    return formattedTime;
-  }
-
-  getFormattedDate(timestamp: { seconds: number, nanoseconds: number }): string {
-    const options: Intl.DateTimeFormatOptions = {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    };
-    const date = this.timestampToDate(timestamp);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const dateToCompare = new Date(date.getTime());
-    dateToCompare.setHours(0, 0, 0, 0);
-    if (dateToCompare.getTime() === today.getTime()) {
-      return 'Heute';
-    } else {
-      return new Intl.DateTimeFormat('de-DE', options).format(date);
-    }
-  }
-
-  threadSentOnNewDate(index: number, threadAnswers: any[]): boolean {
-    if (index === 0) return false;
-    const currentDate = this.getFormattedDate(threadAnswers[index].date);
-    const prevDate = this.getFormattedDate(threadAnswers[index - 1].date);
-    return currentDate !== prevDate;
   }
 
   getAmountOfAnswers() {

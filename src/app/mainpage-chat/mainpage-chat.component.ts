@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, arrayUnion, collection, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -73,7 +73,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         this.channelService.noCurrentChannel = true;
       }
     });
- }
+  }
 
   async sendMessage(form: NgForm) {
     if (form.valid) {
@@ -116,8 +116,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       });
 
       this.threads.sort((a, b) => {
-        const dateA = this.timestampToDate(a.date);
-        const dateB = this.timestampToDate(b.date);
+        const dateA = this.channelService.timestampToDate(a.date);
+        const dateB = this.channelService.timestampToDate(b.date);
         return dateB.getTime() - dateA.getTime();
       });
     });
@@ -183,7 +183,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await updateDoc(threadDocRef, {
-      content: this.threads[i].editMessageContent 
+      content: this.threads[i].editMessageContent
     });
 
     this.inEditMessage = null;
@@ -210,44 +210,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     } else {
       return amount + ' Antworten';
     }
-  }
-
-  getFormattedTime(timestamp: any) {
-    const date = this.timestampToDate(timestamp);
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-
-    const formattedTime = `${hours}:${minutes} Uhr`;
-    return formattedTime;
-  }
-
-  getFormattedDate(timestamp: { seconds: number, nanoseconds: number }): string {
-    const options: Intl.DateTimeFormatOptions = {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    };
-    const date = this.timestampToDate(timestamp);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const dateToCompare = new Date(date.getTime());
-    dateToCompare.setHours(0, 0, 0, 0);
-    if (dateToCompare.getTime() === today.getTime()) {
-      return 'Heute';
-    } else {
-      return new Intl.DateTimeFormat('de-DE', options).format(date);
-    }
-  }
-
-  timestampToDate(timestamp: { seconds: number, nanoseconds: number }): Date {
-    return new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
-  }
-
-  threadSentOnNewDate(index: number, threads: any[]): boolean {
-    if (index === threads.length - 1) return false;
-    const currentDate = this.getFormattedDate(threads[index].date);
-    const nextDate = this.getFormattedDate(threads[index + 1].date);
-    return currentDate === nextDate;
   }
 
   // isOwnerDifferentFromPrevious(index: number, threads: any[]): boolean {
@@ -293,16 +255,16 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.chatService.serviceThread = this.message;
     event.preventDefault();
     const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-   // dialog.componentInstance.content = this.message;
+    // dialog.componentInstance.content = this.message;
 
   }
- 
 
-   openDialogEmojisChat(thread:any,index:any) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
-  this.chatService.serviceThread = thread;
-     event.preventDefault();
-     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-   }
+
+  openDialogEmojisChat(thread: any, index: any) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
+    this.chatService.serviceThread = thread;
+    event.preventDefault();
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
 
 
   handleDivClick(event: MouseEvent) {
@@ -315,4 +277,18 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   // insertEmoji(event: EmojiEvent) {
   //   // this.chatService.insertEmoji(event);
   // }
+
+  async addReaction(threadId: string, reactionType: string, userID: string) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadId);
+
+    const threadSnap = await getDoc(threadDocRef);
+    const threadData = threadSnap.data() as Thread;
+    const userReactions = threadData.userReactions || {};
+
+    userReactions[userID] = reactionType;  // This will either set or update the reaction for the user
+    await updateDoc(threadDocRef, {
+      userReactions: userReactions
+    });
+  }
 }

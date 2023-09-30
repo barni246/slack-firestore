@@ -88,10 +88,17 @@
 
 
     <div class="profile-container d-flex ai-center j-end p-relative">
+<<<<<<< HEAD
         <span *ngIf="!screenService.mobileMode" class="name pointer"
             (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
             <span class="your-name">{{ accountService.getLoggedInUser().name }}</span>
+=======
+        <span *ngIf="!screenService.mobileMode" class="name pointer hide-name"
+            (click)="$event.stopPropagation(); toggleLogoutPopup()"
+            [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
+            {{ accountService.getLoggedInUser().name }}
+>>>>>>> 1f765edc59f60cb67916a54af496c41645cfcde3
         </span>
         <div class="flex-center p-relative">
             <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"

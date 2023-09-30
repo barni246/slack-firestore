@@ -6,9 +6,9 @@ export class Thread {
     ownerName: string;
     ownerAvatarSrc: string;
     ownerEmail:string;
-
     reactions: any[] = [];
     reactIDs: any[] = [];
+    userReactions: { [key: string]: string } = {};
 
     constructor(obj?: any) {
         this.id = obj && obj.id ? obj.id : '';
@@ -18,6 +18,9 @@ export class Thread {
         this.ownerName = obj && obj.ownerName ? obj.ownerName : '';
         this.ownerAvatarSrc = obj && obj.ownerAvatarSrc ? obj.ownerAvatarSrc : '';
         this.ownerEmail = obj && obj.ownerEmail ? obj.ownerEmail : '';
+        this.reactions = obj && obj.reactions ? obj.reactions : [];
+        this.reactIDs = obj && obj.reactIDs ? obj.reactIDs : [];
+        this.userReactions = obj && obj.userReactions ? obj.userReactions : {};
     }
 
     public toJSON() {
@@ -28,7 +31,10 @@ export class Thread {
             ownerID: this.ownerID,
             ownerName: this.ownerName,
             ownerAvatarSrc: this.ownerAvatarSrc,
-            ownerEmail: this.ownerEmail
+            ownerEmail: this.ownerEmail,
+            reactions: this.reactions,
+            reactIDs: this.reactIDs,
+            userReactions: this.userReactions
         };
     }
 }

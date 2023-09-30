@@ -8,7 +8,7 @@
     </span>
 </div>
 
-<div *ngIf="currentThread" class="threads-content">
+<div *ngIf="currentThread" class="chat-content threads-content">
 
     <div class="main-thread-container d-flex ai-start g-20"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
@@ -20,7 +20,7 @@
                 <span class="thread-creator">{{ currentThread.ownerName }}</span>
                 <span class="thread-time"
                     [class.thread-time-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
-                    {{ getFormattedTime(currentThread.date) }}
+                    {{ channelService.getFormattedTime(currentThread.date) }}
                 </span>
             </div>
             <span class="thread-text"
@@ -37,16 +37,16 @@
 
     <div *ngFor="let answer of threadAnswers; let i = index" class="d-flex f-column">
 
-        <div *ngIf="threadSentOnNewDate(i, threadAnswers)" class="d-flex ai-center message-date-container">
+        <div *ngIf="channelService.threadSentOnNewDate(i, threadAnswers)" class="d-flex ai-center message-date-container">
             <div class="message-date-line"></div>
-            <span class="message-date">{{ getFormattedDate(answer.date) }}</span>
+            <span class="message-date">{{ channelService.getFormattedDate(answer.date) }}</span>
             <div class="message-date-line"></div>
         </div>
 
         <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="answer.ownerID === accountService.getLoggedInUser().id"
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
-            <img (click)="openDialogThread(answer)" class="thread-avatar"
+            <img (click)="openDialogThread(answer)" class="thread-avatar pointer"
                 [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
@@ -55,7 +55,7 @@
                     <span class="thread-creator">{{ answer.ownerName }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
-                        {{ getFormattedTime(answer.date) }}
+                        {{ channelService.getFormattedTime(answer.date) }}
                     </span>
                 </div>
                 <span *ngIf="!(inEditMessage === i)" class="thread-text"
@@ -76,7 +76,14 @@
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)" class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                 <div class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined">add_reaction</span>
+                    <span class="material-symbols-outlined thumb-icon">
+                        thumb_up
+                    </span>
+                </div>
+                <div class="emoji-icon flex-center pointer">
+                    <span class="material-symbols-outlined thumb-icon">
+                        thumb_down
+                    </span>
                 </div>
                 <div *ngIf="answer.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">

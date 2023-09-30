@@ -8,7 +8,8 @@
     </span>
     <div class="d-flex ai-center p-relative">
         <div (click)="openMembers()" class="d-flex ai-center mr-20 assigned-clients-box pointer">
-            <img *ngFor="let member of currentChannelMembers | slice:0:3" class="avatar-small" [src]="member.avatarSrc">
+            <img *ngFor="let member of currentChannelMembers | slice:0:3" class="member-avatar"
+                [src]="member.avatarSrc">
             <span class="assigned-client-count">{{ currentChannel.members.length }}</span>
         </div>
         <div class="add-client-icon-box flex-center pointer"
@@ -22,10 +23,11 @@
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
-        <div  [id]="currentChannel.name + i "  *ngIf="!threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
+        <div [id]="currentChannel.name + i " *ngIf="!channelService.threadSentOnNewDate(i, threads)"
+            class="d-flex ai-center message-date-container"
             [ngStyle]="{ 'margin-top': i === threads.length - 1 ? '120px' : '30px' }">
             <div class="message-date-line"></div>
-            <span class="message-date">{{ getFormattedDate(thread.date) }}</span>
+            <span class="message-date">{{ channelService.getFormattedDate(thread.date) }}</span>
             <div class="message-date-line"></div>
         </div>
 
@@ -46,7 +48,7 @@
                         }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{
-                        getFormattedTime(thread.date) }}</span>
+                        channelService.getFormattedTime(thread.date) }}</span>
                 </div>
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -82,14 +84,22 @@
                 <div *ngIf="thread.amountOfAnswers">
                     <span class="thread-answer-count" (click)="openThreads(thread.id)">{{
                         formatAnswerCount(thread.amountOfAnswers) }}</span>
-                    <span class="thread-time">Letzte Antwort - {{ getFormattedTime(thread.lastAnswerTime) }}</span>
+                    <span class="thread-time">Letzte Antwort - {{ channelService.getFormattedTime(thread.lastAnswerTime)
+                        }}</span>
                 </div>
             </div>
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
                 class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                <div class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined">add_reaction</span>
+                <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)" class="emoji-icon flex-center pointer">
+                    <span class="material-symbols-outlined thumb-icon">
+                        thumb_up
+                    </span>
+                </div>
+                <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)" class="emoji-icon flex-center pointer">
+                    <span class="material-symbols-outlined thumb-icon">
+                        thumb_down
+                    </span>
                 </div>
                 <mat-icon (click)="openThreads(thread.id)">comment</mat-icon>
                 <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
@@ -109,7 +119,7 @@
     (ngSubmit)="sendMessage(chatMessageForm)">
 
     <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="main-chat-input"
-        placeholder="Nachricht an # {{ currentChannel.name }}" [(ngModel)]="message.content" maxlength="1500"
+        placeholder="Nachricht an #{{ currentChannel.name }}" [(ngModel)]="message.content" maxlength="1500"
         required></textarea>
 
     <div class="d-flex message-icons">
