@@ -474,7 +474,7 @@ textarea {
     right: 40px;
     z-index: 8;
     background-color: white;
-    padding: 2px 10px;
+    padding: 3px 10px;
     border-radius: 50px;
     border-bottom-left-radius: 0;
     border: 1px solid #ADB0D9;
@@ -483,20 +483,9 @@ textarea {
         border: 1px solid #797EF3;
     }
 
-    img {
-        height: 20px;
-        object-fit: contain;
-        padding: 6px;
-        border-radius: 50%;
-
-        &:hover {
-            background-color: #ECEEFE;
-        }
-    }
-
     mat-icon {
         font-size: 20px;
-        padding: 6px;
+        padding: 5px;
         border-radius: 50%;
         cursor: pointer;
 
@@ -510,12 +499,16 @@ textarea {
         }
     }
 
-    .emoji-icon {
+    .thumb-icon {
+        font-weight: 600;
         border-radius: 50%;
         padding: 6px;
 
+        span {
+            font-size: 22px;
+        }
+
         &:hover {
-            color: #797EF3;
             background-color: #ECEEFE;
         }
     }
@@ -532,7 +525,7 @@ textarea {
     position: absolute;
     left: 30px;
     top: 18px;
-    padding: 8px 14px;
+    padding: 8px 18px 8px 12px;
     border-radius: 50px;
     border-top-left-radius: 0;
     font-weight: 400;
@@ -540,12 +533,26 @@ textarea {
     white-space: nowrap;
     background-color: white;
     border: 1px solid #ADB0D9;
+    gap: 10px;
 
     &:hover {
-        font-weight: 600;
-        color: #797EF3;
         border: 1px solid #797EF3;
     }
+
+    span {
+        &:hover {
+            font-weight: 600;
+            color: #797EF3;
+        }
+    }
+}
+
+.material-symbols-rounded {
+    font-variation-settings:
+        'FILL' 100,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24
 }
 
 .edit-msg-icon {
@@ -571,11 +578,6 @@ textarea {
     font-size: 16px;
     font-weight: 400;
     background-color: white;
-}
-
-.thumb-icon {
-    font-size: 22px;
-    font-weight: 600;
 }
 
 .btn-container-extra {

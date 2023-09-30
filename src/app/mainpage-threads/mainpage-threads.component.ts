@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { ChannelServiceService } from '../channel-service.service';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
-import { Firestore, addDoc, collection, doc, getDoc, increment, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, increment, limit, onSnapshot, orderBy, query, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/auth';
 import { AccountServiceService } from '../account-service.service';
 import { NgForm } from '@angular/forms';
@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { Channel } from 'src/models/channel.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
+
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -28,9 +29,9 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   currentChannel = new Channel();
   currentThread = new Thread();
-  message_2 = new Thread(); 
+  message_2 = new Thread();
   threadAnswers = [];
-  
+
   loading: boolean = false;
 
   hoveredThreadId: number | null = null;
@@ -167,9 +168,9 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     }
   }
 
-  openDialogThread(currentThread:any) {
+  openDialogThread(currentThread: any) {
     this.chatService.ownerData = currentThread;
-   // event.preventDefault();
+    // event.preventDefault();
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
@@ -181,5 +182,71 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   insertEmoji(event: EmojiEvent) {
     this.chatService.insertEmoji(event);
+  }
+
+
+
+  async addReaction(answerId: string, reactionType: string, userID: string) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
+    const answerCollection = collection(threadDocRef, 'answers');
+    const answerDocRef = doc(answerCollection, answerId);
+
+    const answerSnap = await getDoc(answerDocRef);
+    const answerData = answerSnap.data() as Thread;
+    const userReactions = answerData.userReactions || {};
+
+    // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
+    if (userReactions[userID] === reactionType) {
+      delete userReactions[userID];
+    } else {
+      userReactions[userID] = reactionType;
+    }
+
+    await updateDoc(answerDocRef, {
+      userReactions: userReactions
+    });
+  }
+
+  userHasReacted(answer: Thread, reaction: string, userId: string): boolean {
+    return answer.userReactions && answer.userReactions[userId] === reaction;
+  }
+
+  async deleteMessage(answerId: string) {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
+    const answerCollection = collection(threadDocRef, 'answers');
+
+    // Delete the answer.
+    const answerDocRef = doc(answerCollection, answerId);
+    await deleteDoc(answerDocRef);
+
+    // Update the count of answers by decrementing by 1.
+    await updateDoc(threadDocRef, {
+      amountOfAnswers: increment(-1)
+    });
+
+    // Fetch the current thread data.
+    const threadSnapshot = await getDoc(threadDocRef);
+    const threadData = threadSnapshot.data() as Thread;
+
+    // If the updated amount of answers is now 0, clear the lastAnswerTime.
+    if (threadData.amountOfAnswers === 0) {
+      await updateDoc(threadDocRef, {
+        lastAnswerTime: null // Or however you want to represent no answers.
+      });
+    } else {
+      // Fetch the latest answer based on its date.
+      const latestAnswerQuery = query(answerCollection, orderBy("date", "desc"), limit(1));
+      const latestAnswerSnapshot = await getDocs(latestAnswerQuery);
+
+      if (!latestAnswerSnapshot.empty) {
+        const latestAnswer = latestAnswerSnapshot.docs[0];
+        const answerData = latestAnswer.data() as Thread;
+        await updateDoc(threadDocRef, {
+          lastAnswerTime: answerData.date
+        });
+      }
+    }
   }
 }

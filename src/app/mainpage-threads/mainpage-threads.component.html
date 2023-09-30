@@ -75,22 +75,27 @@
             </div>
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)" class="thread-reaction-container flex-center g-10"
                 [class.thread-reaction-container-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
-                <div class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined thumb-icon">
+                <div (click)="addReaction(answer.id, '+', accountService.getLoggedInUser().id)"
+                    class="thumb-icon flex-center pointer">
+                    <span class="material-symbols-rounded"
+                        [ngStyle]="{'color': userHasReacted(answer, '+', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
                         thumb_up
                     </span>
                 </div>
-                <div class="emoji-icon flex-center pointer">
-                    <span class="material-symbols-outlined thumb-icon">
+                <div (click)="addReaction(answer.id, '-', accountService.getLoggedInUser().id)"
+                    class="thumb-icon flex-center pointer">
+                    <span class="material-symbols-rounded"
+                        [ngStyle]="{'color': userHasReacted(answer, '-', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
                         thumb_down
                     </span>
                 </div>
                 <div *ngIf="answer.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
-                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)" class="thread-edit-btn pointer"
-                        (click)="openEditMessage(answer.id, i)">
-                        Nachricht bearbeiten
+                    <div *ngIf="(hoveredThreadId === i) && (ownThreadId === i)"
+                        class="thread-edit-btn d-flex f-column ai-end">
+                        <span (click)="openEditMessage(answer.id, i)" class="pointer">Nachricht bearbeiten</span>
+                        <span (click)="deleteMessage(answer.id)" class="pointer">Nachricht löschen</span>
                     </div>
                 </div>
             </div>

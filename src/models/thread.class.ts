@@ -6,8 +6,8 @@ export class Thread {
     ownerName: string;
     ownerAvatarSrc: string;
     ownerEmail:string;
-    reactions: any[] = [];
-    reactIDs: any[] = [];
+    lastAnswerTime: any;
+    amountOfAnswers: number;
     userReactions: { [key: string]: string } = {};
 
     constructor(obj?: any) {
@@ -18,8 +18,8 @@ export class Thread {
         this.ownerName = obj && obj.ownerName ? obj.ownerName : '';
         this.ownerAvatarSrc = obj && obj.ownerAvatarSrc ? obj.ownerAvatarSrc : '';
         this.ownerEmail = obj && obj.ownerEmail ? obj.ownerEmail : '';
-        this.reactions = obj && obj.reactions ? obj.reactions : [];
-        this.reactIDs = obj && obj.reactIDs ? obj.reactIDs : [];
+        this.lastAnswerTime = obj && obj.lastAnswerTime ? obj.lastAnswerTime : '';
+        this.amountOfAnswers = obj && obj.amountOfAnswers ? obj.amountOfAnswers : '';
         this.userReactions = obj && obj.userReactions ? obj.userReactions : {};
     }
 
@@ -32,8 +32,8 @@ export class Thread {
             ownerName: this.ownerName,
             ownerAvatarSrc: this.ownerAvatarSrc,
             ownerEmail: this.ownerEmail,
-            reactions: this.reactions,
-            reactIDs: this.reactIDs,
+            lastAnswerTime: this.lastAnswerTime,
+            amountOfAnswers: this.amountOfAnswers,
             userReactions: this.userReactions
         };
     }
