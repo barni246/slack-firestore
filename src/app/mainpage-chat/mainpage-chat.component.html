@@ -53,10 +53,12 @@
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
-                <div  *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
-                    <textarea [(ngModel)]="thread.editMessageContent" class="edit-msg-input"
+                <form *ngIf="inEditMessage === i" #messageForm="ngForm" name="editMessageContent_{{i}}"
+                    class="d-flex j-between f-column edit-msg-input-box">
+                    <textarea [(ngModel)]="thread.editMessageContent" name="editMessageContent_{{i}}"
+                        class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
-                        maxlength="1500">
+                        minlength="1" maxlength="1500" required>
                         {{ loadedMessageContent }}
                     </textarea>
                     <div (click)="handleDivClick($event)" class="btn-container btn-container-extra">
@@ -64,27 +66,26 @@
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                             sentiment_satisfied
                         </span>
-                        <!-- <button (click)="openDialogEmojisChat(thread)">Emojis</button> -->
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
-                        <button class="btn-primary btn-primary-medium"
-                            (click)="editMessage(thread.id, i)">Speichern</button>
+                        <button class="btn-primary btn-primary-medium" (click)="editMessage(thread.id, i)"
+                            [disabled]="!thread.editMessageContent.trim() || !messageForm.valid">Speichern</button>
+                    </div>
+                </form>
+                <div class="reaction-section d-flex ai-center j-end g-10"
+                    [class.reaction-section-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                    <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)" class="reaction-box flex-center pointer">
+                        <span class="material-symbols-rounded thumb-icon-small">
+                            thumb_up
+                        </span>
+                        <span class="reaction-amount">{{ thread.userReactions | reactionCount: '+' }}</span>
+                    </div>
+                    <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)" class="reaction-box flex-center pointer">
+                        <span class="material-symbols-rounded thumb-icon-small">
+                            thumb_down
+                        </span>
+                        <span class="reaction-amount">{{ thread.userReactions | reactionCount: '-' }}</span>
                     </div>
                 </div>
-                <!-- <div class="emoji-section d-flex ai-center g-10"
-                    [class.flex-row-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                    <div class="flex-center add-emoji-box">
-                        <img src="assets/img/icons/add_reaction_blue.png" class="add-emoji pointer"
-                            (mouseenter)="addFilter($event)" (mouseleave)="removeFilter($event)">
-                    </div>
-                    <div class="emoji-box flex-center pointer">
-                        <img src="assets/img/icons/rocket.png">
-                        <span>1</span>
-                    </div>
-                    <div class="emoji-box flex-center pointer">
-                        <img src="assets/img/icons/checkmark.png">
-                        <span>1</span>
-                    </div>
-                </div> -->
                 <div *ngIf="thread.amountOfAnswers">
                     <span class="thread-answer-count" (click)="openThreads(thread.id)">{{
                         formatAnswerCount(thread.amountOfAnswers) }}</span>

@@ -59,7 +59,7 @@ $project-bg: #ECEEFE;
     .search-main-container {
         // position: absolute;
         flex: 1;
-        z-index: 1000;
+        z-index: 98;
         // left: 389px;
         // width: 40%;
         margin-left: 20px;
@@ -82,7 +82,7 @@ $project-bg: #ECEEFE;
             background-color: white;
             padding-left: 30px;
             padding-right: 30px;
-            gap: 20px;
+            // gap: 20px;
             border-radius: 50px;
             border: 1px solid transparent;
 
@@ -152,9 +152,9 @@ $project-bg: #ECEEFE;
 
     .result-container {
 
-        width: 100%;
+        // width: 100%;
         //position: absolute;
-        z-index: 1000;
+        // z-index: 1000;
        // height: 300px;
         //overflow: scroll;
         z-index: 98;
