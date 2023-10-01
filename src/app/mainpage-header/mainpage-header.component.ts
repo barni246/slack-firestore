@@ -45,6 +45,8 @@ export class MainpageHeaderComponent {
   searchResultsEmail: any = [];
   searchResultsChannel: any = [];
   searchResultsThreads: any = [];
+  //selectedThreadId = 'YoTEMmXFTfEI9RwYtWjP';
+  //selectedThreadId:any;
 
   @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
@@ -54,6 +56,8 @@ export class MainpageHeaderComponent {
     private firestore: Firestore,
     private chatService: ChatServiceService,
     private router: Router,
+    private renderer: Renderer2,
+    private el: ElementRef,
     public screenService: ScreenServiceService) {
   }
 
@@ -68,7 +72,18 @@ export class MainpageHeaderComponent {
     this.getStatusUser();
     // this.checkChannelsThreadsContent();
 
+    // const threadId = this.chatService.getThreadId();
+    // if (threadId) {
+    //   // Jetzt kannst du threadId verwenden, um weitere Operationen durchzuführen
+    //   console.log('threadIddddddddddddddd:', threadId);
+    // }
+
+
+
+
+
     this.searchFieldContainer = new ElementRef(null);
+
   }
 
   /**
@@ -171,16 +186,10 @@ export class MainpageHeaderComponent {
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
     await this.fetchUserDataAndChannelData();
-
-
     await this.fetchThreadsData();
     if (this.searchValue) {
       this.updateSearchResults();
-      this.fetchThreadsFromChannelsCollection();
-      // this.addSearchFieldStyles();
-
-    } else {
-      //this.removeSearchFieldStyles();
+      //this.fetchThreadsFromChannelsCollection();
     }
 
   }
@@ -211,6 +220,7 @@ export class MainpageHeaderComponent {
       this.list.push({ type: "channel", data: channelData });
     });
   }
+
 
   async fetchThreadsData() {
     const collRefThreads = collection(this.firestore, "threads");
@@ -244,7 +254,7 @@ export class MainpageHeaderComponent {
     this.searchResultsName = this.filterByName();
     this.searchResultsEmail = this.filterByEmail();
     this.searchResultsChannel = this.filterByChannel();
-    //this.searchResultsThreads = this.filterByThreads();
+    this.fetchThreadsFromChannelsCollection();
   }
 
 
@@ -310,7 +320,7 @@ export class MainpageHeaderComponent {
 
 
 
-  async fetchThreadsFromChannelsCollection() {  // a legjobb eddig!
+  async fetchThreadsFromChannelsCollection() {
     const collRefChannels = collection(this.firestore, "channels");
     const querySnapshotChannels = await getDocs(collRefChannels);
 
@@ -386,15 +396,9 @@ export class MainpageHeaderComponent {
   }
 
 
-
   async onClickOpenChannelAreaAndThread(currentThread: any) {
-
-
     const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
-
     if (selectedThread) {
-      console.log('itt meg müködik!!!!!!!!!!!!!!!!!!!!');
-
       const channelObject = new Channel();
       channelObject.id = selectedThread.channelId;
       channelObject.name = selectedThread.channelName;
@@ -405,65 +409,44 @@ export class MainpageHeaderComponent {
 
       this.accountService.triggerOpenChannelArea(channelObject);
 
-      let indexOfThread = await this.findThreadIndexInChannel(selectedThread.channelId, selectedThread.threadId);
-      // setTimeout(() => {
-      //   const threadId = selectedThread.channelName + indexOfThread;
-      //   const threadContentElement = document.getElementById(threadId);
-      //   console.log(' threadId', threadId);
-
-
-      //   if (threadContentElement) {
-      //     threadContentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      //   }
-      // }, 100);
-
-
       setTimeout(() => {
-        const threadId = selectedThread.channelName + indexOfThread;
-        const threadContentElement = document.getElementById(threadId);
-        console.log(' threadId', threadId);
+        if (selectedThread) {
+          const threadContentElement = document.getElementById(selectedThread.threadId);
+          console.log(threadContentElement);
 
-        if (threadContentElement) {
-          const container = threadContentElement.parentElement;
-          const containerHeight = container.clientHeight;
-          const elementHeight = threadContentElement.clientHeight;
+          threadContentElement.style.width = '100%';
+          threadContentElement.style.border = '1px solid red';
+          threadContentElement.style.borderRadius = '24px';
+          threadContentElement.style.padding = '8px';
+          //threadContentElement.style.setProperty('color', 'red', 'important');
+        
+          setTimeout(() => {
+            threadContentElement.style.width = '';
+            threadContentElement.style.border = '';
+            threadContentElement.style.borderRadius = '';
+            threadContentElement.style.padding = '';
+          }, 2000);
 
-          const scrollOptions: ScrollIntoViewOptions = {
-            behavior: 'smooth',
-            block: 'center',
-            inline: 'nearest',
-          };
-          const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
-          threadContentElement.scrollIntoView(scrollOptions);
-          threadContentElement.scrollTop += scrollOffsetInPixels;
+          if (threadContentElement) {
+            const container = threadContentElement.parentElement;
+            const containerHeight = container.clientHeight;
+            const elementHeight = threadContentElement.clientHeight;
+
+            const scrollOptions: ScrollIntoViewOptions = {
+              behavior: 'smooth',
+              block: 'center',
+              inline: 'nearest',
+            };
+            const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
+            threadContentElement.scrollIntoView(scrollOptions);
+            threadContentElement.scrollTop += scrollOffsetInPixels;
+          }
         }
-      }, 100);
+      }, 300);
     }
     this.search = '';
     this.generalSearch();
   }
-
-
-  // noch bearbeiten!!!!
-  async findThreadIndexInChannel(channelId: string, currentThreadId: string): Promise<number> {
-    const collRefThreads = collection(this.firestore, "channels", channelId, "threads");
-    const querySnapshotThreads = await getDocs(collRefThreads);
-
-    let indexOfThread = -1;
-
-    for (let index = 0; index < querySnapshotThreads.docs.length; index++) {
-      const queryDocSnapshotThreads = querySnapshotThreads.docs[index];
-      const threadId = queryDocSnapshotThreads.id;
-
-      if (threadId === currentThreadId) {
-        indexOfThread = index;
-        //break; 
-      }
-    }
-
-    return indexOfThread;
-  }
-
 
 
   /**

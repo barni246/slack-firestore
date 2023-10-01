@@ -1,4 +1,4 @@
-<div *ngIf="!channelService.noCurrentChannel" class="chat-header d-flex">
+<div  *ngIf="!channelService.noCurrentChannel" class="chat-header d-flex">
     <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()">
         <mat-icon>
             <i>tag</i>
@@ -21,9 +21,9 @@
 </div>
 
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
-    <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
+    <div  *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
-        <div [id]="currentChannel.name + i " *ngIf="!channelService.threadSentOnNewDate(i, threads)"
+        <div  *ngIf="!channelService.threadSentOnNewDate(i, threads)"
             class="d-flex ai-center message-date-container"
             [ngStyle]="{ 'margin-top': i === threads.length - 1 ? '120px' : '30px' }">
             <div class="message-date-line"></div>
@@ -31,7 +31,7 @@
             <div class="message-date-line"></div>
         </div>
 
-        <div class="main-thread-container d-flex ai-start g-20 p-relative"
+        <div  class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
             [class.hover-main-thread]="inEditMessage === i" (mouseenter)="hoveredThreadId = i"
             (mouseleave)="hoveredThreadId = null">
@@ -39,7 +39,7 @@
             <img (click)="openDialogThread(thread)" class="thread-avatar pointer"
                 [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
 
-            <div class="d-flex f-column g-10"
+            <div [id]="thread.id" class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
                 <div class="d-flex ai-baseline"
@@ -53,7 +53,7 @@
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
-                <div *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
+                <div  *ngIf="inEditMessage === i" class="d-flex j-between f-column edit-msg-input-box">
                     <textarea [(ngModel)]="thread.editMessageContent" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                         maxlength="1500">

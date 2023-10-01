@@ -38,11 +38,11 @@ export class ChatServiceService {
     this.channelListSubject.next(channels);
   }
 
-   insertEmoji(event: EmojiEvent) {  // thread antwort braucht es
+  //  insertEmoji(event: EmojiEvent) {  // thread antwort braucht es
    
-     const emojiNative: string = event.emoji.native;
-    this.serviceThread.content += emojiNative; // Fügt das Emoji-Id dem Text hinzu
-   }
+  //    const emojiNative: string = event.emoji.native;
+  //   this.serviceThread.content += emojiNative; // Fügt das Emoji-Id dem Text hinzu
+  //  }
 
   //@ViewChild('myTextarea') textarea: ElementRef;
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
 import { Firestore, addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
@@ -46,6 +46,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
   loadedMessageContent: string;
   event: EmojiEvent
+  //@ViewChild('threadId', { static: false }) threadIdElementRef: ElementRef;
+ // @ViewChildren('threadId') threadElements: QueryList<ElementRef>;
 
   constructor(
     public dialog: MatDialog,
@@ -53,6 +55,16 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public accountService: AccountServiceService,
     public chatService: ChatServiceService) {
   }
+
+
+  // ngAfterViewInit() {
+  //     // Nachdem die Vorlage gerendert wurde, kannst du auf die Elemente zugreifen
+  //     this.threadElements.forEach((elementRef) => {
+  //       // Hier kannst du mit den Elementen arbeiten
+  //       const threadContentElement = elementRef.nativeElement;
+  //       console.log('threadContentElement', threadContentElement);
+  //     });
+  // }
 
 
   containsVisibleCharacter(control) {

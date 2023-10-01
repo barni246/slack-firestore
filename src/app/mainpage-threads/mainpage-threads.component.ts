@@ -185,9 +185,9 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   // insertEmoji(event: EmojiEvent) {
   //   this.chatService.insertEmoji(event);
   // }
-  insertEmoji(event: EmojiEvent) {
-    this.chatService.insertEmoji(event);
-  }
+  // insertEmoji(event: EmojiEvent) {
+  //   this.chatService.insertEmoji(event);
+  // }
 
 
 
