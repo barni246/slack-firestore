@@ -99,7 +99,7 @@ import { ReactionCountPipe } from './reaction-count.pipe';
     provideStorage(() => getStorage()),
     BrowserAnimationsModule
   ],
-  providers: [],
+  providers: [ReactionCountPipe],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

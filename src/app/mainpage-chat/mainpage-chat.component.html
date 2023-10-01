@@ -1,4 +1,4 @@
-<div  *ngIf="!channelService.noCurrentChannel" class="chat-header d-flex">
+<div *ngIf="!channelService.noCurrentChannel" class="chat-header d-flex">
     <span class="chat-headline d-flex ai-center pointer" (click)="openEditChannel()">
         <mat-icon>
             <i>tag</i>
@@ -21,17 +21,16 @@
 </div>
 
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
-    <div  *ngFor="let thread of threads; let i = index" class="d-flex f-column">
+    <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
-        <div  *ngIf="!channelService.threadSentOnNewDate(i, threads)"
-            class="d-flex ai-center message-date-container"
+        <div *ngIf="!channelService.threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
             [ngStyle]="{ 'margin-top': i === threads.length - 1 ? '120px' : '30px' }">
             <div class="message-date-line"></div>
             <span class="message-date">{{ channelService.getFormattedDate(thread.date) }}</span>
             <div class="message-date-line"></div>
         </div>
 
-        <div  class="main-thread-container d-flex ai-start g-20 p-relative"
+        <div class="main-thread-container d-flex ai-start g-20 p-relative"
             [class.own-thread-container]="thread.ownerID === accountService.getLoggedInUser().id"
             [class.hover-main-thread]="inEditMessage === i" (mouseenter)="hoveredThreadId = i"
             (mouseleave)="hoveredThreadId = null">
@@ -71,26 +70,46 @@
                             [disabled]="!thread.editMessageContent.trim() || !messageForm.valid">Speichern</button>
                     </div>
                 </form>
-                <div class="reaction-section d-flex ai-center j-end g-10"
-                    [class.reaction-section-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                    <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)" class="reaction-box flex-center pointer">
-                        <span class="material-symbols-rounded thumb-icon-small">
-                            thumb_up
+                <div class="reaction-section d-flex ai-center g-20"
+                    [class.reaction-section-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                    [class.box-align-no-answer]="!thread.amountOfAnswers">
+                    <div *ngIf="thread.amountOfAnswers" class="d-flex"
+                        [class.j-end]="thread.ownerID === accountService.getLoggedInUser().id">
+                        <span class="thread-answer-count" (click)="openThreads(thread.id)">
+                            {{ formatAnswerCount(thread.amountOfAnswers) }}
                         </span>
-                        <span class="reaction-amount">{{ thread.userReactions | reactionCount: '+' }}</span>
-                    </div>
-                    <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)" class="reaction-box flex-center pointer">
-                        <span class="material-symbols-rounded thumb-icon-small">
-                            thumb_down
+                        <span class="thread-time">
+                            Letzte Antwort - {{ channelService.getFormattedTime(thread.lastAnswerTime) }}
                         </span>
-                        <span class="reaction-amount">{{ thread.userReactions | reactionCount: '-' }}</span>
                     </div>
-                </div>
-                <div *ngIf="thread.amountOfAnswers">
-                    <span class="thread-answer-count" (click)="openThreads(thread.id)">{{
-                        formatAnswerCount(thread.amountOfAnswers) }}</span>
-                    <span class="thread-time">Letzte Antwort - {{ channelService.getFormattedTime(thread.lastAnswerTime)
-                        }}</span>
+                    <div class="d-flex g-10">
+                        <div *ngIf="hasReactions(thread.userReactions, '+')"
+                            (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)"
+                            class="reaction-box flex-center pointer"
+                            [class.reaction-box-reacted]="userHasReacted(thread, '+', accountService.getLoggedInUser().id)">
+                            <span class="material-symbols-rounded thumb-icon-small"
+                                [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
+                                thumb_up
+                            </span>
+                            <span class="reaction-amount"
+                                [ngStyle]="{'font-weight': userHasReacted(thread, '+', accountService.getLoggedInUser().id) ? '700' : 'inherit'}">
+                                {{ thread.userReactions | reactionCount: '+' }}
+                            </span>
+                        </div>
+                        <div *ngIf="hasReactions(thread.userReactions, '-')"
+                            (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)"
+                            class="reaction-box flex-center pointer"
+                            [class.reaction-box-reacted]="userHasReacted(thread, '-', accountService.getLoggedInUser().id)">
+                            <span class="material-symbols-rounded thumb-icon-small"
+                                [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
+                                thumb_down
+                            </span>
+                            <span class="reaction-amount"
+                                [ngStyle]="{'font-weight': userHasReacted(thread, '-', accountService.getLoggedInUser().id) ? '700' : 'inherit'}">
+                                {{ thread.userReactions | reactionCount: '-' }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"

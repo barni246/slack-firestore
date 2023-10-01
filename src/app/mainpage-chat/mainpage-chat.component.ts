@@ -16,6 +16,7 @@ import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { Channel } from 'src/models/channel.class';
+import { ReactionCountPipe } from '../reaction-count.pipe';
 
 
 @Component({
@@ -47,13 +48,14 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   loadedMessageContent: string;
   event: EmojiEvent
   //@ViewChild('threadId', { static: false }) threadIdElementRef: ElementRef;
- // @ViewChildren('threadId') threadElements: QueryList<ElementRef>;
+  // @ViewChildren('threadId') threadElements: QueryList<ElementRef>;
 
   constructor(
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
-    public chatService: ChatServiceService) {
+    public chatService: ChatServiceService,
+    private reactionCountPipe: ReactionCountPipe) {
   }
 
 
@@ -326,5 +328,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await deleteDoc(threadDocRef);
+  }
+
+
+  hasReactions(userReactions: any, reactionType: string): boolean {
+    return this.reactionCountPipe.transform(userReactions, reactionType) > 0;
   }
 }
