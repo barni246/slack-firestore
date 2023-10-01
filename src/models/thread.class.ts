@@ -5,11 +5,11 @@ export class Thread {
     ownerID: string;
     ownerName: string;
     ownerAvatarSrc: string;
-    ownerEmail:string;
+    ownerEmail: string;
     lastAnswerTime: any;
     amountOfAnswers: number;
     userReactions: { [key: string]: string } = {};
-    editMessageContent:string;
+    editMessageContent: string;
 
     constructor(obj?: any) {
         this.id = obj && obj.id ? obj.id : '';
@@ -34,13 +34,10 @@ export class Thread {
             ownerName: this.ownerName,
             ownerAvatarSrc: this.ownerAvatarSrc,
             ownerEmail: this.ownerEmail,
-           // reactions: this.reactions,
-           // reactIDs: this.reactIDs,
+            lastAnswerTime: this.lastAnswerTime,
+            amountOfAnswers: this.amountOfAnswers,
             userReactions: this.userReactions,
             editMessageContent: this.editMessageContent,
-          //  lastAnswerTime: this.lastAnswerTime,
-             amountOfAnswers: this.amountOfAnswers,
-            // userReactions: this.userReactions
         };
     }
 }

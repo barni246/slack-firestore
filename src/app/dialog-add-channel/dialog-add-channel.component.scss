@@ -36,3 +36,8 @@ b {
 .grey-span {
     color: #686868;
 }
+
+button:disabled {
+    background-color: #696969;
+    cursor: not-allowed;
+}

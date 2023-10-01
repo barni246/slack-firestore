@@ -276,16 +276,36 @@
     }
 }
 
-// .emoji-section {
-//     flex-direction: row;
-//     margin-top: -5px;
 
-//     img {
-//         object-fit: contain;
-//         margin-right: 10px;
-//     }
-// }
 
+
+.reaction-section {
+    flex-direction: row;
+    margin-top: -5px;
+    margin-right: 9px;
+}
+
+.reaction-section-reverse {
+    justify-content: flex-start !important;
+    margin-left: 10px;
+    margin-right: 0;
+}
+
+.reaction-box {
+    padding: 4px 8px;
+    border: 1px solid #ADB0D9;
+    border-radius: 50px;
+    gap: 5px;
+
+    &:hover {
+        border: 1px solid #797EF3;
+    }
+
+    .reaction-amount {
+        font-size: 15px;
+        font-weight: 600;
+    }
+}
 // .add-emoji {
 //     height: 22px;
 //     margin-right: 0 !important;
@@ -302,19 +322,5 @@
 
 //     &:hover {
 //         background-color: #ECEEFE !important;
-//     }
-// }
-
-// .emoji-box {
-//     padding: 4px 8px;
-//     border: 1px solid #ADB0D9;
-//     border-radius: 50px;
-
-//     img {
-//         height: 18px;
-//     }
-
-//     &:hover {
-//         border: 1px solid #797EF3;
 //     }
 // }

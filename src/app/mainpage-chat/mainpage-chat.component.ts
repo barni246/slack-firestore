@@ -170,6 +170,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.inEditMessage = null;
   }
 
+
   async openEditMessage(threadId: any, i: number) {
     this.inEditMessage = i;
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
@@ -180,6 +181,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.threads[i].editMessageContent = docSnapshot.data()['content'];
     }
   }
+
+
   async editMessage(threadId: any, i: number) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
@@ -282,19 +285,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   //   // this.chatService.insertEmoji(event);
   // }
 
-  // async addReaction(threadId: string, reactionType: string, userID: string) {
-  //   const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
-  //   const threadDocRef = doc(channelDocRef, 'threads', threadId);
-
-  //   const threadSnap = await getDoc(threadDocRef);
-  //   const threadData = threadSnap.data() as Thread;
-  //   const userReactions = threadData.userReactions || {};
-
-  //   userReactions[userID] = reactionType;  // This will either set or update the reaction for the user
-  //   await updateDoc(threadDocRef, {
-  //     userReactions: userReactions
-  //   });
-  // }
 
   async addReaction(threadId: string, reactionType: string, userID: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);

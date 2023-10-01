@@ -43,10 +43,10 @@ import { DialogChannelMembersComponent } from './dialog-channel-members/dialog-c
 import { DialogChannelAddNewMembersComponent } from './dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { DialogUserProfileComponent } from './dialog-user-profile/dialog-user-profile.component';
 import { ImprintComponent } from './imprint/imprint.component';
-import {MatListModule} from '@angular/material/list';
+import { MatListModule } from '@angular/material/list';
 import { HttpClientModule } from '@angular/common/http';
-import {MatFormFieldModule} from '@angular/material/form-field';
-
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { ReactionCountPipe } from './reaction-count.pipe';
 
 
 @NgModule({
@@ -72,6 +72,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
     DialogChannelMembersComponent,
     DialogChannelAddNewMembersComponent,
     ImprintComponent,
+    ReactionCountPipe,
   ],
   imports: [
     BrowserModule,
