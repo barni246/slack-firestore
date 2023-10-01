@@ -4,7 +4,7 @@
     </div>
 
 
-    <div  *ngIf="!screenService.mobileMode" class="search-main-container">
+    <div *ngIf="!screenService.mobileMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
                 <div class="search-field d-flex ai-center" #searchFieldContainer>
@@ -21,7 +21,9 @@
                                     [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
                                 </div>
                             </div>
-                            <div (click)="onClickDirectMessage(user.data,i)" class="item"
+                            <!-- <div (click)="onClickDirectMessage(user.data,i)" class="item"
+                                *ngFor="let user of searchResultsEmail; let i = index">{{ user.data.email }}</div> -->
+                            <div (click)="openDialogProfileDmHeader(user.data)" class="item"
                                 *ngFor="let user of searchResultsEmail; let i = index">{{ user.data.email }}</div>
                             <div (click)="onClickOpenChannelArea(channel.data)" class="item"
                                 *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>

@@ -11,6 +11,8 @@ import { AppComponent } from '../app.component';
 import { AppModule } from '../app.module';
 import { Thread } from 'src/models/thread.class';
 import { ScreenServiceService } from '../screen-service.service';
+import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
+import { MatDialog } from '@angular/material/dialog';
 
 
 @Component({
@@ -56,8 +58,7 @@ export class MainpageHeaderComponent {
     private firestore: Firestore,
     private chatService: ChatServiceService,
     private router: Router,
-    private renderer: Renderer2,
-    private el: ElementRef,
+    public dialog: MatDialog,
     public screenService: ScreenServiceService) {
   }
 
@@ -355,30 +356,30 @@ export class MainpageHeaderComponent {
 
 
 
-  async checkChannelsThreadsContent() {  // Test
-    const collRefChannels = collection(this.firestore, "channels");
-    const querySnapshotChannels = await getDocs(collRefChannels);
+  // async checkChannelsThreadsContent() {  // Test
+  //   const collRefChannels = collection(this.firestore, "channels");
+  //   const querySnapshotChannels = await getDocs(collRefChannels);
 
-    for (const queryDocSnapshotChannels of querySnapshotChannels.docs) {
-      const channelData = queryDocSnapshotChannels.data() as Channel;
-      const channelId = queryDocSnapshotChannels.id;
+  //   for (const queryDocSnapshotChannels of querySnapshotChannels.docs) {
+  //     const channelData = queryDocSnapshotChannels.data() as Channel;
+  //     const channelId = queryDocSnapshotChannels.id;
 
-      const collRefThreads = collection(collRefChannels, channelId, "threads");
-      const querySnapshotThreads = await getDocs(collRefThreads);
+  //     const collRefThreads = collection(collRefChannels, channelId, "threads");
+  //     const querySnapshotThreads = await getDocs(collRefThreads);
 
-      for (const queryDocSnapshotThreads of querySnapshotThreads.docs) {
-        const threadData = queryDocSnapshotThreads.data() as Thread;
-        const threadContent = threadData.content;
-        const threadId = queryDocSnapshotThreads.id;
+  //     for (const queryDocSnapshotThreads of querySnapshotThreads.docs) {
+  //       const threadData = queryDocSnapshotThreads.data() as Thread;
+  //       const threadContent = threadData.content;
+  //       const threadId = queryDocSnapshotThreads.id;
 
-        console.log(`Channel Name: ${channelData.name}`);
-        console.log(`Channel ID: ${channelId}`);
-        console.log(`Thread Name: ${threadData.ownerName}`);
-        console.log(`Thread ID: ${threadId}`);
-        console.log(`Thread Content: ${threadContent}`);
-      }
-    }
-  }
+  //       console.log(`Channel Name: ${channelData.name}`);
+  //       console.log(`Channel ID: ${channelId}`);
+  //       console.log(`Thread Name: ${threadData.ownerName}`);
+  //       console.log(`Thread ID: ${threadId}`);
+  //       console.log(`Thread Content: ${threadContent}`);
+  //     }
+  //   }
+  // }
 
 
 
@@ -399,54 +400,122 @@ export class MainpageHeaderComponent {
   async onClickOpenChannelAreaAndThread(currentThread: any) {
     const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
     if (selectedThread) {
-      const channelObject = new Channel();
-      channelObject.id = selectedThread.channelId;
-      channelObject.name = selectedThread.channelName;
-      channelObject.description = selectedThread.channelDescription;
-      channelObject.owner = selectedThread.channelOwner;
-      channelObject.date = selectedThread.channelDate;
-      channelObject.members = [];
-
+      const channelObject = this.createChannelObject(selectedThread);
       this.accountService.triggerOpenChannelArea(channelObject);
-
       setTimeout(() => {
-        if (selectedThread) {
-          const threadContentElement = document.getElementById(selectedThread.threadId);
-          console.log(threadContentElement);
-
-          threadContentElement.style.width = '100%';
-          threadContentElement.style.border = '1px solid red';
-          threadContentElement.style.borderRadius = '24px';
-          threadContentElement.style.padding = '8px';
-          //threadContentElement.style.setProperty('color', 'red', 'important');
-        
-          setTimeout(() => {
-            threadContentElement.style.width = '';
-            threadContentElement.style.border = '';
-            threadContentElement.style.borderRadius = '';
-            threadContentElement.style.padding = '';
-          }, 2000);
-
-          if (threadContentElement) {
-            const container = threadContentElement.parentElement;
-            const containerHeight = container.clientHeight;
-            const elementHeight = threadContentElement.clientHeight;
-
-            const scrollOptions: ScrollIntoViewOptions = {
-              behavior: 'smooth',
-              block: 'center',
-              inline: 'nearest',
-            };
-            const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
-            threadContentElement.scrollIntoView(scrollOptions);
-            threadContentElement.scrollTop += scrollOffsetInPixels;
-          }
-        }
+        const threadContentElement = document.getElementById(selectedThread.threadId);
+        this.applyStyling(threadContentElement);
+        setTimeout(() => {
+          this.resetStyling(threadContentElement);
+        }, 2000);
+        this.scrollToElement(threadContentElement);
       }, 300);
     }
     this.search = '';
     this.generalSearch();
   }
+
+
+  createChannelObject(thread: any): Channel {
+    const channelObject = new Channel();
+    channelObject.id = thread.channelId;
+    channelObject.name = thread.channelName;
+    channelObject.description = thread.channelDescription;
+    channelObject.owner = thread.channelOwner;
+    channelObject.date = thread.channelDate;
+    channelObject.members = [];
+    return channelObject;
+  }
+
+
+  applyStyling(element: HTMLElement | null) {
+    if (element) {
+      element.style.width = '100%';
+      element.style.border = '1px solid red';
+      element.style.borderRadius = '24px';
+      element.style.padding = '8px';
+    }
+  }
+
+
+  resetStyling(element: HTMLElement | null) {
+    if (element) {
+      element.style.width = '';
+      element.style.border = '';
+      element.style.borderRadius = '';
+      element.style.padding = '';
+    }
+  }
+
+  
+  scrollToElement(element: HTMLElement | null) {
+    if (element) {
+      const container = element.parentElement;
+      const containerHeight = container.clientHeight;
+      const elementHeight = element.clientHeight;
+      const scrollOptions: ScrollIntoViewOptions = {
+        behavior: 'smooth',
+        block: 'center',
+        inline: 'nearest',
+      };
+      const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
+      element.scrollIntoView(scrollOptions);
+      element.scrollTop += scrollOffsetInPixels;
+    }
+  }
+
+
+  // async onClickOpenChannelAreaAndThread(currentThread: any) {
+  //   const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
+  //   if (selectedThread) {
+  //     const channelObject = new Channel();
+  //     channelObject.id = selectedThread.channelId;
+  //     channelObject.name = selectedThread.channelName;
+  //     channelObject.description = selectedThread.channelDescription;
+  //     channelObject.owner = selectedThread.channelOwner;
+  //     channelObject.date = selectedThread.channelDate;
+  //     channelObject.members = [];
+
+  //     this.accountService.triggerOpenChannelArea(channelObject);
+
+  //     setTimeout(() => {
+  //       if (selectedThread) {
+  //         const threadContentElement = document.getElementById(selectedThread.threadId);
+  //         console.log(threadContentElement);
+
+  //         threadContentElement.style.width = '100%';
+  //         threadContentElement.style.border = '1px solid red';
+  //         threadContentElement.style.borderRadius = '24px';
+  //         threadContentElement.style.padding = '8px';
+  //         //threadContentElement.style.setProperty('color', 'red', 'important');
+
+  //         setTimeout(() => {
+  //           threadContentElement.style.width = '';
+  //           threadContentElement.style.border = '';
+  //           threadContentElement.style.borderRadius = '';
+  //           threadContentElement.style.padding = '';
+  //         }, 2000);
+
+  //         if (threadContentElement) {
+  //           const container = threadContentElement.parentElement;
+  //           const containerHeight = container.clientHeight;
+  //           const elementHeight = threadContentElement.clientHeight;
+
+  //           const scrollOptions: ScrollIntoViewOptions = {
+  //             behavior: 'smooth',
+  //             block: 'center',
+  //             inline: 'nearest',
+  //           };
+  //           const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
+  //           threadContentElement.scrollIntoView(scrollOptions);
+  //           threadContentElement.scrollTop += scrollOffsetInPixels;
+  //         }
+  //       }
+  //     }, 300);
+  //   }
+  //   this.search = '';
+  //   this.generalSearch();
+  // }
 
 
   /**
@@ -463,6 +532,15 @@ export class MainpageHeaderComponent {
         this.generalSearch();
       }
     }
+  }
+
+
+  openDialogProfileDmHeader(user:User) {
+    this.chatService.ownerData = user;
+    this.chatService.ownerData.ownerAvatarSrc = user.avatarSrc;
+    this.chatService.ownerData.ownerName = user.name;
+    this.chatService.ownerData.ownerEmail = user.email;
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
 

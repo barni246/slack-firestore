@@ -26,8 +26,10 @@
             <span>E-Mail-Adresse</span>
         </div>
 
-        <span class="user-email">{{ this.chatService.ownerData.ownerEmail }}</span>
-
+        <!-- <span class="user-email">{{ this.chatService.ownerData.ownerEmail }}</span> -->
+        <a class="user-email" href="mailto:this.chatService.ownerData.ownerEmail" target="_blank">
+            {{ this.chatService.ownerData.ownerEmail }}
+        </a>
         <!-- <div class="nachricht-btn">
             <img (click)="closeThreads()" src="./assets/img/nachricht.png">
         </div> -->

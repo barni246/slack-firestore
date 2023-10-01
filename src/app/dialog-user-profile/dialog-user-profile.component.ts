@@ -29,7 +29,7 @@ export class DialogUserProfileComponent {
 
 
   getStatusUser() {
-    if (this.channelService.savedDmPartner.loggedIn) {
+    if (this.accountService.getLoggedInUser().loggedIn && !this.accountService.getLoggedInUser().isActive) {
       this.status = 'Online';
     } if (this.channelService.savedDmPartner.isActive) {
       this.status = 'Active';

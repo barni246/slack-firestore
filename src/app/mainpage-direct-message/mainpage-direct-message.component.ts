@@ -202,10 +202,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  // insertEmoji(event: EmojiEvent) {
-  //   this.chatService.insertEmoji(event);
-  // }
-
   ngOnDestroy() {
     this.unsubscribeDirectMessage();
     this.unsubscribeSelfMessage();
