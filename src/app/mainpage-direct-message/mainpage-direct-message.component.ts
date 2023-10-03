@@ -245,7 +245,8 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
 
   openDialogDm(thread: any) {
-    console.log('dialig direct message ', thread);
+   
+    console.log('dialig direct message??????????????????????? ', thread);
     this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }

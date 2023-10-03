@@ -2,7 +2,7 @@
     <div class="chat-headline d-flex ai-center g-20 pointer">
         <img (click)="openDialogProfileDmHeader()" class="dm-headline-avatar"
             [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
-        <span *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name }}</span>
+        <span (click)="openDialogProfileDmHeader()" *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name }}</span>
         <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
 </div>
@@ -122,7 +122,7 @@
     <div class="d-flex ai-end">
         <img class="thread-avatar-big pointer" (click)="openExtra(channelService.savedDmPartner)"
             [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
-        <span class="chat-headline headline-no-hover pointer">{{ channelService.savedDmPartner.name }}</span>
+        <span (click)="openExtra(channelService.savedDmPartner)" class="chat-headline headline-no-hover pointer">{{ channelService.savedDmPartner.name }}</span>
     </div>
     <span class="no-content-span">
         Diese Unterhaltung findet nur zwischen

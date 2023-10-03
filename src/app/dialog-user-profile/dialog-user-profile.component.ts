@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
@@ -17,39 +17,16 @@ export class DialogUserProfileComponent {
   @Output() closeEvent = new EventEmitter<void>();
   status = '';
   user = new User();
-  
+  userEmail: string;
+  userDataJson: any = {};
+
+
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService,
-    public firestore: Firestore, public channelService: ChannelServiceService) {
-    this.getStatusUser();
-    console.log('this.chatService.ownerData', this.chatService.ownerData);
-
-  }
-
-
-  getStatusUser() {
-    if (this.accountService.getLoggedInUser().loggedIn && !this.accountService.getLoggedInUser().isActive) {
-      this.status = 'Online';
-    } if (this.channelService.savedDmPartner.isActive) {
-      this.status = 'Active';
-    } if (!this.channelService.savedDmPartner.loggedIn) {
-      this.status = 'Offline';
-    }
-  }
-
-
-  getStatusColor(): string {
-    switch (this.status) {
-      case 'Online':
-        return '#92C83E';
-      case 'Active':
-        return '#444DF2';
-      case 'Offline':
-        return '#686868';
-      default:
-        return 'black';
-    }
+    public firestore: Firestore,
+    public channelService: ChannelServiceService) {
+    this.getUserData();
   }
 
 
@@ -65,5 +42,34 @@ export class DialogUserProfileComponent {
   closeThreads(): void {
     this.dialogRef.close();
   }
+
+
+  async getUserData() {
+    this.userDataJson = {};
+    const currentUserEmail = this.chatService.ownerData.ownerEmail;
+    const collRef = collection(this.firestore, "users");
+    const querySnapshot = await getDocs(collRef);
+    querySnapshot.forEach((doc) => {
+      const userData = doc.data() as User;
+      if (userData.email === currentUserEmail) {
+        this.userDataJson.loggedIn = userData.loggedIn;
+        this.userDataJson.isActive = userData.isActive;
+      }
+    });
+
+    this.getStatusUser();
+  }
+
+
+  getStatusUser() {
+    if (this.userDataJson.loggedIn) {
+      this.status = 'Online';
+    } if (this.userDataJson.isActive) {
+      this.status = 'Active';
+    } if (!this.userDataJson.loggedIn && !this.userDataJson.isActive) {
+      this.status = 'Offline';
+    }
+  }
+
 
 }
