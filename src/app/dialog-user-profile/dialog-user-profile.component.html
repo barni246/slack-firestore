@@ -14,13 +14,13 @@
 
         <div class="status-container">
             <div *ngIf="userDataJson.loggedIn && !userDataJson.isActive" class="online"></div>
-            <div *ngIf="!userDataJson.loggedIn && userDataJson.isActive" class="active"></div>
+            <div *ngIf="userDataJson.loggedIn && userDataJson.isActive" class="active"></div>
             <div *ngIf="!userDataJson.loggedIn && !userDataJson.isActive" class="offline"></div>
           
-            <span *ngIf="userDataJson.loggedIn" style="color:#92C83E" class="status">{{ status }}</span>
-            <span *ngIf="userDataJson.isActive" style="color:#444DF2" class="status">{{ status }}</span>
+            <span *ngIf="userDataJson.loggedIn && !userDataJson.isActive" style="color:#92C83E" class="status">{{ status }}</span>
+            <span *ngIf="userDataJson.isActive && userDataJson.loggedIn" style="color:#444DF2" class="status">{{ status }}</span>
             <span *ngIf="!userDataJson.loggedIn && !userDataJson.isActive" style="color:#686868" class="status">{{ status }}</span>
-        </div>
+          </div>
           
 
         <div class="email-icon-text-container">

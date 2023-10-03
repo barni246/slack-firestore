@@ -95,7 +95,20 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       const channelCollection = collection(this.firestore, 'channels');
       const channelDocRef = doc(channelCollection, this.currentChannel.id);
       const threadCollection = collection(channelDocRef, 'threads');
+      const userCollection = collection(this.firestore, 'users');
 
+      const querySnapshot = await getDocs(userCollection);
+      querySnapshot.forEach(async (docSnapshot) => {
+        const userData = docSnapshot.data() as User;
+        if (userData.email === this.accountService.getLoggedInUser().email) {
+          const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+                    await updateDoc(userDocRef, { isActive: true });
+                    setTimeout(() => {
+                       updateDoc(userDocRef, { isActive: false });
+                    }, 180000);
+        }
+      }); 
+    
       this.message.date = new Date();
       this.message.ownerID = this.accountService.getLoggedInUser().id;
       this.message.ownerName = this.accountService.getLoggedInUser().name;
@@ -265,13 +278,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   openDialogThread(thread) {
-   // console.log('thread!!!!!!!!!!!!!!!!!!!',thread);
-   // thread = this.channelService.savedDmPartner;
-   
-
-    
     this.chatService.ownerData = thread;
-    console.log('this.chatService.ownerData!!!!!!!!!!!!!!!',this.chatService.ownerData);
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
@@ -281,12 +288,11 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.chatService.isContent = true;
     event.preventDefault();
     const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-    // dialog.componentInstance.content = this.message;
 
   }
 
 
-  openDialogEmojisChat(thread) {   // Textarea für channel und hier sollte emojis ins chat "bearbeiten" eingefügt
+  openDialogEmojisChat(thread) {
     this.chatService.serviceThread = thread;
     this.chatService.isEditMessageContent = true;
     event.preventDefault();
@@ -294,16 +300,13 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  handleDivClick(event: MouseEvent) {
-    const clickedDivId = (event.target as HTMLElement).id;
-    console.log('Geklicktes Div-ID:', clickedDivId);
-    const clickedDivClass = (event.target as HTMLElement).classList;
-    console.log('Geklickte Div-Klasse:', clickedDivClass);
-  }
+   handleDivClick(event: MouseEvent) {
+     const clickedDivId = (event.target as HTMLElement).id;
+     console.log('Geklicktes Div-ID:', clickedDivId);
+     const clickedDivClass = (event.target as HTMLElement).classList;
+     console.log('Geklickte Div-Klasse:', clickedDivClass);
+   }
 
-  // insertEmoji(event: EmojiEvent) {
-  //   // this.chatService.insertEmoji(event);
-  // }
 
 
   async addReaction(threadId: string, reactionType: string, userID: string) {

@@ -64,7 +64,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
       }
     });
 
-    
+
   }
 
   /**
@@ -245,24 +245,18 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
 
   openDialogDm(thread: any) {
-   
-    console.log('dialig direct message??????????????????????? ', thread);
     this.chatService.ownerData = thread;
+    this.chatService.ownerData.ownerEmail = this.channelService.savedDmPartner.email;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
   openDialogEmojisEditDm(thread) {
     this.chatService.isEditMessageContent = true;
-    this.chatService.serviceThread = thread;    
+    this.chatService.serviceThread = thread;
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
-    //  insertEmoji(event: EmojiEvent) {
-    //    this.chatService.serviceThread = this.threads[this.inEditMessage].editMessageContent;
-    //   this.chatService.insertEmoji(event);
-    // }
 
-  
   openDialogProfileDmHeader() {
     this.chatService.ownerData = this.channelService.savedDmPartner;
     this.chatService.ownerData.ownerAvatarSrc = this.channelService.savedDmPartner.avatarSrc;
@@ -287,7 +281,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  
+
   async addReaction(threadId: string, reactionType: string, userID: string) {
 
     const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';

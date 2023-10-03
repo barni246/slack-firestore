@@ -12,12 +12,12 @@
 
     <div class="main-thread-container d-flex ai-start g-20"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
-        <img (click)="openDialogThread(currentThread)" class="thread-avatar" src="{{ currentThread.ownerAvatarSrc }}">
+        <img (click)="openDialogThread(currentThread)" class="thread-avatar pointer" src="{{ currentThread.ownerAvatarSrc }}">
         <div class="d-flex f-column g-10"
             [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
             <div class="d-flex ai-baseline"
                 [class.thread-message-box-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
-                <span class="thread-creator">{{ currentThread.ownerName }}</span>
+                <span (click)="openDialogThread(currentThread)" class="thread-creator pointer">{{ currentThread.ownerName }}</span>
                 <span class="thread-time"
                     [class.thread-time-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
                     {{ channelService.getFormattedTime(currentThread.date) }}

@@ -30,6 +30,33 @@ export class DialogUserProfileComponent {
   }
 
 
+
+
+  getStatusUser() {
+    if (this.userDataJson.loggedIn) {
+      this.status = 'Online';
+    } if (this.userDataJson.isActive) {
+      this.status = 'Active';
+    } if (!this.userDataJson.loggedIn && !this.userDataJson.isActive) {
+      this.status = 'Offline';
+    }
+  }
+
+
+  // getStatusColor(): string {
+  //   switch (this.status) {
+  //     case 'Online':
+  //       return '#92C83E';
+  //     case 'Active':
+  //       return '#444DF2';
+  //     case 'Offline':
+  //       return '#686868';
+  //     default:
+  //       return 'black';
+  //   }
+  // }
+
+
   onClickDirectMessage(thread: Thread) {
     this.user.id = thread.id;
     this.user.name = thread.ownerName;
@@ -58,17 +85,6 @@ export class DialogUserProfileComponent {
     });
 
     this.getStatusUser();
-  }
-
-
-  getStatusUser() {
-    if (this.userDataJson.loggedIn) {
-      this.status = 'Online';
-    } if (this.userDataJson.isActive) {
-      this.status = 'Active';
-    } if (!this.userDataJson.loggedIn && !this.userDataJson.isActive) {
-      this.status = 'Offline';
-    }
   }
 
 
