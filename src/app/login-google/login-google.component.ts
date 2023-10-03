@@ -118,6 +118,7 @@ export class LoginGoogleComponent implements OnInit, OnDestroy {
       const userData = userDoc.data() as User;
       if (userData.email === this.user.email) {
         userFound = true;
+        userData.loggedIn = true;
         await this.setLoggedInStatus(userData);
       }
     });
