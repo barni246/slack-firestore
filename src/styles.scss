@@ -470,6 +470,34 @@ textarea {
     border: 1px solid #797EF3 !important;
 }
 
+.reacted-users-box {
+    position: absolute;
+    z-index: 10;
+    top: -29px;
+    left: 26px;
+    // background-color: #444DF2;
+    background-color: #797EF3;
+    border-radius: 30px;
+    padding: 5px 10px;
+}
+
+.reacted-user-span {
+    white-space: nowrap;
+    color: white;
+    margin-bottom: -2px;
+
+    b {
+        font-size: 16px;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    span {
+        font-size: 14px;
+        font-weight: 300;
+    }
+}
+
 .own-thread-container {
     flex-direction: row-reverse;
 

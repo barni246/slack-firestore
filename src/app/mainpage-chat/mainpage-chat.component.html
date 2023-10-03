@@ -84,48 +84,66 @@
                     </div>
                     <div class="d-flex g-10">
                         <div *ngIf="hasReactions(thread.userReactions, '+')"
-                            (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)"
-                            class="reaction-box flex-center pointer"
-                            [class.reaction-box-reacted]="userHasReacted(thread, '+', accountService.getLoggedInUser().id)">
+                            (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().name)"
+                            class="reaction-box flex-center p-relative pointer"
+                            [class.reaction-box-reacted]="userHasReacted(thread, '+', accountService.getLoggedInUser().name)"
+                            (mouseenter)="hoveredThumbUp = i" (mouseleave)="hoveredThumbUp = null">
                             <span class="material-symbols-rounded thumb-icon-small"
-                                [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
+                                [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                                 thumb_up
                             </span>
                             <span class="reaction-amount"
-                                [ngStyle]="{'font-weight': userHasReacted(thread, '+', accountService.getLoggedInUser().id) ? '700' : 'inherit'}">
+                                [ngStyle]="{'font-weight': userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '700' : 'inherit'}">
                                 {{ thread.userReactions | reactionCount: '+' }}
                             </span>
+                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center">
+                                <span class="reacted-user-span">
+                                    <ng-container *ngFor="let part of getReactionMessage(thread.userReactions, '+')">
+                                        <b *ngIf="part.isName">{{ part.text }}</b>
+                                        <span *ngIf="!part.isName">{{ part.text }}</span>
+                                    </ng-container>
+                                </span>
+                            </div>
                         </div>
                         <div *ngIf="hasReactions(thread.userReactions, '-')"
-                            (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)"
-                            class="reaction-box flex-center pointer"
-                            [class.reaction-box-reacted]="userHasReacted(thread, '-', accountService.getLoggedInUser().id)">
+                            (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().name)"
+                            class="reaction-box flex-center p-relative pointer"
+                            [class.reaction-box-reacted]="userHasReacted(thread, '-', accountService.getLoggedInUser().name)"
+                            (mouseenter)="hoveredThumbDown = i" (mouseleave)="hoveredThumbDown = null">
                             <span class="material-symbols-rounded thumb-icon-small"
-                                [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
+                                [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                                 thumb_down
                             </span>
                             <span class="reaction-amount"
-                                [ngStyle]="{'font-weight': userHasReacted(thread, '-', accountService.getLoggedInUser().id) ? '700' : 'inherit'}">
+                                [ngStyle]="{'font-weight': userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '700' : 'inherit'}">
                                 {{ thread.userReactions | reactionCount: '-' }}
                             </span>
+                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center">
+                                <span class="reacted-user-span">
+                                    <ng-container *ngFor="let part of getReactionMessage(thread.userReactions, '-')">
+                                        <b *ngIf="part.isName">{{ part.text }}</b>
+                                        <span *ngIf="!part.isName">{{ part.text }}</span>
+                                    </ng-container>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
                 class="thread-reaction-container flex-center g-10"
-                [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().id)"
+                [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().name">
+                <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().name)"
                     class="thumb-icon flex-center pointer">
                     <span class="material-symbols-rounded"
-                        [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
+                        [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                         thumb_up
                     </span>
                 </div>
-                <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().id)"
+                <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().name)"
                     class="thumb-icon flex-center pointer">
                     <span class="material-symbols-rounded"
-                        [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().id) ? '#444DF2' : 'inherit'}">
+                        [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                         thumb_down
                     </span>
                 </div>
