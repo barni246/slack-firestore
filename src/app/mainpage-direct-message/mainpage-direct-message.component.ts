@@ -5,7 +5,7 @@ import { ChannelServiceService } from '../channel-service.service';
 import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
-import { Firestore, addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Unsubscribe, User } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
@@ -65,8 +65,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
         this.subscribeToDirectMessages();
       }
     });
-
-
   }
 
   /**
@@ -165,6 +163,54 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
 
   /**
+   * Add a reaction to a thread.
+   */
+  async addReaction(threadId: string, reactionType: string, userName: string) {
+    const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
+    const threadCollection = this.getThreadCollection(threadType);
+    const threadDocRef = doc(threadCollection, threadId);
+
+    const userReactions = await this.getUserReactions(threadDocRef);
+    this.updateReaction(userReactions, userName, reactionType);
+
+    await updateDoc(threadDocRef, { userReactions });
+  }
+
+
+  /**
+   * Get user reactions from a thread document.
+   */
+  private async getUserReactions(threadDocRef: DocumentReference<DocumentData>): Promise<Object> {
+    const threadSnap = await getDoc(threadDocRef);
+    const threadData = threadSnap.data() as Thread;
+    return threadData.userReactions || {};
+  }
+
+
+  /**
+   * Update the reaction status for a user in the userReactions object.
+   */
+  private updateReaction(userReactions: Object, userName: string, reactionType: string): void {
+    if (userReactions[userName] === reactionType) {
+      delete userReactions[userName];
+    } else {
+      userReactions[userName] = reactionType;
+    }
+  }
+
+
+  /**
+   * Deletes a thread message from firestore.
+   */
+  async deleteMessage(threadId: string) {
+    const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
+    const threadCollection = this.getThreadCollection(threadType);
+    const threadDocRef = doc(threadCollection, threadId);
+    await deleteDoc(threadDocRef);
+  }
+
+
+  /**
    * Opens the edit message input.
    * @param {any} threadId - The ID of the thread that contains the message to edit.
    * @param {number} i - The index of the message in the threads array.
@@ -195,46 +241,17 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
       content: this.threads[i].editMessageContent
     });
     this.inEditMessage = null;
+    this.hoveredThreadId = null;
+    this.ownThreadId = null;
     this.chatService.isEditMessageContent = false;
   }
 
 
+  /**
+   * Closes the edit message content form
+   */
   closeEdit() {
     this.inEditMessage = null;
-  }
-
-
-  ngOnDestroy() {
-    this.unsubscribeDirectMessage();
-    this.unsubscribeSelfMessage();
-    this.unsubscribeThreads();
-  }
-
-  /**
-   * Unsubscribes from the direct message subscription if active.
-   */
-  private unsubscribeDirectMessage(): void {
-    if (this.directMessageSubscription) {
-      this.directMessageSubscription.unsubscribe();
-    }
-  }
-
-  /**
-   * Unsubscribes from the self message subscription if active.
-   */
-  private unsubscribeSelfMessage(): void {
-    if (this.ownChannelSubscription) {
-      this.ownChannelSubscription.unsubscribe();
-    }
-  }
-
-  /**
-   * Unsubscribes from all threads if active.
-   */
-  private unsubscribeThreads(): void {
-    if (this.unsubThreads) {
-      this.unsubThreads();
-    }
   }
 
 
@@ -283,33 +300,37 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-
-  async addReaction(threadId: string, reactionType: string, userName: string) {
-
-    const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
-    const threadCollection = this.getThreadCollection(threadType);
-    const threadDocRef = doc(threadCollection, threadId);
-
-    const threadSnap = await getDoc(threadDocRef);
-    const threadData = threadSnap.data() as Thread;
-    const userReactions = threadData.userReactions || {};
-
-    // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
-    if (userReactions[userName] === reactionType) {
-      delete userReactions[userName];
-    } else {
-      userReactions[userName] = reactionType;
-    }
-
-    await updateDoc(threadDocRef, {
-      userReactions: userReactions
-    });
+  ngOnDestroy() {
+    this.unsubscribeDirectMessage();
+    this.unsubscribeSelfMessage();
+    this.unsubscribeThreads();
   }
 
-  async deleteMessage(threadId: string) {
-    const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
-    const threadCollection = this.getThreadCollection(threadType);
-    const threadDocRef = doc(threadCollection, threadId);
-    await deleteDoc(threadDocRef);
+
+  /**
+   * Unsubscribes from the direct message subscription if active.
+   */
+  private unsubscribeDirectMessage(): void {
+    if (this.directMessageSubscription) {
+      this.directMessageSubscription.unsubscribe();
+    }
+  }
+
+  /**
+   * Unsubscribes from the self message subscription if active.
+   */
+  private unsubscribeSelfMessage(): void {
+    if (this.ownChannelSubscription) {
+      this.ownChannelSubscription.unsubscribe();
+    }
+  }
+
+  /**
+   * Unsubscribes from all threads if active.
+   */
+  private unsubscribeThreads(): void {
+    if (this.unsubThreads) {
+      this.unsubThreads();
+    }
   }
 }

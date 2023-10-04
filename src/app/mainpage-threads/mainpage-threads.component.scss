@@ -67,3 +67,38 @@
         margin-right: 40px;
     }
 }
+
+.thread-input-small {
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 150px;
+        height: 180px;
+        padding: 10px;
+
+        .btn-container {
+            font-size: 12px !important;
+        }
+    }
+    @media (max-width: 1300px) {
+        width: unset !important;
+        height: unset !important;
+        padding: 20px;
+    }
+}
+
+.thread-edit-close-btn {
+    @media (max-width: 1550px) or (max-height: 750px) {
+        display: none !important;
+    }
+    @media (max-width: 1300px) {
+        display: flex !important;
+    }
+}
+
+.thread-edit-close-icon {
+    @media (max-width: 1550px) or (max-height: 750px) {
+        display: flex;
+    }
+    @media (max-width: 1300px) {
+        display: none;
+    }
+}

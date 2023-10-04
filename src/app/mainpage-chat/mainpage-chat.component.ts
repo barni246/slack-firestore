@@ -1,6 +1,6 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -16,8 +16,6 @@ import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { Channel } from 'src/models/channel.class';
-import { ReactionCountPipe } from '../reaction-count.pipe';
-
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -219,6 +217,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     });
 
     this.inEditMessage = null;
+    this.hoveredThreadId = null;
+    this.ownThreadId = null;
     this.chatService.isEditMessageContent = false;
   }
 

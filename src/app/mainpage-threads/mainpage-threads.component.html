@@ -74,7 +74,7 @@
                 </span>
 
                 <form *ngIf="inEditMessage === i" #answerForm="ngForm" name="editAnswerContent_{{i}}"
-                    class="d-flex j-between f-column edit-msg-input-box">
+                    class="d-flex j-between f-column edit-msg-input-box thread-input-small">
 
                     <textarea [(ngModel)]="answer.editMessageContent" name="editAnswerContent_{{i}}" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
@@ -88,8 +88,9 @@
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                             sentiment_satisfied
                         </span> -->
-                        <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
-                        <button class="btn-primary btn-primary-medium" (click)="editMessage(answer.id, i)"
+                        <button class="btn-secondary btn-secondary-small thread-edit-close-btn" (click)="closeEdit()">Abbrechen</button>
+                        <mat-icon class="close-icon thread-edit-close-icon pointer" (click)="closeEdit()">close</mat-icon>
+                        <button class="btn-primary btn-primary-small" (click)="editMessage(answer.id, i)"
                             [disabled]="!answer.editMessageContent?.trim() || !answerForm.valid">Speichern</button>
                     </div>
 
@@ -116,8 +117,9 @@
                                 {{ answer.userReactions | reactionCount: '+' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center">
-                                <span class="reacted-user-span">
+                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                                [class.reacted-users-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(answer.userReactions, '+')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
@@ -143,8 +145,9 @@
                                 {{ answer.userReactions | reactionCount: '-' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center">
-                                <span class="reacted-user-span">
+                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                                [class.reacted-users-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(answer.userReactions, '-')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>

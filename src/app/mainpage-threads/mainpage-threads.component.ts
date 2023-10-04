@@ -143,6 +143,8 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     });
 
     this.inEditMessage = null;
+    this.hoveredThreadId = null;
+    this.ownThreadId = null;
     this.chatService.isEditMessageContent = false;
   }
 

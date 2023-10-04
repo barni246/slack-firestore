@@ -89,8 +89,9 @@
                                 {{ thread.userReactions | reactionCount: '+' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center">
-                                <span class="reacted-user-span">
+                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                                [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '+')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
@@ -116,8 +117,9 @@
                                 {{ thread.userReactions | reactionCount: '-' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center">
-                                <span class="reacted-user-span">
+                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                                [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '-')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>

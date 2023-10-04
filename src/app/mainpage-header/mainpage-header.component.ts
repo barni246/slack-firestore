@@ -29,11 +29,7 @@ export class MainpageHeaderComponent {
   showLogoutPopup: boolean = false;
   showProfilePopup: boolean = false;
   showEditProfile: boolean = false;
-  hoverCodeIcon: boolean = false;
-  hoverPlusIcon: boolean = false;
-  hoverSmileyIcon: boolean = false;
-  hoverAtIcon: boolean = false;
-  hoverAddClientIcon: boolean = false;
+
   isSidenavOpen: boolean = true;
   user: User;
   isUserEmail: boolean;

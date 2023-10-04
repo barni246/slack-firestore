@@ -21,7 +21,7 @@
 </div>
 
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
-    
+
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
         <div *ngIf="!channelService.threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
@@ -111,9 +111,11 @@
                                 {{ thread.userReactions | reactionCount: '+' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center">
-                                <span class="reacted-user-span">
-                                    <ng-container *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '+')">
+                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                                [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                    <ng-container
+                                        *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '+')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
                                         <span *ngIf="!part.isName">{{ part.text }}</span>
                                     </ng-container>
@@ -137,9 +139,11 @@
                                 {{ thread.userReactions | reactionCount: '-' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center">
-                                <span class="reacted-user-span">
-                                    <ng-container *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '-')">
+                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center"
+                                [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span" [class.reacted-user-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                    <ng-container
+                                        *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '-')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
                                         <span *ngIf="!part.isName">{{ part.text }}</span>
                                     </ng-container>

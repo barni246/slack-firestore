@@ -291,19 +291,23 @@ $project-bg: #ECEEFE;
 .status-container {
     display: flex;
     align-items: center;
-    gap: 16px;
+    // gap: 16px;
     color: #92C83E;
-    margin-bottom: 32px;
+    // margin-bottom: 32px;
+
+    div {
+        margin-left: 4px;
+    }
 
     .status {
         margin-top: 2px;
         font-size: 17px;
     }
 
-    img {
-        width: 16px;
-        height: 16px;
-    }
+    // img {
+    //     width: 16px;
+    //     height: 16px;
+    // }
 
     .online {
         width: 15px;
@@ -396,7 +400,8 @@ $project-bg: #ECEEFE;
     background-color: white;
     border-radius: 30px;
     border-top-right-radius: 0;
-    padding: 45px 40px;
+    padding: 40px;
+    padding-top: 50px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         top: 95px;
@@ -419,8 +424,8 @@ $project-bg: #ECEEFE;
 }
 
 .avatar-big {
-    width: 160px;
-    height: 160px;
+    width: 150px;
+    height: 150px;
     border-radius: 50%;
     align-self: center;
 }
@@ -444,7 +449,7 @@ $project-bg: #ECEEFE;
     font-size: 18px;
     font-weight: 400;
     color: #535AF1;
-    margin-left: 47px;
+    margin-left: 45px;
 }
 
 .edit-profile-input {
@@ -464,4 +469,9 @@ $project-bg: #ECEEFE;
     @media (max-width:1300px) {
         display: none;
     }
+}
+
+.email-icon {
+    font-size: 24px !important;
+    font-weight: 500 !important;
 }
