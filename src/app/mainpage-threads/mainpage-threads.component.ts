@@ -37,6 +37,8 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
+  hoveredThumbUp: number | null = null;
+  hoveredThumbDown: number | null = null;
 
   loadedMessageContent: string;
 
@@ -141,6 +143,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     });
 
     this.inEditMessage = null;
+    this.chatService.isEditMessageContent = false;
   }
 
   getAmountOfAnswers() {
@@ -191,7 +194,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
 
 
-  async addReaction(answerId: string, reactionType: string, userID: string) {
+  async addReaction(answerId: string, reactionType: string, userName: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
     const answerCollection = collection(threadDocRef, 'answers');
@@ -202,19 +205,15 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     const userReactions = answerData.userReactions || {};
 
     // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
-    if (userReactions[userID] === reactionType) {
-      delete userReactions[userID];
+    if (userReactions[userName] === reactionType) {
+      delete userReactions[userName];
     } else {
-      userReactions[userID] = reactionType;
+      userReactions[userName] = reactionType;
     }
 
     await updateDoc(answerDocRef, {
       userReactions: userReactions
     });
-  }
-
-  userHasReacted(answer: Thread, reaction: string, userId: string): boolean {
-    return answer.userReactions && answer.userReactions[userId] === reaction;
   }
 
   async deleteMessage(answerId: string) {

@@ -56,8 +56,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
-    public chatService: ChatServiceService,
-    private reactionCountPipe: ReactionCountPipe) {
+    public chatService: ChatServiceService) {
   }
 
 
@@ -331,72 +330,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     });
   }
 
-  userHasReacted(thread: Thread, reaction: string, userName: string): boolean {
-    return thread.userReactions && thread.userReactions[userName] === reaction;
-  }
-
+  
   async deleteMessage(threadId: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await deleteDoc(threadDocRef);
-  }
-
-  hasReactions(userReactions: any, reactionType: string): boolean {
-    return this.reactionCountPipe.transform(userReactions, reactionType) > 0;
-  }
-
-  getReactedUsersName(userReactions: { [key: string]: string }, reaction: string): string[] {
-    return Object.keys(userReactions).filter(userName => userReactions[userName] === reaction);
-  }
-
-  getReactionMessage(reactions: { [userId: string]: string }, reactionType: string): Array<{ isName: boolean, text: string }> {
-    let messageParts = [];
-    let usersWhoReacted = this.getReactedUsersName(reactions, reactionType);
-    let isUserIncluded = usersWhoReacted.includes(this.accountService.getLoggedInUser().name);
-
-    if (usersWhoReacted.length === 1 && isUserIncluded) {
-      messageParts.push({ isName: true, text: "Du" });
-      messageParts.push({ isName: false, text: " hast reagiert" });
-    } else if (usersWhoReacted.length === 1 && !isUserIncluded) {
-      let otherUser = usersWhoReacted.find(name => name !== this.accountService.getLoggedInUser().name);
-      messageParts.push({ isName: true, text: otherUser });
-      messageParts.push({ isName: false, text: " hat reagiert" });
-    } else if (usersWhoReacted.length === 2 && isUserIncluded) {
-      let otherUser = usersWhoReacted.find(name => name !== this.accountService.getLoggedInUser().name);
-      messageParts.push({ isName: true, text: otherUser });
-      messageParts.push({ isName: false, text: " und" });
-      messageParts.push({ isName: true, text: " Du" });
-      messageParts.push({ isName: false, text: " haben reagiert" });
-    } else if (usersWhoReacted.length === 2) {
-      messageParts.push({ isName: true, text: usersWhoReacted[0] });
-      messageParts.push({ isName: false, text: " und " });
-      messageParts.push({ isName: true, text: usersWhoReacted[1] });
-      messageParts.push({ isName: false, text: " haben reagiert" });
-    } else if (usersWhoReacted.length === 3 && isUserIncluded) {
-      usersWhoReacted = usersWhoReacted.filter(name => name !== this.accountService.getLoggedInUser().name);
-      messageParts.push({ isName: true, text: usersWhoReacted.join(', ') });
-      messageParts.push({ isName: false, text: " und" });
-      messageParts.push({ isName: true, text: " Du" });
-      messageParts.push({ isName: false, text: " haben reagiert" }); 
-    } else if (usersWhoReacted.length === 3) {
-      messageParts.push({ isName: true, text: usersWhoReacted.slice(0, -1).join(', ') });
-      messageParts.push({ isName: false, text: " und " });
-      messageParts.push({ isName: true, text: usersWhoReacted.slice(-1) });
-      messageParts.push({ isName: false, text: " haben reagiert" });
-    } else if (usersWhoReacted.length > 3 && isUserIncluded) {
-      usersWhoReacted = usersWhoReacted.filter(name => name !== this.accountService.getLoggedInUser().name);
-      messageParts.push({ isName: true, text: usersWhoReacted[0] });
-      messageParts.push({ isName: true, text: ", Du" });
-      messageParts.push({ isName: false, text: " und " });
-      messageParts.push({ isName: true, text: " weitere" });
-      messageParts.push({ isName: false, text: " haben reagiert" }); 
-    } else {
-      usersWhoReacted = usersWhoReacted.filter(name => name !== this.accountService.getLoggedInUser().name);
-      messageParts.push({ isName: true, text: usersWhoReacted.slice(0, 2).join(', ') }); 
-      messageParts.push({ isName: false, text: " und " });
-      messageParts.push({ isName: true, text: " weitere" });
-      messageParts.push({ isName: false, text: " haben reagiert" }); 
-    }
-    return messageParts;
   }
 }

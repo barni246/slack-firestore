@@ -39,6 +39,8 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
+  hoveredThumbUp: number | null = null;
+  hoveredThumbDown: number | null = null;
 
   loadedMessageContent: string;
 
@@ -282,7 +284,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
 
 
-  async addReaction(threadId: string, reactionType: string, userID: string) {
+  async addReaction(threadId: string, reactionType: string, userName: string) {
 
     const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
     const threadCollection = this.getThreadCollection(threadType);
@@ -293,19 +295,15 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     const userReactions = threadData.userReactions || {};
 
     // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
-    if (userReactions[userID] === reactionType) {
-      delete userReactions[userID];
+    if (userReactions[userName] === reactionType) {
+      delete userReactions[userName];
     } else {
-      userReactions[userID] = reactionType;
+      userReactions[userName] = reactionType;
     }
 
     await updateDoc(threadDocRef, {
       userReactions: userReactions
     });
-  }
-
-  userHasReacted(thread: Thread, reaction: string, userId: string): boolean {
-    return thread.userReactions && thread.userReactions[userId] === reaction;
   }
 
   async deleteMessage(threadId: string) {

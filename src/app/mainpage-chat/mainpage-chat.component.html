@@ -21,6 +21,7 @@
 </div>
 
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
+    
     <div *ngFor="let thread of threads; let i = index" class="d-flex f-column">
 
         <div *ngIf="!channelService.threadSentOnNewDate(i, threads)" class="d-flex ai-center message-date-container"
@@ -41,25 +42,30 @@
             <div [id]="thread.id" class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
+
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                    <span (click)="openDialogThread(thread)" class="thread-creator pointer">{{ thread.ownerName
-                        }}</span>
+                    <span (click)="openDialogThread(thread)" class="thread-creator pointer">
+                        {{ thread.ownerName }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{
                         channelService.getFormattedTime(thread.date) }}</span>
                 </div>
+
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
+
                 <form *ngIf="inEditMessage === i" #messageForm="ngForm" name="editMessageContent_{{i}}"
                     class="d-flex j-between f-column edit-msg-input-box">
+
                     <textarea [(ngModel)]="thread.editMessageContent" name="editMessageContent_{{i}}"
                         class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                         minlength="1" maxlength="1500" required>
                         {{ loadedMessageContent }}
                     </textarea>
+
                     <div (click)="handleDivClick($event)" class="btn-container btn-container-extra">
                         <span (click)="openDialogEmojisChat(thread)"
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
@@ -69,85 +75,104 @@
                         <button class="btn-primary btn-primary-medium" (click)="editMessage(thread.id, i)"
                             [disabled]="!thread.editMessageContent.trim() || !messageForm.valid">Speichern</button>
                     </div>
+
                 </form>
+
                 <div class="reaction-section d-flex ai-center g-20"
                     [class.reaction-section-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     [class.box-align-no-answer]="!thread.amountOfAnswers">
+
                     <div *ngIf="thread.amountOfAnswers" class="d-flex"
                         [class.j-end]="thread.ownerID === accountService.getLoggedInUser().id">
+
                         <span class="thread-answer-count" (click)="openThreads(thread.id)">
                             {{ formatAnswerCount(thread.amountOfAnswers) }}
                         </span>
                         <span class="thread-time">
                             Letzte Antwort - {{ channelService.getFormattedTime(thread.lastAnswerTime) }}
                         </span>
+
                     </div>
+
                     <div class="d-flex g-10">
-                        <div *ngIf="hasReactions(thread.userReactions, '+')"
+
+                        <div *ngIf="channelService.hasReactions(thread.userReactions, '+')"
                             (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().name)"
                             class="reaction-box flex-center p-relative pointer"
-                            [class.reaction-box-reacted]="userHasReacted(thread, '+', accountService.getLoggedInUser().name)"
+                            [class.reaction-box-reacted]="channelService.userHasReacted(thread, '+', accountService.getLoggedInUser().name)"
                             (mouseenter)="hoveredThumbUp = i" (mouseleave)="hoveredThumbUp = null">
+
                             <span class="material-symbols-rounded thumb-icon-small"
-                                [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
+                                [ngStyle]="{'color': channelService.userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                                 thumb_up
                             </span>
                             <span class="reaction-amount"
-                                [ngStyle]="{'font-weight': userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '700' : 'inherit'}">
+                                [ngStyle]="{'font-weight': channelService.userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '700' : 'inherit'}">
                                 {{ thread.userReactions | reactionCount: '+' }}
                             </span>
+
                             <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center">
                                 <span class="reacted-user-span">
-                                    <ng-container *ngFor="let part of getReactionMessage(thread.userReactions, '+')">
+                                    <ng-container *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '+')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
                                         <span *ngIf="!part.isName">{{ part.text }}</span>
                                     </ng-container>
                                 </span>
                             </div>
+
                         </div>
-                        <div *ngIf="hasReactions(thread.userReactions, '-')"
+
+                        <div *ngIf="channelService.hasReactions(thread.userReactions, '-')"
                             (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().name)"
                             class="reaction-box flex-center p-relative pointer"
-                            [class.reaction-box-reacted]="userHasReacted(thread, '-', accountService.getLoggedInUser().name)"
+                            [class.reaction-box-reacted]="channelService.userHasReacted(thread, '-', accountService.getLoggedInUser().name)"
                             (mouseenter)="hoveredThumbDown = i" (mouseleave)="hoveredThumbDown = null">
+
                             <span class="material-symbols-rounded thumb-icon-small"
-                                [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
+                                [ngStyle]="{'color': channelService.userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                                 thumb_down
                             </span>
                             <span class="reaction-amount"
-                                [ngStyle]="{'font-weight': userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '700' : 'inherit'}">
+                                [ngStyle]="{'font-weight': channelService.userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '700' : 'inherit'}">
                                 {{ thread.userReactions | reactionCount: '-' }}
                             </span>
+
                             <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center">
                                 <span class="reacted-user-span">
-                                    <ng-container *ngFor="let part of getReactionMessage(thread.userReactions, '-')">
+                                    <ng-container *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '-')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
                                         <span *ngIf="!part.isName">{{ part.text }}</span>
                                     </ng-container>
                                 </span>
                             </div>
+
                         </div>
                     </div>
                 </div>
             </div>
+
             <div *ngIf="hoveredThreadId === i && !(inEditMessage === i)"
                 class="thread-reaction-container flex-center g-10"
-                [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().name">
+                [class.thread-reaction-container-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+
                 <div (click)="addReaction(thread.id, '+', accountService.getLoggedInUser().name)"
                     class="thumb-icon flex-center pointer">
                     <span class="material-symbols-rounded"
-                        [ngStyle]="{'color': userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
+                        [ngStyle]="{'color': channelService.userHasReacted(thread, '+', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                         thumb_up
                     </span>
                 </div>
+
                 <div (click)="addReaction(thread.id, '-', accountService.getLoggedInUser().name)"
                     class="thumb-icon flex-center pointer">
                     <span class="material-symbols-rounded"
-                        [ngStyle]="{'color': userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
+                        [ngStyle]="{'color': channelService.userHasReacted(thread, '-', accountService.getLoggedInUser().name) ? '#444DF2' : 'inherit'}">
                         thumb_down
                     </span>
                 </div>
+
                 <mat-icon (click)="openThreads(thread.id)">comment</mat-icon>
+
                 <div *ngIf="thread.ownerID === accountService.getLoggedInUser().id" class="p-relative"
                     (mouseenter)="ownThreadId = i" (mouseleave)="ownThreadId = null">
                     <mat-icon class="edit-msg-icon">keyboard_control</mat-icon>
@@ -157,6 +182,7 @@
                         <span (click)="deleteMessage(thread.id)" class="pointer">Nachricht löschen</span>
                     </div>
                 </div>
+
             </div>
         </div>
     </div>
@@ -177,7 +203,6 @@
             </span>
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
-            <!-- hallo barnabas der nachfolgende span ist dein emoji-button :)  -->
             <span (click)="openDialogEmojis()"
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 sentiment_satisfied
