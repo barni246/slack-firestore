@@ -1,7 +1,7 @@
 <div class="login-cont">
 
 
-    <div [style.display]="!isIntro ? 'flex' : 'none' " >
+    <div [style.display]="!isIntro ? 'flex' : 'none' ">
         <img class="logo" src="./assets/img/logo.png">
     </div>
 
@@ -48,9 +48,12 @@
                 </div>
 
                 <div class="password-cont">
-                    <img class="eye" [src]="showPassword ? './assets/img/eye_open.svg' : './assets/img/eye-slash-regular.svg'" (click)="togglePasswordVisibility()">
-                    <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()" type="{{ showPassword ? 'text' : 'password' }}"
-                        name="password" placeholder="Password" autocomplete="on" ngModel #passwordInput="ngModel">
+                    <img class="eye"
+                        [src]="showPassword ? './assets/img/eye_open.svg' : './assets/img/eye-slash-regular.svg'"
+                        (click)="togglePasswordVisibility()">
+                    <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()"
+                        type="{{ showPassword ? 'text' : 'password' }}" name="password" placeholder="Password"
+                        autocomplete="on" ngModel #passwordInput="ngModel">
                     <img src="./assets/img/lock.png">
                     <div [style.display]="passwordInput.touched ? (isPasswordValid ? 'none' : 'flex') : 'none'"
                         [class.warning-invalid]="!isPasswordValid">
@@ -69,10 +72,14 @@
                 <div class="oder-text">ODER</div>
                 <div class="underline"></div>
             </div>
-           
-            <div class="login-with-google pointer" [routerLink]="'/login-google'">
+
+            <!-- <div class="login-with-google pointer" [routerLink]="'/login-google'">
                   <img src="./assets/img/Google.png">
                   <span>Anmelden mit Google</span>
+            </div> -->
+
+            <div class="google-btn-container flex-center">
+                <div id="buttonDiv"></div>
             </div>
 
             <div class="btn-cont">
@@ -87,8 +94,8 @@
     </mat-card>
 
     <footer>
-        <span [routerLink]="'/imprint'" >Impressum</span>
+        <span [routerLink]="'/imprint'">Impressum</span>
         <span>Datenschutz</span>
     </footer>
-    
+
 </div>

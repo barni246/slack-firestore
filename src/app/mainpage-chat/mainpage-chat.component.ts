@@ -103,13 +103,13 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         const userData = docSnapshot.data() as User;
         if (userData.email === this.accountService.getLoggedInUser().email) {
           const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
-                    await updateDoc(userDocRef, { isActive: true });
-                    setTimeout(() => {
-                       updateDoc(userDocRef, { isActive: false });
-                    }, 180000);
+          await updateDoc(userDocRef, { isActive: true });
+          setTimeout(() => {
+            updateDoc(userDocRef, { isActive: false });
+          }, 180000);
         }
-      }); 
-    
+      });
+
       this.message.date = new Date();
       this.message.ownerID = this.accountService.getLoggedInUser().id;
       this.message.ownerName = this.accountService.getLoggedInUser().name;
@@ -301,14 +301,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-   handleDivClick(event: MouseEvent) {
-     const clickedDivId = (event.target as HTMLElement).id;
-     console.log('Geklicktes Div-ID:', clickedDivId);
-     const clickedDivClass = (event.target as HTMLElement).classList;
-     console.log('Geklickte Div-Klasse:', clickedDivClass);
-   }
-
-
+  handleDivClick(event: MouseEvent) {
+    const clickedDivId = (event.target as HTMLElement).id;
+    console.log('Geklicktes Div-ID:', clickedDivId);
+    const clickedDivClass = (event.target as HTMLElement).classList;
+    console.log('Geklickte Div-Klasse:', clickedDivClass);
+  }
 
   async addReaction(threadId: string, reactionType: string, userName: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
@@ -330,7 +328,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     });
   }
 
-  
   async deleteMessage(threadId: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
