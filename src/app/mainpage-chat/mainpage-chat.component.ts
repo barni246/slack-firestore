@@ -301,13 +301,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  handleDivClick(event: MouseEvent) {
-    const clickedDivId = (event.target as HTMLElement).id;
-    console.log('Geklicktes Div-ID:', clickedDivId);
-    const clickedDivClass = (event.target as HTMLElement).classList;
-    console.log('Geklickte Div-Klasse:', clickedDivClass);
-  }
-
   async addReaction(threadId: string, reactionType: string, userName: string) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);

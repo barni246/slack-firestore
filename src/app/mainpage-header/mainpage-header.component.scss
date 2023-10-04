@@ -34,14 +34,14 @@ $project-bg: #ECEEFE;
         }
 
         // .code-symbol {
-            //     transform: rotate(180deg);
-            //     transition: all 125 ease-in-out;
-            
-            //     &:hover {
-                //         transform: none;
-                //     }
-                // }
-                
+        //     transform: rotate(180deg);
+        //     transition: all 125 ease-in-out;
+
+        //     &:hover {
+        //         transform: none;
+        //     }
+        // }
+
         img {
             object-fit: contain;
 
@@ -127,7 +127,7 @@ $project-bg: #ECEEFE;
         }
     }
 
-    
+
 
     // .border-radius-bottom-none {
     //     border-bottom-left-radius: 0 !important;
@@ -155,10 +155,10 @@ $project-bg: #ECEEFE;
         // width: 100%;
         //position: absolute;
         // z-index: 1000;
-       // height: 300px;
+        // height: 300px;
         //overflow: scroll;
         z-index: 98;
-      
+
 
         @media (max-width: 1550px) or (max-height: 750px) {
             height: 55px;
@@ -289,19 +289,30 @@ $project-bg: #ECEEFE;
 }
 
 .status-container {
-    display: flex;
-    align-items: center;
-    // gap: 16px;
-    color: #92C83E;
+    // display: flex;
+    // color: #92C83E;
     // margin-bottom: 32px;
 
     div {
         margin-left: 4px;
+        width: 17px;
+        height: 17px;
+        border-radius: 100%;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            width: 16px;
+            height: 16px;
+        }
     }
 
     .status {
-        margin-top: 2px;
+        // margin-top: 2px;
         font-size: 17px;
+        font-weight: 500;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            font-size: 16px;
+        }
     }
 
     // img {
@@ -309,52 +320,61 @@ $project-bg: #ECEEFE;
     //     height: 16px;
     // }
 
-    .online {
-        width: 15px;
-        height: 15px;
-        border-radius: 100%;
-        background-color: #92C83E;
-    }
+    // .online {
+    //     background-color: #92C83E;
+    // }
 
-    .offline {
-        width: 15px;
-        height: 15px;
-        border-radius: 100%;
-        background-color: #686868;
-    }
+    // .offline {
+    //     // width: 15px;
+    //     // height: 15px;
+    //     // border-radius: 100%;
+    //     background-color: #686868;
+    // }
 
-    .active {
-        width: 15px;
-        height: 15px;
-        border-radius: 100%;
-        background-color: #444DF2;
-    }
+    // .active {
+    //     // width: 15px;
+    //     // height: 15px;
+    //     // border-radius: 100%;
+    //     background-color: #444DF2;
+    // }
 }
 
 
 
 
-.status-check {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    z-index: 1;
-    height: 12px;
-    width: 12px;
-    border-radius: 50%;
-    border: 2px solid white;
-}
+// .status-check {
+//     position: absolute;
+//     bottom: 0;
+//     right: 0;
+//     z-index: 1;
+//     height: 12px;
+//     width: 12px;
+//     border-radius: 50%;
+//     border: 2px solid white;
+// }
 
-.status-online {
+.dot-online {
     background-color: #92C83E;
 }
 
-.status-offline {
+.dot-offline {
     background-color: #686868;
 }
 
-.status-active {
+.dot-active {
     background-color: #444DF2;
+}
+
+.span-online {
+    color: #92C83E;
+}
+
+.span-offline {
+    color: #686868;
+}
+
+.span-active {
+    color: #444DF2;
 }
 
 .cancel-hover {
@@ -367,24 +387,71 @@ $project-bg: #ECEEFE;
 .logout-popup {
     top: 110px;
     right: 20px;
-    height: 150px;
-    width: 250px;
+    width: 145px;
     background-color: white;
     border-radius: 30px;
     border-top-right-radius: 0;
-    gap: 45px;
+    gap: 40px;
+    align-items: flex-start;
+    padding: 40px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         top: 95px;
+        width: 135px;
+        gap: 30px;
     }
 
     @media (max-width: 920px) {
         top: 80px;
     }
 
+    @media (max-width: 700px) {
+        top: 0;
+        left: 0;
+        width: calc(100% - 80px);
+        border-radius: 0;
+        border-bottom-right-radius: 30px;
+        border-bottom-left-radius: 30px;
+    }
+
+    @media (max-width: 450px) {
+        padding: 20px 40px;
+        gap: 20px;
+    }
+
     span {
         font-size: 24px;
         font-weight: 600;
+        gap: 20px;
+
+        span {
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            font-size: 22px;
+
+            span {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            font-size: 20px;
+
+            span {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            font-size: 18px;
+
+            span {
+                font-size: 22px;
+            }
+        }
 
         &:hover {
             color: #797EF3;
@@ -396,7 +463,7 @@ $project-bg: #ECEEFE;
 .profile-popup {
     top: 110px;
     right: 20px;
-    width: 330px;
+    width: 300px;
     background-color: white;
     border-radius: 30px;
     border-top-right-radius: 0;
@@ -405,21 +472,52 @@ $project-bg: #ECEEFE;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         top: 95px;
+        padding: 40px;
     }
 
     @media (max-width: 920px) {
         top: 80px;
     }
 
+    @media (max-width: 700px) {
+        top: 0;
+        right: 0;
+        width: calc(100% - 80px);
+        height: calc(100% - 80px);
+        border-radius: 0;
+    }
+
     span {
         font-size: 18px;
         font-weight: 700;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            font-size: 17px;
+        }
+
+        @media (max-width: 700px) {
+            font-size: 18px;
+        }
     }
 
     a {
         font-size: 16px;
         font-weight: 600;
         color: #535AF1;
+        margin-left: 65px;
+    }
+}
+
+.popup-name {
+    font-size: 28px !important;
+    font-weight: 700 !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 26px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 28px !important;
     }
 }
 
@@ -428,31 +526,63 @@ $project-bg: #ECEEFE;
     height: 150px;
     border-radius: 50%;
     align-self: center;
+    margin-top: 40px;
+    margin-bottom: 40px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 135px;
+        height: 135px;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 700px) {
+        width: 150px;
+        height: 150px;
+        margin-top: 40px;
+        margin-bottom: 40px;
+    }
 }
 
 .popup-header-text {
     font-size: 24px !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 22px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 24px !important;
+    }
 }
 
-.online-dot {
-    width: 16px;
-    height: 16px;
-}
+// .online-dot {
+//     width: 16px;
+//     height: 16px;
+// }
 
-.online-text {
-    font-size: 20;
-    font-weight: 400;
-    color: #92C83E;
-}
+// .online-text {
+//     font-weight: 400;
+//     color: #92C83E;
+// }
 
 .popup-email {
-    font-size: 18px;
-    font-weight: 400;
+    font-size: 17px !important;
+    font-weight: 600 !important;
     color: #535AF1;
     margin-left: 45px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 16px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 17px !important;
+    }
 }
 
 .edit-profile-input {
+    font-family: 'Nunito', sans-serif !important;
     font-size: 18px;
     font-weight: 500;
     padding: 15px 20px;
@@ -462,6 +592,16 @@ $project-bg: #ECEEFE;
     &:focus-visible {
         outline: none;
         border: 1px solid #444DF2;
+    }
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 16px;
+        padding: 12px 20px;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 18px;
+        padding: 15px 20px;
     }
 }
 
@@ -474,4 +614,12 @@ $project-bg: #ECEEFE;
 .email-icon {
     font-size: 24px !important;
     font-weight: 500 !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 22px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 24px !important;
+    }
 }
