@@ -86,9 +86,9 @@
                     <div class="p-relative mr-20 d-flex">
                         <img class="friends-avatar" src="{{ accountService.getLoggedInUser().avatarSrc }}">
                         <div class="status-check"
-                            [class.status-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.status-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                            [class.status-online]="colorGreen"
+                            [class.status-offline]="colorGray"
+                            [class.status-active]="colorBlue">
                         </div>
                     </div>
                     <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>

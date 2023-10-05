@@ -86,6 +86,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         this.channelService.noCurrentChannel = true;
       }
     });
+    this.checkUserAktivity(this.accountService.getLoggedInUser());
   }
 
   async sendMessage(form: NgForm) {
@@ -94,20 +95,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       const channelCollection = collection(this.firestore, 'channels');
       const channelDocRef = doc(channelCollection, this.currentChannel.id);
       const threadCollection = collection(channelDocRef, 'threads');
-      const userCollection = collection(this.firestore, 'users');
-
-      const querySnapshot = await getDocs(userCollection);
-      querySnapshot.forEach(async (docSnapshot) => {
-        const userData = docSnapshot.data() as User;
-        if (userData.email === this.accountService.getLoggedInUser().email) {
-          const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
-          await updateDoc(userDocRef, { isActive: true });
-          setTimeout(() => {
-            updateDoc(userDocRef, { isActive: false });
-          }, 180000);
-        }
-      });
-
+    
       this.message.date = new Date();
       this.message.ownerID = this.accountService.getLoggedInUser().id;
       this.message.ownerName = this.accountService.getLoggedInUser().name;
@@ -121,13 +109,52 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       await updateDoc(threadDocRef, {
         id: newThread.id
       });
-
+      this.userIsActive();
       form.resetForm();
       this.message.content = '';
       this.loading = false;
       this.chatService.isContent = false;
     }
   }
+
+
+ async userIsActive() {
+    const userCollection = collection(this.firestore, 'users');
+    const querySnapshot = await getDocs(userCollection);
+    querySnapshot.forEach(async (docSnapshot) => {
+      const userData = docSnapshot.data() as User;
+      if (userData.email === this.accountService.getLoggedInUser().email) {
+        const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+        await updateDoc(userDocRef, { isActive: true });
+        this.updateUserActivity(userData)
+        setTimeout(() => {
+          updateDoc(userDocRef, { isActive: false });
+        }, 100000);
+      }
+    });
+  }
+
+
+  updateUserActivity(user) {
+    const userDocRef = doc(collection(this.firestore,'users'), user.id );
+    const localStoragekey = 'userActivity';
+    localStorage.setItem(localStoragekey, 'true');
+    updateDoc(userDocRef, {isActive: true}).then(() => {
+      setTimeout(async () => {
+        localStorage.removeItem(localStoragekey);
+      }, 100000);
+    });
+  }
+  
+
+  checkUserAktivity(user) {
+    const localStoragekey = 'userActivity';
+    const userActivity = localStorage.getItem(localStoragekey);
+    if(userActivity === 'true'){
+      this.updateUserActivity(user);
+    }
+  }
+  
 
   setupThreads(channelId: string) {
     const channelDocRef = doc(this.firestore, 'channels', channelId);

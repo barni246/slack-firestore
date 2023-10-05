@@ -24,7 +24,11 @@
                             <!-- <div (click)="onClickDirectMessage(user.data,i)" class="item"
                                 *ngFor="let user of searchResultsEmail; let i = index">{{ user.data.email }}</div> -->
                             <div (click)="openDialogProfileDmHeader(user.data)" class="item"
-                                *ngFor="let user of searchResultsEmail; let i = index">{{ user.data.email }}</div>
+                                *ngFor="let user of searchResultsEmail; let i = index">
+                                <div class="item-content">
+                                    <img src="./assets/img/mail.png"> {{ user.data.email }}
+                                </div>
+                                 </div>
                             <div (click)="onClickOpenChannelArea(channel.data)" class="item"
                                 *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
                             <div (click)="onClickOpenChannelAreaAndThread(thread)" class="item"
@@ -99,9 +103,9 @@
             <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
                 (click)="$event.stopPropagation(); toggleLogoutPopup()">
             <div class="status-check"
-                [class.status-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                [class.status-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                [class.dot-online]="colorGreen"
+                [class.dot-offline]="colorGray"
+                [class.dot-active]="colorBlue">
             </div>
         </div>
         <mat-icon *ngIf="!screenService.mobileMode" class="arrow-icon pointer"
@@ -134,17 +138,17 @@
                 </div>
                 <div *ngIf="!showEditProfile" class="status-container d-flex ai-center w-100 g-20 mt-20">
 
+
                     <!-- <div class="status-container g-20"> -->
-                        <div [class.dot-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.dot-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.dot-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
-                        </div>
-                        <div class="status"
-                            [class.span-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.span-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.span-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
-                            {{ status }}</div>
+                    <div class="dot" [class.dot-online]="colorGreen" [class.dot-active]="colorBlue"
+                        [class.dot-offline]="colorGray">
+                    </div>
+                    <div class="status" [class.span-online]="colorGreen" [class.span-offline]="colorGray"
+                        [class.span-active]="colorBlue">
+                        {{ status }}
+                    </div>
                     <!-- </div> -->
+
 
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex ai-end w-100 g-20 mt-30">

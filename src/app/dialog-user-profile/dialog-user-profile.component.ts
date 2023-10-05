@@ -6,6 +6,7 @@ import { Firestore, collection, getDocs } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { ChannelServiceService } from '../channel-service.service';
 import { Thread } from 'src/models/thread.class';
+import { UsersCollectionService } from '../users-collection.service';
 
 
 @Component({
@@ -19,42 +20,19 @@ export class DialogUserProfileComponent {
   user = new User();
   userEmail: string;
   userDataJson: any = {};
+  colorBlue = false;
+  colorGreen = false;
+  colorGray = false;
 
 
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService,
     public firestore: Firestore,
-    public channelService: ChannelServiceService) {
-    this.getUserData();
+    public channelService: ChannelServiceService,
+    public usersCollService: UsersCollectionService) {
+    this.statusCheck();
   }
-
-
-
-
-  getStatusUser() {
-    if (this.userDataJson.loggedIn) {
-      this.status = 'Online';
-    } if (this.userDataJson.isActive) {
-      this.status = 'Active';
-    } if (!this.userDataJson.loggedIn && !this.userDataJson.isActive) {
-      this.status = 'Offline';
-    }
-  }
-
-
-  // getStatusColor(): string {
-  //   switch (this.status) {
-  //     case 'Online':
-  //       return '#92C83E';
-  //     case 'Active':
-  //       return '#444DF2';
-  //     case 'Offline':
-  //       return '#686868';
-  //     default:
-  //       return 'black';
-  //   }
-  // }
 
 
   onClickDirectMessage(thread: Thread) {
@@ -71,21 +49,27 @@ export class DialogUserProfileComponent {
   }
 
 
-  async getUserData() {
-    this.userDataJson = {};
-    const currentUserEmail = this.chatService.ownerData.ownerEmail;
-    const collRef = collection(this.firestore, "users");
-    const querySnapshot = await getDocs(collRef);
-    querySnapshot.forEach((doc) => {
-      const userData = doc.data() as User;
-      if (userData.email === currentUserEmail) {
-        this.userDataJson.loggedIn = userData.loggedIn;
-        this.userDataJson.isActive = userData.isActive;
-      }
-    });
-
-    this.getStatusUser();
-  }
+   statusCheck() {
+     this.usersCollService.userData$.subscribe((data) => {
+       const user = data.find((element) => element.email === this.chatService.ownerData.ownerEmail);
+       if (user) {
+         this.colorGreen = user.loggedIn && !user.isActive;
+         this.colorBlue = user.loggedIn && user.isActive;
+         this.colorGray = !user.loggedIn && !user.isActive;
+         this.getStatusUser();
+       }
+     });
+   }
 
 
+   getStatusUser() {
+     if (this.colorGreen) {
+       this.status = 'Online';
+     } if (this.colorBlue) {
+       this.status = 'Active';
+     } if (this.colorGray) {
+       this.status = 'Offline';
+     }
+   }
+  
 }

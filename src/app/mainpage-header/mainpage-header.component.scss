@@ -128,23 +128,6 @@ $project-bg: #ECEEFE;
     }
 
 
-
-    // .border-radius-bottom-none {
-    //     border-bottom-left-radius: 0 !important;
-    //     border-bottom-right-radius: 0 !important;
-    //     border-top-right-radius: 35px !important;
-    //     border-top-left-radius: 35px !important;
-    //     border-top: 1px solid $black-rgba-01 !important;
-    //     border-left: 1px solid $black-rgba-01 !important;
-    //     border-right: 1px solid $black-rgba-01 !important;
-    //     border-bottom: 1px solid transparent !important;
-    //     border-top-left-radius: 35px;
-    //     border-top-right-radius: 35px;
-    //     box-shadow: 2px -5px 6px -8px rgba(0, 0, 0, 0.15);
-
-    // }
-
-
     .general-search-form {
         width: 100%;
     }
@@ -191,6 +174,13 @@ $project-bg: #ECEEFE;
                 justify-content: space-between;
                 align-items: center;
 
+                .item-content {
+                    img {
+                        width: 16px;
+                        height: 13px;
+                        margin-right: 5px;
+                    }
+                }
 
                 .online {
                     width: 15px;
@@ -342,16 +332,16 @@ $project-bg: #ECEEFE;
 
 
 
-// .status-check {
-//     position: absolute;
-//     bottom: 0;
-//     right: 0;
-//     z-index: 1;
-//     height: 12px;
-//     width: 12px;
-//     border-radius: 50%;
-//     border: 2px solid white;
-// }
+.status-check {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 1;
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
 
 .dot-online {
     background-color: #92C83E;

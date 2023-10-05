@@ -11,6 +11,7 @@ import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-p
 import { ChatServiceService } from '../chat-service.service';
 import { Subscription, debounceTime, fromEvent } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
+import { UsersCollectionService } from '../users-collection.service';
 
 @Component({
   selector: 'app-mainpage-channels',
@@ -32,6 +33,10 @@ export class MainpageChannelsComponent implements OnDestroy {
   isDropdownOpenDm: boolean = true;
   currentSelectedUser_ID: string;
   search;
+  colorBlue = false;
+  colorGreen = false;
+  colorGray = false;
+  
 
   resizeSubscription: Subscription;
   mobileMode: boolean = false;
@@ -49,7 +54,8 @@ export class MainpageChannelsComponent implements OnDestroy {
     public channelService: ChannelServiceService,
     public chatService: ChatServiceService,
     public dialog: MatDialog,
-    public screenService: ScreenServiceService) {
+    public screenService: ScreenServiceService,
+    public usersCollService: UsersCollectionService) {
     this.accountService.openDirectMessage$.subscribe((user) => {
       this.openDirectMessage(user);
     });
@@ -59,21 +65,9 @@ export class MainpageChannelsComponent implements OnDestroy {
 
     this.getAllChannels();
     this.getAllUsers();
-    // this.checkWindowSize();
+    this.statusCheck();
   }
 
-
-  // checkWindowSize() {
-  //   if (window.innerWidth <= 920) {
-  //     this.mobileMode = true;
-  //   } else {
-  //     this.mobileMode = false;
-  //   }
-  // }
-
-  // ngAfterViewInit() {
-  //   this.cdRef.detectChanges();
-  // }
 
   /**
    * Fetches all channels that the logged-in user is a part of.
@@ -261,4 +255,20 @@ export class MainpageChannelsComponent implements OnDestroy {
 
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
+
+
+  statusCheck() {
+    this.usersCollService.userData$.subscribe((data) => {
+      const user = data.find((element) => element.email === this.accountService.getLoggedInUser().email);
+      if (user) {
+        this.colorGreen = user.loggedIn && !user.isActive;
+        this.colorBlue = user.loggedIn && user.isActive;
+        this.colorGray = !user.loggedIn && !user.isActive;
+      }
+    });
+  }
+
+
+ 
+ 
 }

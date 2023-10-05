@@ -13,6 +13,7 @@ import { Thread } from 'src/models/thread.class';
 import { ScreenServiceService } from '../screen-service.service';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { MatDialog } from '@angular/material/dialog';
+import { UsersCollectionService } from '../users-collection.service';
 
 
 @Component({
@@ -43,8 +44,9 @@ export class MainpageHeaderComponent {
   searchResultsEmail: any = [];
   searchResultsChannel: any = [];
   searchResultsThreads: any = [];
-  //selectedThreadId = 'YoTEMmXFTfEI9RwYtWjP';
-  //selectedThreadId:any;
+
+  //userDataJson:any = [];
+  userDataJson: User | null = null;
 
   @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
@@ -55,9 +57,12 @@ export class MainpageHeaderComponent {
     private chatService: ChatServiceService,
     private router: Router,
     public dialog: MatDialog,
-    public screenService: ScreenServiceService) {
+    public screenService: ScreenServiceService,
+    public usersCollService: UsersCollectionService) {
   }
-
+  colorBlue = false;
+  colorGreen = false;
+  colorGray = false;
   ngOnInit() {
     this.chatService.userList$.subscribe((users) => {
       this.userList = users;
@@ -66,22 +71,24 @@ export class MainpageHeaderComponent {
     this.chatService.channelList$.subscribe((channels) => {
       this.channelList = channels;
     });
-    this.getStatusUser();
-    // this.checkChannelsThreadsContent();
-
-    // const threadId = this.chatService.getThreadId();
-    // if (threadId) {
-    //   // Jetzt kannst du threadId verwenden, um weitere Operationen durchzuführen
-    //   console.log('threadIddddddddddddddd:', threadId);
-    // }
-
-
-
-
-
-    this.searchFieldContainer = new ElementRef(null);
-
+this.searchFieldContainer = new ElementRef(null);
+    this.statusCheck();
   }
+
+
+  statusCheck() {
+    this.usersCollService.userData$.subscribe((data) => {
+      const user = data.find((element) => element.email === this.accountService.getLoggedInUser().email);
+      if (user) {
+        this.colorGreen = user.loggedIn && !user.isActive;
+        this.colorBlue = user.loggedIn && user.isActive;
+        this.colorGray = !user.loggedIn && !user.isActive;
+        this.getStatusUser();
+      }
+    });
+  }
+
+
 
   /**
    * Closes the channels sidenav.
@@ -179,6 +186,8 @@ export class MainpageHeaderComponent {
 
 
   async generalSearch() {
+
+
     this.clearSearchResults();
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
@@ -266,6 +275,7 @@ export class MainpageHeaderComponent {
   }
 
 
+
   filterByName() {
     return this.list
       .filter(item => item.type === "user")
@@ -274,14 +284,22 @@ export class MainpageHeaderComponent {
         const searchValue = this.searchValue.toLowerCase();
         const nameParts = userName.split(" ");
         const firstName = nameParts[0].toLowerCase();
-        const lastName = nameParts[1].toLowerCase();
-        if (firstName.startsWith(searchValue) || lastName.startsWith(searchValue)) {
-          return true;
-        }
-        return userName.startsWith(searchValue);
-      });
 
+        if (nameParts.length === 1) {
+          if (firstName.startsWith(searchValue)) {
+            return true;
+          }
+        } else if (nameParts.length >= 2) {
+          const lastName = nameParts[1].toLowerCase();
+          if (firstName.startsWith(searchValue) || lastName.startsWith(searchValue)) {
+            return true;
+          }
+        }
+
+        return false;
+      });
   }
+
 
 
   filterByEmail() {
@@ -350,35 +368,6 @@ export class MainpageHeaderComponent {
   }
 
 
-
-
-  // async checkChannelsThreadsContent() {  // Test
-  //   const collRefChannels = collection(this.firestore, "channels");
-  //   const querySnapshotChannels = await getDocs(collRefChannels);
-
-  //   for (const queryDocSnapshotChannels of querySnapshotChannels.docs) {
-  //     const channelData = queryDocSnapshotChannels.data() as Channel;
-  //     const channelId = queryDocSnapshotChannels.id;
-
-  //     const collRefThreads = collection(collRefChannels, channelId, "threads");
-  //     const querySnapshotThreads = await getDocs(collRefThreads);
-
-  //     for (const queryDocSnapshotThreads of querySnapshotThreads.docs) {
-  //       const threadData = queryDocSnapshotThreads.data() as Thread;
-  //       const threadContent = threadData.content;
-  //       const threadId = queryDocSnapshotThreads.id;
-
-  //       console.log(`Channel Name: ${channelData.name}`);
-  //       console.log(`Channel ID: ${channelId}`);
-  //       console.log(`Thread Name: ${threadData.ownerName}`);
-  //       console.log(`Thread ID: ${threadId}`);
-  //       console.log(`Thread Content: ${threadContent}`);
-  //     }
-  //   }
-  // }
-
-
-
   onClickDirectMessage(user: User, i: number) {
     this.accountService.triggerOpenDirectMessage(user);
     this.search = '';
@@ -400,13 +389,18 @@ export class MainpageHeaderComponent {
       this.accountService.triggerOpenChannelArea(channelObject);
       setTimeout(() => {
         const threadContentElement = document.getElementById(selectedThread.threadId);
-        this.applyStyling(threadContentElement);
-        setTimeout(() => {
-          this.resetStyling(threadContentElement);
-        }, 2000);
         this.scrollToElement(threadContentElement);
       }, 300);
     }
+    this.usersCollService.userData$.subscribe((data) => {
+      if (data.length > 0) {
+        this.userDataJson = data[0]; // Das erste Benutzerobjekt im Array
+        console.log('this.userDataJson', this.userDataJson);
+      } else {
+        this.userDataJson = null; 
+      }
+    });
+    console.log('this.userDataJson vege', this.userDataJson);
     this.search = '';
     this.generalSearch();
   }
@@ -424,26 +418,6 @@ export class MainpageHeaderComponent {
   }
 
 
-  applyStyling(element: HTMLElement | null) {
-    if (element) {
-      element.style.width = '100%';
-      element.style.border = '1px solid red';
-      element.style.borderRadius = '24px';
-      element.style.padding = '8px';
-    }
-  }
-
-
-  resetStyling(element: HTMLElement | null) {
-    if (element) {
-      element.style.width = '';
-      element.style.border = '';
-      element.style.borderRadius = '';
-      element.style.padding = '';
-    }
-  }
-
-  
   scrollToElement(element: HTMLElement | null) {
     if (element) {
       const container = element.parentElement;
@@ -460,58 +434,6 @@ export class MainpageHeaderComponent {
     }
   }
 
-
-  // async onClickOpenChannelAreaAndThread(currentThread: any) {
-  //   const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
-  //   if (selectedThread) {
-  //     const channelObject = new Channel();
-  //     channelObject.id = selectedThread.channelId;
-  //     channelObject.name = selectedThread.channelName;
-  //     channelObject.description = selectedThread.channelDescription;
-  //     channelObject.owner = selectedThread.channelOwner;
-  //     channelObject.date = selectedThread.channelDate;
-  //     channelObject.members = [];
-
-  //     this.accountService.triggerOpenChannelArea(channelObject);
-
-  //     setTimeout(() => {
-  //       if (selectedThread) {
-  //         const threadContentElement = document.getElementById(selectedThread.threadId);
-  //         console.log(threadContentElement);
-
-  //         threadContentElement.style.width = '100%';
-  //         threadContentElement.style.border = '1px solid red';
-  //         threadContentElement.style.borderRadius = '24px';
-  //         threadContentElement.style.padding = '8px';
-  //         //threadContentElement.style.setProperty('color', 'red', 'important');
-
-  //         setTimeout(() => {
-  //           threadContentElement.style.width = '';
-  //           threadContentElement.style.border = '';
-  //           threadContentElement.style.borderRadius = '';
-  //           threadContentElement.style.padding = '';
-  //         }, 2000);
-
-  //         if (threadContentElement) {
-  //           const container = threadContentElement.parentElement;
-  //           const containerHeight = container.clientHeight;
-  //           const elementHeight = threadContentElement.clientHeight;
-
-  //           const scrollOptions: ScrollIntoViewOptions = {
-  //             behavior: 'smooth',
-  //             block: 'center',
-  //             inline: 'nearest',
-  //           };
-  //           const scrollOffsetInPixels = (elementHeight - containerHeight) / 2;
-  //           threadContentElement.scrollIntoView(scrollOptions);
-  //           threadContentElement.scrollTop += scrollOffsetInPixels;
-  //         }
-  //       }
-  //     }, 300);
-  //   }
-  //   this.search = '';
-  //   this.generalSearch();
-  // }
 
 
   /**
@@ -531,7 +453,7 @@ export class MainpageHeaderComponent {
   }
 
 
-  openDialogProfileDmHeader(user:User) {
+  openDialogProfileDmHeader(user: User) {
     this.chatService.ownerData = user;
     this.chatService.ownerData.ownerAvatarSrc = user.avatarSrc;
     this.chatService.ownerData.ownerName = user.name;
@@ -548,11 +470,11 @@ export class MainpageHeaderComponent {
   }
 
   getStatusUser() {
-    if (this.accountService.loggedInUser.loggedIn) {
+    if (this.colorGreen) {
       this.status = 'Online';
-    } else if (this.accountService.loggedInUser.isActive) {
+    } if (this.colorBlue) {
       this.status = 'Active';
-    } else {
+    } if (this.colorGray) {
       this.status = 'Offline';
     }
   }

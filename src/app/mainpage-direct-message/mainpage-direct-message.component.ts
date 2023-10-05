@@ -265,7 +265,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
 
   openDialogDm(thread: any) {
     this.chatService.ownerData = thread;
-    this.chatService.ownerData.ownerEmail = this.channelService.savedDmPartner.email;
+    this.chatService.ownerData.ownerEmail = this.accountService.getLoggedInUser().email;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 

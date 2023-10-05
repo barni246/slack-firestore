@@ -187,13 +187,13 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
-  // insertEmoji(event: EmojiEvent) {
-  //   this.chatService.insertEmoji(event);
-  // }
-  // insertEmoji(event: EmojiEvent) {
-  //   this.chatService.insertEmoji(event);
-  // }
 
+  openDialogEmojisThreadEditDm() {  // Bearbeiten
+    //this.chatService.serviceThread = thread;
+    this.chatService.isEditMessageContent = true;
+    event.preventDefault();
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
 
 
   async addReaction(answerId: string, reactionType: string, userName: string) {
