@@ -7,7 +7,6 @@ import { User } from 'src/models/user.class';
 import { ChannelServiceService } from '../channel-service.service';
 import { Thread } from 'src/models/thread.class';
 
-
 @Component({
   selector: 'app-dialog-user-profile',
   templateUrl: './dialog-user-profile.component.html',
@@ -20,7 +19,6 @@ export class DialogUserProfileComponent {
   userEmail: string;
   userDataJson: any = {};
 
-
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService,
@@ -28,9 +26,6 @@ export class DialogUserProfileComponent {
     public channelService: ChannelServiceService) {
     this.getUserData();
   }
-
-
-
 
   getStatusUser() {
     if (this.userDataJson.loggedIn) {
@@ -57,18 +52,18 @@ export class DialogUserProfileComponent {
   // }
 
 
-  onClickDirectMessage(thread: Thread) {
+  openDirectMessage(thread: Thread) {
     this.user.id = thread.id;
     this.user.name = thread.ownerName;
     this.user.avatarSrc = thread.ownerAvatarSrc;
     this.accountService.triggerOpenDirectMessage(this.user);
-    this.closeThreads();
-  }
-
-
-  closeThreads(): void {
     this.dialogRef.close();
   }
+
+
+  // closeThreads(): void {
+  //   this.dialogRef.close();
+  // }
 
 
   async getUserData() {
@@ -86,6 +81,4 @@ export class DialogUserProfileComponent {
 
     this.getStatusUser();
   }
-
-
 }

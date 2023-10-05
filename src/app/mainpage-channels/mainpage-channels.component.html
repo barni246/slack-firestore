@@ -1,4 +1,4 @@
-<div *ngIf="!screenService.mobileMode" class="channels-header d-flex ai-center g-20">
+<div *ngIf="!screenService.tabletMode" class="channels-header d-flex ai-center g-20">
     <img src="assets/img/code_learning.png">
     <span class="channels-headline">Code Learning</span>
     <!-- <div class="new-message-icon flex-center pointer">
@@ -8,7 +8,7 @@
     </div> -->
 </div>
 
-<div *ngIf="screenService.mobileMode" class="search-main-container">
+<div *ngIf="screenService.tabletMode" class="search-main-container">
     <div class="search-wrapper">
         <div class="search-container pointer">
             <div class="search-field d-flex ai-center j-between" #searchFieldContainer>
@@ -94,7 +94,7 @@
                             [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
                         </div>
                     </div>
-                    <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
+                    <span class="font-adjust user-name-wrap">{{ getFirstName(accountService.getLoggedInUser().name) }} (Du)</span>
                 </div>
             </div>
 

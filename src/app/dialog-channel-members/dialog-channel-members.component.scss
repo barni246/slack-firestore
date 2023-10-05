@@ -5,6 +5,18 @@
         padding-top: 5px;
         padding-left: 15px;
     }
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        margin-bottom: 0;
+
+        h2 {
+            padding-top: 0;
+        }
+    }
+
+    @media (max-width: 700px) {
+        min-width: unset;
+    }
 }
 
 .members-section {
@@ -26,6 +38,18 @@
     object-fit: contain;
     border-radius: 50%;
     height: 45px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        height: 40px;
+    }
+
+    @media (max-width: 700px) {
+        height: 45px;
+    }
+
+    @media (max-width: 450px) {
+        height: 40px;
+    }
 }
 
 .close-icon-extra {
@@ -34,7 +58,6 @@
 }
 
 .font-adjust {
-    font-size: 18px;
     font-weight: 600;
 }
 
@@ -60,6 +83,36 @@
     &:hover {
         mat-icon {
             color: #797EF3;
+        }
+    }
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 24px;
+        height: 24px;
+
+        mat-icon {
+            font-size: 22px;
+            margin-left: 2px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        width: 29px;
+        height: 29px;
+
+        mat-icon {
+            font-size: 24px;
+            margin-left: 0;
+        }
+    }
+
+    @media (max-width: 450px) {
+        width: 24px;
+        height: 24px;
+
+        mat-icon {
+            font-size: 22px;
+            margin-left: 2px;
         }
     }
 }
@@ -95,6 +148,21 @@
 .channel-owner-icon {
     color: #444DF2;
     margin-right: 8px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 22px;
+        margin-right: 1px;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 24px;
+        margin-right: 2px;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 22px;
+        margin-right: 1px;
+    }
 }
 
 .no-perm-advice {

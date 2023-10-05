@@ -28,7 +28,6 @@ import { MainpageChatComponent } from './mainpage-chat/mainpage-chat.component';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDialogModule } from '@angular/material/dialog';
-import { LoginGoogleComponent } from './login-google/login-google.component';
 import { SuccessBannerComponent } from './success-banner/success-banner.component';
 import { MainpageChannelsComponent } from './mainpage-channels/mainpage-channels.component';
 import { DialogAddChannelComponent } from './dialog-add-channel/dialog-add-channel.component';
@@ -61,7 +60,6 @@ import { ReactionCountPipe } from './reaction-count.pipe';
     MainpageHeaderComponent,
     MainpageThreadsComponent,
     MainpageChatComponent,
-    LoginGoogleComponent,
     SuccessBannerComponent,
     MainpageChannelsComponent,
     DialogAddChannelComponent,

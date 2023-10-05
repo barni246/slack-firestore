@@ -24,7 +24,6 @@ export class MainpageHeaderComponent {
   @Output() openLeftSidenav = new EventEmitter<void>();
   @Output() closeLeftSidenav = new EventEmitter<void>();
   @Output() closeRightSidenav = new EventEmitter<void>();
-  //@Output() openDirectMessageEvent = new EventEmitter<User>();
 
   showLogoutPopup: boolean = false;
   showProfilePopup: boolean = false;
@@ -91,10 +90,14 @@ export class MainpageHeaderComponent {
     this.isSidenavOpen = !this.isSidenavOpen;
   }
 
+  
   /**
    * Toggles the visibility of the logout popup.
    */
   toggleLogoutPopup(): void {
+    if (this.screenService.mobileMode) {
+      this.dialog.closeAll();
+    }
     this.showLogoutPopup = !this.showLogoutPopup;
   }
 
@@ -137,7 +140,7 @@ export class MainpageHeaderComponent {
    */
   closeAllChats(): void {
     this.closeRightSidenav.emit();
-    if (this.screenService.mobileMode) {
+    if (this.screenService.tabletMode) {
       this.openLeftSidenav.emit();
     }
     this.channelService.inDirectMessage = false;
@@ -521,7 +524,7 @@ export class MainpageHeaderComponent {
    */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    if (!this.screenService.mobileMode) {
+    if (!this.screenService.tabletMode) {
       if (this.searchFieldContainer.nativeElement &&
         !this.searchFieldContainer.nativeElement.contains(event.target as Node)) {
         this.search = '';
@@ -555,5 +558,10 @@ export class MainpageHeaderComponent {
     } else {
       this.status = 'Offline';
     }
+  }
+
+  isGoogleEmail(): boolean {
+    const email = this.accountService.getLoggedInUser().email;
+    return email.includes('gmail') || email.includes('googlemail');
   }
 }

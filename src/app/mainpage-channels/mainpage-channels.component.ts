@@ -34,7 +34,7 @@ export class MainpageChannelsComponent implements OnDestroy {
   search;
 
   resizeSubscription: Subscription;
-  mobileMode: boolean = false;
+  tabletMode: boolean = false;
 
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
@@ -65,9 +65,9 @@ export class MainpageChannelsComponent implements OnDestroy {
 
   // checkWindowSize() {
   //   if (window.innerWidth <= 920) {
-  //     this.mobileMode = true;
+  //     this.tabletMode = true;
   //   } else {
-  //     this.mobileMode = false;
+  //     this.tabletMode = false;
   //   }
   // }
 
@@ -166,7 +166,7 @@ export class MainpageChannelsComponent implements OnDestroy {
    */
   closeThreads(): void {
     this.closeRightSidenav.emit();
-    if (this.screenService.mobileMode) {
+    if (this.screenService.tabletMode) {
       this.closeLeftSidenav.emit();
       this.openChat.emit();
     }
@@ -260,5 +260,9 @@ export class MainpageChannelsComponent implements OnDestroy {
     console.log('thread', thread);
 
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+  }
+
+  getFirstName(fullName: string): string {
+    return fullName.split(' ')[0]; // Extrahiert das erste Wort
   }
 }

@@ -19,6 +19,7 @@
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
         </div>
     </div>
+    <mat-icon class="close-icon-responsive flex-center p-absolute pointer" (click)="closeChannelMobile()">close</mat-icon>
 </div>
 
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">

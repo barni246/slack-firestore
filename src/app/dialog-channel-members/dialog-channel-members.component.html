@@ -8,7 +8,7 @@
                     [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
                     (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
             </div>
-            <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
+            <span class="dialog-span font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
         </div>
         <mat-icon *ngIf="channelService.channelOwnerEqualCurrentUser" class="channel-owner-icon">star</mat-icon>
     </div>
@@ -18,7 +18,7 @@
                 <img class="members-avatar" [src]="member.avatarSrc || 'assets/img/avatar_small.png'"
                     (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
             </div>
-            <span class="font-adjust user-name-wrap">{{ member.name }}</span>
+            <span class="dialog-span font-adjust user-name-wrap">{{ member.name }}</span>
         </div>
         <mat-icon *ngIf="currentChannel.owner === member.id" class="channel-owner-icon">star</mat-icon>
     </div>
@@ -30,7 +30,7 @@
             <div class="add-client-icon-box flex-center pointer">
                 <mat-icon class="add-client-icon">person_add_alt</mat-icon>
             </div>
-            <span *ngIf="!showNoPerm" class="font-adjust add-member">Mitglieder hinzufügen</span>
+            <span *ngIf="!showNoPerm" class="dialog-span font-adjust add-member">Mitglieder hinzufügen</span>
             <span *ngIf="!channelService.channelOwnerEqualCurrentUser && showNoPerm" class="font-adjust add-member">Only
                 channel admin</span>
         </div>

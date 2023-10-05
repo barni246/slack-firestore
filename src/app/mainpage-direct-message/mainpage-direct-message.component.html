@@ -7,6 +7,7 @@
             }}</span>
         <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
+    <mat-icon class="close-icon-responsive flex-center p-absolute pointer" (click)="closeDirectMessageMobile()">close</mat-icon>
 </div>
 
 <div *ngIf="!isThreadsEmpty" class="chat-content">

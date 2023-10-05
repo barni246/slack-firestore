@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
@@ -19,6 +19,8 @@ import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
   styleUrls: ['./mainpage-direct-message.component.scss']
 })
 export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
+  @Output() openLeftSidenav = new EventEmitter<void>();
+
   firestore: Firestore = inject(Firestore);
   usersCollection = collection(this.firestore, 'users');
   dmCollection = collection(this.firestore, 'direct-messages');
@@ -252,6 +254,15 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
    */
   closeEdit() {
     this.inEditMessage = null;
+  }
+
+
+  closeDirectMessageMobile() {
+    this.openLeftSidenav.emit();
+    this.channelService.inDirectMessage = false;
+    setTimeout(() => {
+      this.channelService.noCurrentChannel = true;
+    });
   }
 
 

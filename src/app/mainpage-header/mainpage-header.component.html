@@ -4,7 +4,7 @@
     </div>
 
 
-    <div *ngIf="!screenService.mobileMode" class="search-main-container">
+    <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
                 <div class="search-field d-flex ai-center" #searchFieldContainer>
@@ -43,7 +43,7 @@
 
 
 
-    <!-- <div *ngIf="!screenService.mobileMode" class="search-main-container">
+    <!-- <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
 
@@ -90,7 +90,7 @@
 
 
     <div class="profile-container d-flex ai-center j-end p-relative">
-        <span *ngIf="!screenService.mobileMode" class="name pointer hide-name"
+        <span class="name pointer hide-name"
             (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
             {{ accountService.getLoggedInUser().name }}
@@ -106,7 +106,7 @@
                 [class.status-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
             </div>
         </div>
-        <mat-icon *ngIf="!screenService.mobileMode" class="arrow-icon pointer"
+        <mat-icon *ngIf="!screenService.tabletMode" class="arrow-icon pointer"
             (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
@@ -120,6 +120,7 @@
                     </span>Logout</span>
             </div>
         </div>
+
         <div *ngIf="showProfilePopup" class="overlay hide-overlay" (click)="closeProfilePopup()">
             <div class="profile-popup p-absolute d-flex f-column j-start" (click)="$event.stopPropagation()">
                 <mat-icon class="close-icon close-icon-dialog p-absolute pointer"
@@ -168,14 +169,16 @@
                 </div>
                 <input *ngIf="showEditProfile" class="edit-profile-input"
                     value="{{ accountService.getLoggedInUser().name }}">
-                <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20">
+                <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20"
+                    [ngClass]="{'opa-03': isGoogleEmail()}">
                     <span class="material-symbols-outlined email-icon">
                         mail
                     </span>
                     <span>E-Mail-Adresse</span>
                 </div>
                 <input *ngIf="showEditProfile" class="edit-profile-input"
-                    value="{{ accountService.getLoggedInUser().email }}">
+                    value="{{ accountService.getLoggedInUser().email }}" [ngClass]="{'opa-03': isGoogleEmail()}">
+                <span *ngIf="showEditProfile && isGoogleEmail()" class="email-change-alert">* Änderung der Email bei Google-Login nicht möglich.</span>
                 <div *ngIf="showEditProfile" class="btn-container mt-30">
                     <button class="btn-secondary" (click)="toggleEditProfile()">Abbrechen</button>
                     <button class="btn-primary" (click)="saveEditedUserInformation()">Speichern</button>

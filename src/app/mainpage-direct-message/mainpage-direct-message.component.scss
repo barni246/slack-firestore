@@ -4,6 +4,11 @@
     padding: 3px 9px;
     border-radius: 50px;
 
+    &:hover {
+        background-color: #ECEEFE;
+        color: #797EF3;
+    }
+
     @media (max-width: 1550px) or (max-height: 750px) {
         font-size: 20px;
         height: 28px;

@@ -31,10 +31,6 @@
     margin-right: 20px;
     overflow: hidden;
 
-    @media (min-width: 920px) and (max-width: 1300px) {
-        // display: block;
-    }
-
     @media (max-width: 920px) {
         margin: 0;
         border-radius: 0;
@@ -128,7 +124,7 @@
     position: absolute;
     left: 0;
     bottom: 100px;
-    z-index: 96;
+    z-index: 98;
     background-color: white;
     border-radius: 50px;
     border-top-right-radius: 0;
@@ -163,7 +159,7 @@
         color: #797EF3;
     }
 
-    // @media (max-width: 920px) {
-    //     display: none;
-    // }
+    @media (max-width: 920px) {
+        display: none;
+    }
 }

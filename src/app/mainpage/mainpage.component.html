@@ -1,6 +1,6 @@
 <div class="main-page-bg p-relative">
-    <div *ngIf="showChat" class="toggle-sidenav-container pointer" (click)="toggleLeftSidenav()" (mouseenter)="hoverCodeIcon = true"
-        (mouseleave)="hoverCodeIcon = false" [ngClass]="{
+    <div *ngIf="showChat" class="toggle-sidenav-container pointer" (click)="toggleLeftSidenav()"
+        (mouseenter)="hoverCodeIcon = true" (mouseleave)="hoverCodeIcon = false" [ngClass]="{
             'hide-sidenav-toggle-div': isRightSidenavActive()}">
         <span *ngIf="isLeftSidenavOpen">Workspace-Menü schließen</span>
         <span *ngIf="!isLeftSidenavOpen">Workspace-Menü öffnen</span>
@@ -12,25 +12,6 @@
     <app-mainpage-header (openLeftSidenav)="leftSidenav.open()" (closeLeftSidenav)="toggleLeftSidenav()"
         (closeRightSidenav)="rightSidenav.close()"></app-mainpage-header>
 
-    <!-- <mat-sidenav-container class="content">
-
-        <mat-sidenav #leftSidenav [(opened)]="isSidenavOpen" mode="side" opened="true" class="wrapper">
-            <app-mainpage-channels class="channel-container f-column"
-                (closeEvent)="rightSidenav.close()"></app-mainpage-channels>
-        </mat-sidenav>
-
-        <app-mainpage-chat *ngIf="!channelService.inDirectMessage" class="chat-container d-flex f-column"
-            (openEvent)="rightSidenav.open()"></app-mainpage-chat>
-        <app-mainpage-direct-message *ngIf="channelService.inDirectMessage"
-            class="chat-container d-flex f-column"></app-mainpage-direct-message>
-
-        <mat-sidenav #rightSidenav mode="side" opened="false" position="end" class="wrapper">
-            <app-mainpage-threads class="threads-container d-flex f-column"
-                (closeEvent)="rightSidenav.toggle()"></app-mainpage-threads>
-        </mat-sidenav>
-
-    </mat-sidenav-container> -->
-
     <mat-sidenav-container class="content">
 
         <mat-sidenav #leftSidenav [mode]="sidenavMode" [(opened)]="isLeftSidenavOpen" position="start" opened="true"
@@ -39,17 +20,16 @@
                 (closeLeftSidenav)="leftSidenav.toggle()" (openChat)="toggleChatInMobile()"></app-mainpage-channels>
         </mat-sidenav>
 
-        <app-mainpage-chat *ngIf="!channelService.inDirectMessage" class="chat-container d-flex f-column"
-            (openEvent)="rightSidenav.open()" [ngClass]="{
+        <app-mainpage-chat *ngIf="!channelService.inDirectMessage" class="chat-container d-flex f-column" [ngClass]="{
                     'hide-chat-container': isRightSidenavActive(),
                     'hide-main-chat' : !showChat
-                }"></app-mainpage-chat>
+                }" (openRightSidenav)="rightSidenav.open()" (openLeftSidenav)="leftSidenav.open()"></app-mainpage-chat>
 
         <app-mainpage-direct-message *ngIf="channelService.inDirectMessage" class="chat-container d-flex f-column"
-            (openEvent)="rightSidenav.open()" [ngClass]="{
+            [ngClass]="{
                 'hide-chat-container': isRightSidenavActive(),
                 'hide-main-chat' : !showChat
-            }"></app-mainpage-direct-message>
+            }" (openLeftSidenav)="leftSidenav.open()"></app-mainpage-direct-message>
 
         <mat-sidenav #rightSidenav [mode]="sidenavMode" opened="false" position="end" class="wrapper">
             <app-mainpage-threads class="threads-container d-flex f-column" [ngClass]="{
