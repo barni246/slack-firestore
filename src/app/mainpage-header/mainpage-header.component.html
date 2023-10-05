@@ -4,7 +4,7 @@
     </div>
 
 
-    <div *ngIf="!screenService.mobileMode" class="search-main-container">
+    <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
                 <div class="search-field d-flex ai-center" #searchFieldContainer>
@@ -47,7 +47,7 @@
 
 
 
-    <!-- <div *ngIf="!screenService.mobileMode" class="search-main-container">
+    <!-- <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
 
@@ -94,21 +94,23 @@
 
 
     <div class="profile-container d-flex ai-center j-end p-relative">
-        <span *ngIf="!screenService.mobileMode" class="name pointer hide-name"
+        <span class="name pointer hide-name"
             (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
             {{ accountService.getLoggedInUser().name }}
         </span>
         <div class="flex-center p-relative">
-            <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
-                (click)="$event.stopPropagation(); toggleLogoutPopup()">
+            <img class="user-avatar pointer"
+                [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
+                (click)="$event.stopPropagation(); toggleLogoutPopup()"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
             <div class="status-check"
                 [class.dot-online]="colorGreen"
                 [class.dot-offline]="colorGray"
                 [class.dot-active]="colorBlue">
             </div>
         </div>
-        <mat-icon *ngIf="!screenService.mobileMode" class="arrow-icon pointer"
+        <mat-icon *ngIf="!screenService.tabletMode" class="arrow-icon pointer"
             (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">keyboard_arrow_down</mat-icon>
         <div *ngIf="showLogoutPopup" class="overlay" (click)="closeLogoutPopup()">
@@ -122,13 +124,16 @@
                     </span>Logout</span>
             </div>
         </div>
+
         <div *ngIf="showProfilePopup" class="overlay hide-overlay" (click)="closeProfilePopup()">
             <div class="profile-popup p-absolute d-flex f-column j-start" (click)="$event.stopPropagation()">
                 <mat-icon class="close-icon close-icon-dialog p-absolute pointer"
                     (click)="closeProfilePopup()">close</mat-icon>
                 <span *ngIf="!showEditProfile" class="popup-header-text">Profil</span>
                 <span *ngIf="showEditProfile" class="popup-header-text">Dein Profil bearbeiten</span>
-                <img class="avatar-big" src="{{ accountService.getLoggedInUser().avatarSrc }}">
+                <img class="avatar-big"
+                    [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
+                    (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
 
                 <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
                     <span class="popup-name" *ngIf="accountService.loggedInUser != null">
@@ -140,6 +145,7 @@
 
 
                     <!-- <div class="status-container g-20"> -->
+<<<<<<< HEAD
                     <div class="dot" [class.dot-online]="colorGreen" [class.dot-active]="colorBlue"
                         [class.dot-offline]="colorGray">
                     </div>
@@ -147,6 +153,17 @@
                         [class.span-active]="colorBlue">
                         {{ status }}
                     </div>
+=======
+                    <div [class.dot-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.dot-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.dot-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                    </div>
+                    <div class="status"
+                        [class.span-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.span-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.span-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                        {{ status }}</div>
+>>>>>>> dc6e9a942fef8f35bb2a30f4b7d8bfff140de46a
                     <!-- </div> -->
 
 
@@ -168,14 +185,16 @@
                 </div>
                 <input *ngIf="showEditProfile" class="edit-profile-input"
                     value="{{ accountService.getLoggedInUser().name }}">
-                <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20">
+                <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20"
+                    [ngClass]="{'opa-03': isGoogleEmail()}">
                     <span class="material-symbols-outlined email-icon">
                         mail
                     </span>
                     <span>E-Mail-Adresse</span>
                 </div>
                 <input *ngIf="showEditProfile" class="edit-profile-input"
-                    value="{{ accountService.getLoggedInUser().email }}">
+                    value="{{ accountService.getLoggedInUser().email }}" [ngClass]="{'opa-03': isGoogleEmail()}">
+                <span *ngIf="showEditProfile && isGoogleEmail()" class="email-change-alert">* Änderung der Email bei Google-Login nicht möglich.</span>
                 <div *ngIf="showEditProfile" class="btn-container mt-30">
                     <button class="btn-secondary" (click)="toggleEditProfile()">Abbrechen</button>
                     <button class="btn-primary" (click)="saveEditedUserInformation()">Speichern</button>

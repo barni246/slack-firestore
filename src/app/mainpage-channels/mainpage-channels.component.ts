@@ -39,7 +39,7 @@ export class MainpageChannelsComponent implements OnDestroy {
   
 
   resizeSubscription: Subscription;
-  mobileMode: boolean = false;
+  tabletMode: boolean = false;
 
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
@@ -68,6 +68,18 @@ export class MainpageChannelsComponent implements OnDestroy {
     this.statusCheck();
   }
 
+
+  // checkWindowSize() {
+  //   if (window.innerWidth <= 920) {
+  //     this.tabletMode = true;
+  //   } else {
+  //     this.tabletMode = false;
+  //   }
+  // }
+
+  // ngAfterViewInit() {
+  //   this.cdRef.detectChanges();
+  // }
 
   /**
    * Fetches all channels that the logged-in user is a part of.
@@ -160,7 +172,7 @@ export class MainpageChannelsComponent implements OnDestroy {
    */
   closeThreads(): void {
     this.closeRightSidenav.emit();
-    if (this.screenService.mobileMode) {
+    if (this.screenService.tabletMode) {
       this.closeLeftSidenav.emit();
       this.openChat.emit();
     }

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Firestore, addDoc, collection, doc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, addDoc, collection, doc, getDocs, query, updateDoc, where } from '@angular/fire/firestore';
 import { NgForm } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { Channel } from 'src/models/channel.class';
@@ -46,11 +46,38 @@ export class DialogAddChannelComponent {
 
     this.loading = true;
 
+    await this.checkForChannelExistence();
     this.setChannelProperties();
     await this.createNewChannel();
 
     this.dialogRef.close();
     this.loading = false;
+  }
+
+
+  /**
+   * Adds an additional number if the channel already exists
+   */
+  async checkForChannelExistence() {
+    const originalName = this.channel.name;
+    let suffix = 1;
+    while (await this.doesChannelNameExist(this.channel.name)) {
+        this.channel.name = `${originalName} (${suffix})`;
+        suffix++;
+    }
+  }
+
+
+  /**
+   * Goes through all firestore channels and checks for the exact name.
+   */
+  async doesChannelNameExist(name: string): Promise<boolean> {
+    const q = query(
+      this.channelCollection,
+      where("name", "==", name)
+    );
+    const querySnapshot = await getDocs(q);
+    return !querySnapshot.empty;
   }
 
 

@@ -1,11 +1,13 @@
 <div class="chat-header d-flex">
     <div class="chat-headline d-flex ai-center g-20 pointer">
         <img (click)="openDialogProfileDmHeader()" class="dm-headline-avatar"
-            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         <span (click)="openDialogProfileDmHeader()" *ngIf="!isOwnDmChannel">{{ channelService.savedDmPartner.name
             }}</span>
         <span *ngIf="isOwnDmChannel">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
+    <mat-icon class="close-icon-responsive flex-center p-absolute pointer" (click)="closeDirectMessageMobile()">close</mat-icon>
 </div>
 
 <div *ngIf="!isThreadsEmpty" class="chat-content">
@@ -25,7 +27,8 @@
             (mouseleave)="hoveredThreadId = null">
 
             <img (click)="openDialogDm(thread)" class="thread-avatar pointer"
-                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -48,8 +51,7 @@
                 <form *ngIf="inEditMessage === i" #dmForm="ngForm" name="editDmContent_{{i}}"
                     class="d-flex j-between f-column edit-msg-input-box">
 
-                    <textarea [(ngModel)]="thread.editMessageContent" name="editDmContent_{{i}}"
-                        class="edit-msg-input"
+                    <textarea [(ngModel)]="thread.editMessageContent" name="editDmContent_{{i}}" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                         minlength="1" maxlength="1500" required>
                         {{ loadedMessageContent }}
@@ -90,7 +92,8 @@
 
                             <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
                                 [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span"
+                                    [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '+')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
@@ -118,7 +121,8 @@
 
                             <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
                                 [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span"
+                                    [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(thread.userReactions, '-')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
@@ -200,7 +204,8 @@
 <div *ngIf="isThreadsEmpty && !isOwnDmChannel" class="chat-content-before-msg">
     <div class="d-flex ai-end">
         <img class="thread-avatar-big pointer" (click)="openExtra(channelService.savedDmPartner)"
-            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         <span (click)="openExtra(channelService.savedDmPartner)" class="chat-headline headline-no-hover pointer">{{
             channelService.savedDmPartner.name }}</span>
     </div>
@@ -216,7 +221,8 @@
 <div *ngIf="isThreadsEmpty && isOwnDmChannel" class="chat-content-before-msg">
     <div class="d-flex ai-end">
         <img class="thread-avatar-big pointer" (click)="openExtra(accountService.getLoggedInUser())"
-            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'">
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         <span class="chat-headline mb-10 headline-no-hover pointer">{{ channelService.savedDmPartner.name }} (Du)</span>
     </div>
     <span class="no-content-span">

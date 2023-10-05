@@ -1,4 +1,4 @@
-<div *ngIf="!screenService.mobileMode" class="channels-header d-flex ai-center g-20">
+<div *ngIf="!screenService.tabletMode" class="channels-header d-flex ai-center g-20">
     <img src="assets/img/code_learning.png">
     <span class="channels-headline">Code Learning</span>
     <!-- <div class="new-message-icon flex-center pointer">
@@ -8,14 +8,15 @@
     </div> -->
 </div>
 
-<div *ngIf="screenService.mobileMode" class="search-main-container">
+<div *ngIf="screenService.tabletMode" class="search-main-container">
     <div class="search-wrapper">
         <div class="search-container pointer">
             <div class="search-field d-flex ai-center j-between" #searchFieldContainer>
                 <!-- <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
                     placeholder="Code learning durchsuchen" autocomplete="off">
                 <img src="assets/img/icons/loupe.png"> -->
-                <input [(ngModel)]="search" name="search-field" placeholder="Code learning durchsuchen" autocomplete="off">
+                <input [(ngModel)]="search" name="search-field" placeholder="Code learning durchsuchen"
+                    autocomplete="off">
                 <img src="assets/img/icons/loupe.png">
             </div>
             <div class="result-container">
@@ -84,14 +85,16 @@
                 <div (click)="openSelfMessage()" class="d-flex ai-center friend-box pointer"
                     [class.channel-open]="channelService.inDirectMessage && accountService.getLoggedInUser().id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
-                        <img class="friends-avatar" src="{{ accountService.getLoggedInUser().avatarSrc }}">
+                        <img class="friends-avatar"
+                            [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
+                            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
                         <div class="status-check"
                             [class.status-online]="colorGreen"
                             [class.status-offline]="colorGray"
                             [class.status-active]="colorBlue">
                         </div>
                     </div>
-                    <span class="font-adjust user-name-wrap">{{ accountService.getLoggedInUser().name }} (Du)</span>
+                    <span class="font-adjust user-name-wrap">{{ getFirstName(accountService.getLoggedInUser().name) }} (Du)</span>
                 </div>
             </div>
 
@@ -100,17 +103,17 @@
                 <div (click)="openDirectMessage(user)" class="d-flex ai-center friend-box pointer"
                     [class.channel-open]="channelService.inDirectMessage && user.id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
-                        <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'">
+                        <!-- <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'"> -->
+                        <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'"
+                            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
                         <div class="status-check" [class.status-online]="user.loggedIn && !user.isActive"
                             [class.status-offline]="!user.loggedIn && !user.isActive"
                             [class.status-active]="user.loggedIn && user.isActive"></div>
                     </div>
-                    <span  class="font-adjust user-name-wrap">{{ user.name }}</span>
+                    <span class="font-adjust user-name-wrap">{{ user.name }}</span>
                 </div>
             </div>
         </div>
-
-
 
     </div>
 </div>

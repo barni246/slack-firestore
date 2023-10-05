@@ -13,7 +13,8 @@
     <div class="main-thread-container d-flex ai-start g-20"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
         <img (click)="openDialogThread(currentThread)" class="thread-avatar pointer"
-            src="{{ currentThread.ownerAvatarSrc }}">
+            [src]="currentThread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         <div class="d-flex f-column g-10"
             [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
             <div class="d-flex ai-baseline"
@@ -51,7 +52,8 @@
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
 
             <img (click)="openDialogThread(answer)" class="thread-avatar pointer"
-                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
@@ -89,11 +91,14 @@
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                             sentiment_satisfied
                         </span> -->
+<<<<<<< HEAD
                         <span (click)="openDialogEmojisThreadEditDm()"
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                             sentiment_satisfied
                         </span>
 
+=======
+>>>>>>> dc6e9a942fef8f35bb2a30f4b7d8bfff140de46a
                         <button class="btn-secondary btn-secondary-small thread-edit-close-btn"
                             (click)="closeEdit()">Abbrechen</button>
                         <mat-icon class="close-icon thread-edit-close-icon pointer"
@@ -219,10 +224,13 @@
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 sentiment_satisfied
             </span>
+<<<<<<< HEAD
             <!-- 
             <span class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 alternate_email
             </span> -->
+=======
+>>>>>>> dc6e9a942fef8f35bb2a30f4b7d8bfff140de46a
 
         </div>
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">

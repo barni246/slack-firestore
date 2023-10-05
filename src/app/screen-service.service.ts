@@ -6,7 +6,8 @@ import { Subscription, debounceTime, fromEvent } from 'rxjs';
 })
 export class ScreenServiceService implements OnDestroy {
   private resizeSubscription: Subscription;
-  public mobileMode: boolean = window.innerWidth <= 920;
+  public tabletMode: boolean = window.innerWidth <= 920;
+  public mobileMode: boolean = window.innerWidth <= 700;
 
   constructor() {
     this.resizeSubscription = fromEvent(window, 'resize').pipe(
@@ -15,7 +16,8 @@ export class ScreenServiceService implements OnDestroy {
   }
 
   private checkWindowSize() {
-    this.mobileMode = window.innerWidth <= 920;
+    this.tabletMode = window.innerWidth <= 920;
+    this.mobileMode = window.innerWidth <= 700;
   }
 
   ngOnDestroy() {

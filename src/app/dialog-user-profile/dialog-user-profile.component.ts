@@ -8,7 +8,6 @@ import { ChannelServiceService } from '../channel-service.service';
 import { Thread } from 'src/models/thread.class';
 import { UsersCollectionService } from '../users-collection.service';
 
-
 @Component({
   selector: 'app-dialog-user-profile',
   templateUrl: './dialog-user-profile.component.html',
@@ -23,7 +22,6 @@ export class DialogUserProfileComponent {
   colorBlue = false;
   colorGreen = false;
   colorGray = false;
-
 
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
@@ -40,11 +38,6 @@ export class DialogUserProfileComponent {
     this.user.name = thread.ownerName;
     this.user.avatarSrc = thread.ownerAvatarSrc;
     this.accountService.triggerOpenDirectMessage(this.user);
-    this.closeThreads();
-  }
-
-
-  closeThreads(): void {
     this.dialogRef.close();
   }
 

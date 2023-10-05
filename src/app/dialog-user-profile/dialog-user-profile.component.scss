@@ -1,140 +1,65 @@
-.user-profile-container-wrapper {
-    width: 330px;
-    position: relative;
+.content {
+    width: 350px;
+    padding-top: 5px;
 
-    .profile-text {
-        position: absolute;
-        left: 0;
-        top: 0;
-        font-weight: 500;
-        font-size: 20px;
+    h2 {
+        margin: 0 !important;
     }
 
-    .icon-position {
-        position: absolute !important;
-        right: -8px !important;
-        top: -8px !important;
-        font-weight: 600;
-        z-index: 10;
-        border-radius: 50px;
-        padding: 8px;
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 320px;
+        padding: 0;
+        margin-bottom: 0;
+    }
 
-        &:hover {
-            background-color: #ECEEFE;
-            color: #797EF3;
+    @media (max-width: 700px) {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+}
+
+span {
+    font-weight: 700;
+}
+
+a {
+    text-decoration: none;
+}
+
+.status-container {
+    margin-top: 20px;
+
+    div {
+        margin-left: 4px;
+        width: 17px;
+        height: 17px;
+        border-radius: 100%;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .status {
+        font-size: 17px;
+        font-weight: 500;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            font-size: 16px;
         }
     }
 }
 
+.online {
+    background-color: #92C83E;
+}
 
+.offline {
+    background-color: #686868;
+}
 
-
-.user-profile-container {
-
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-
-
-    .profil-image-container {
-
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        padding-top: 32px;
-        padding-bottom: 32px;
-
-        .profile-image {
-            width: 150px;
-            height: 150px;
-            border-radius: 100%;
-            object-fit: contain;
-        }
-    }
-
-    .user-name {
-        font-weight: 600;
-        font-size: 25px;
-        margin-bottom: 16px;
-    }
-
-    .status-container {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        margin-bottom: 32px;
-
-        .status {
-            font-size: 16px;
-        }
-
-        img {
-            width: 16px;
-            height: 16px;
-        }
-
-        .online {
-            width: 15px;
-            height: 15px;
-            border-radius: 100%;
-            background-color: #92C83E;
-        }
-
-        .offline {
-            width: 15px;
-            height: 15px;
-            border-radius: 100%;
-            background-color: #686868;
-        }
-
-        .active {
-            width: 15px;
-            height: 15px;
-            border-radius: 100%;
-            background-color: #444DF2;
-        }
-    }
-
-    .email-icon-text-container {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        margin-bottom: 16px;
-
-        img {
-            width: 24px;
-            height: 16px;
-        }
-    }
-
-
-    .user-email {
-        font-size: 15px;
-        margin-left: 41px;
-        color: #444DF2;
-        margin-bottom: 32px;
-        text-decoration: none;
-    }
-
-
-
-    .nachricht-btn {
-        cursor: pointer;
-        width: 100%;
-        display: flex;
-        justify-content: center;
-
-        img {
-            width: 120px;
-            height: 35px;
-            border-radius: 25px;
-            object-fit: cover;
-
-            &:hover {
-                filter: brightness(1.5);
-            }
-        }
-
-    }
-
+.active {
+    background-color: #444DF2;
 }

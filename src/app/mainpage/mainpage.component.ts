@@ -18,7 +18,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   isLeftSidenavOpen: boolean = true;
 
   sidenavMode: 'over' | 'side' = 'side';
-  showChat: boolean = false;
+  showChat: boolean = true;
   resizeSubscription: Subscription;
 
   constructor(public channelService: ChannelServiceService, private cdRef: ChangeDetectorRef, private screenService: ScreenServiceService) {
@@ -26,7 +26,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   }
 
   updateSidenavMode() {
-    if (this.screenService.mobileMode) {
+    if (this.screenService.tabletMode) {
       this.sidenavMode = 'over';
     } else {
       this.sidenavMode = 'side';
@@ -64,7 +64,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     this.leftSidenav.toggle();
     this.isLeftSidenavOpen = !this.isLeftSidenavOpen;
 
-    if (this.screenService.mobileMode) {
+    if (this.screenService.tabletMode) {
       if (!this.showChat) {
         this.showChat = true;
       } else {

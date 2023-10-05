@@ -23,7 +23,8 @@ import { Channel } from 'src/models/channel.class';
   styleUrls: ['./mainpage-chat.component.scss']
 })
 export class MainpageChatComponent implements OnInit, OnDestroy {
-  @Output() openEvent = new EventEmitter<void>();
+  @Output() openRightSidenav = new EventEmitter<void>();
+  @Output() openLeftSidenav = new EventEmitter<void>();
   firestore: Firestore = inject(Firestore);
   userCollectionRef = collection(this.firestore, 'users');
 
@@ -250,7 +251,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
   openThreads(_id: string) {
-    this.openEvent.emit();
+    this.openRightSidenav.emit();
     this.channelService.currentThread_ID = _id;
   }
 
@@ -352,5 +353,13 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await deleteDoc(threadDocRef);
+  }
+
+  closeChannelMobile() {
+    this.openLeftSidenav.emit();
+    this.channelService.inDirectMessage = false;
+    setTimeout(() => {
+      this.channelService.noCurrentChannel = true;
+    });
   }
 }

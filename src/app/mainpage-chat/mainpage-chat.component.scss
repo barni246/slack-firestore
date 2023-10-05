@@ -53,6 +53,16 @@
         font-size: 18px;
         height: unset;
     }
+
+    @media (max-width: 450px) {
+        mat-icon:first-child {
+            display: none;
+        }
+
+        mat-icon:nth-child(2) {
+            display: none;
+        }
+    }
 }
 
 .member-avatar {
@@ -66,6 +76,11 @@
     @media (max-width: 1550px) or (max-height: 750px) {
         height: 32px;
         width: 32px;
+    }
+
+    @media (max-width: 920px) {
+        height: 28px;
+        width: 28px;
     }
 }
 
@@ -110,15 +125,12 @@
     }
 
     @media (max-width: 920px) {
-        margin: 0;
+        display: none;
     }
 }
 
 .assigned-clients-box {
-    padding-left: 20px;
-    padding-right: 10px;
-    padding-top: 3px;
-    padding-bottom: 3px;
+    padding: 3px 10px 3px 20px;
 
     &:hover {
         background-color: #ECEEFE;
@@ -134,14 +146,19 @@
     }
 
     @media (max-width: 920px) {
-        width: 20px;
-        height: 20px;
-        padding: 6px 6px 5px 5px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        margin-right: 35px !important;
+        padding: 2px 6px 2px 16px;
+    }
 
-        img {
+    @media (max-width: 450px) {
+        margin-bottom: 1px;
+        padding: 2px 2px 2px 12px;
+
+        img:nth-child(2) {
+            display: none;
+        }
+
+        img:nth-child(3) {
             display: none;
         }
     }

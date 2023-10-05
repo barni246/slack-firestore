@@ -141,10 +141,27 @@ body {
     gap: 40px;
 }
 
+.opa-03 {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
 h2 {
     font-size: 28px !important;
     font-weight: 700 !important;
     font-family: 'Nunito', sans-serif !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 26px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 28px !important;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 24px !important;
+    }
 }
 
 b {
@@ -284,7 +301,7 @@ textarea {
     @media (max-width: 1550px) or (max-height: 750px) {
         top: 25px;
         right: 20px;
-        padding: 6px;
+        padding: 5px;
         font-size: 20px;
     }
 
@@ -294,13 +311,44 @@ textarea {
 }
 
 .close-icon-dialog {
-    top: 40px !important;
+    top: 45px !important;
 
     @media (max-width: 1550px) or (max-height: 750px) {
-        top: 35px !important;
+        top: 40px !important;
         right: 38px !important;
-        padding: 6px;
+        padding: 5px;
         font-size: 20px;
+    }
+
+    @media (max-width: 450px) {
+        top: 30px !important;
+        right: 20px !important;
+    }
+}
+
+.close-icon-responsive {
+    display: none !important;
+    height: unset !important;
+    width: unset !important;
+
+    @media (max-width: 920px) {
+        display: flex !important;
+        top: 12px;
+        right: 20px;
+        padding: 5px;
+        font-weight: 600;
+        font-size: 20px;
+        z-index: 10;
+        border-radius: 50px;
+
+        &:hover {
+            background-color: #ECEEFE;
+            color: #797EF3;
+        }
+    }
+
+    @media (max-width: 450px) {
+        right: 10px;
     }
 }
 
@@ -320,14 +368,39 @@ textarea {
     }
 }
 
+.cdk-overlay-container {
+    @media (max-width: 700px) {
+        margin-top: 80px;
+    }
+}
+
+.cdk-overlay-pane {
+    @media (max-width: 700px) {
+        width: 100%;
+        height: 100%;
+        max-width: unset !important;
+        max-height: unset;
+    }
+}
+
 .mdc-dialog__surface {
     border-radius: 30px !important;
     padding: 40px;
+
+    @media (max-width: 700px) {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    @media (max-width: 450px) {
+        padding: 30px 20px;
+    }
 }
 
 .cdk-overlay-pane:not(.mat-mdc-autocomplete-panel-above) div.mat-mdc-autocomplete-panel {
     border-radius: 30px;
     border: 1px solid #ADB0D9;
+    padding: 0;
 }
 
 .mat-drawer-backdrop.mat-drawer-shown {
@@ -376,6 +449,10 @@ textarea {
         border-radius: 0;
         height: 55px;
     }
+
+    @media (max-width: 450px) {
+        padding: 0 15px;
+    }
 }
 
 .chat-content {
@@ -392,7 +469,7 @@ textarea {
 
 .main-thread-container {
     padding: 14px 40px 18px 40px;
-    word-break: break-all;
+    word-break: break-word;
 
     &:hover {
         background-color: #ECEEFE;
@@ -428,6 +505,7 @@ textarea {
 .thread-creator {
     font-size: 18px;
     font-weight: 700;
+    word-break: break-word;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         font-size: 16px;
@@ -439,9 +517,14 @@ textarea {
     font-weight: 500;
     color: #686868;
     margin-left: 20px;
+    white-space: nowrap;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         font-size: 12px;
+    }
+
+    @media (max-width: 540px) {
+        display: none;
     }
 }
 
@@ -467,6 +550,7 @@ textarea {
     font-weight: 500;
     color: #797EF3;
     cursor: pointer;
+    white-space: nowrap;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         font-size: 15px;
@@ -476,7 +560,6 @@ textarea {
 .reaction-section {
     flex-direction: row;
     justify-content: space-between;
-    margin-left: 20px;
     margin-right: 10px;
 }
 
@@ -522,36 +605,41 @@ textarea {
 }
 
 .reacted-users-box {
+    width: auto;
+    max-width: 200px;
     position: absolute;
     z-index: 10;
-    top: -29px;
-    left: 26px;
+    bottom: 23px;
+    right: 28px;
     background-color: #797EF3;
-    border-radius: 30px;
-    padding: 5px 10px;
+    border-radius: 15px;
+    padding: 6px 10px;
+    text-align: center;
 
     @media (max-width: 1550px) or (max-height: 750px) {
-        top: -22px;
-        left: 21px;
-        padding: 3px 7px;
+        bottom: 19px;
+        right: 19px;
+        padding: 4px 8px;
     }
 }
 
 .reacted-users-box-reverse {
-    left: unset !important;
-    right: 26px;
+    right: unset !important;
+    left: 28px;
     background-color: white;
     box-shadow: inset 0 0 0 1px #797EF3;
 
     @media (max-width: 1550px) or (max-height: 750px) {
-        right: 21px;
+        left: 19px;
     }
 }
 
 .reacted-user-span {
-    white-space: nowrap;
+    min-width: 110px;
     color: white;
     margin-bottom: -2px;
+    display: grid;
+    place-items: center;
 
     b {
         font-size: 16px;
@@ -565,6 +653,7 @@ textarea {
     }
 
     @media (max-width: 1550px) or (max-height: 750px) {
+        min-width: 90px;
         margin: -1px 0 -3px 0;
 
         b {
@@ -823,6 +912,10 @@ textarea {
         height: 130px;
     }
 
+    @media (max-height: 750px) {
+        height: 120px;
+    }
+
     textarea {
         height: 60%;
         outline: none;
@@ -842,6 +935,10 @@ textarea {
         @media (max-width: 1550px) or (max-height: 750px) {
             font-size: 14px;
         }
+
+        @media (max-height: 750px) {
+            padding: 10px 15px;
+        }
     }
 
     .message-icons {
@@ -849,6 +946,12 @@ textarea {
         padding-right: 20px;
         padding-bottom: 15px;
         justify-content: space-between;
+
+        @media (max-height: 750px) {
+            padding-left: 10px;
+            padding-right: 15px;
+            padding-bottom: 10px;
+        }
 
         .icon-divider-line {
             height: 40px;
@@ -926,5 +1029,181 @@ textarea {
             width: 12px;
             height: 12px;
         }
+    }
+}
+
+
+
+/// dialog styles  
+
+.dialog-h2 {
+    margin: 0 0 10px 0 !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        margin: 0 !important;
+    }
+
+    @media (max-width: 700px) {
+        margin: 0 0 10px 0 !important;
+    }
+
+    @media (max-width: 450px) {
+        margin: 0 !important;
+    }
+}
+
+.dialog-span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 16px;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 18px;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 16px;
+    }
+}
+
+.dialog-input {
+    font-family: 'Nunito', sans-serif;
+    outline: none;
+    color: #686868;
+    font-size: 18px;
+    background: none;
+    border: 1px solid #ADB0D9;
+    border-radius: 50px;
+    padding: 18px 20px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 16px;
+        padding: 12px 20px;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 18px;
+        padding: 15px 20px;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 16px;
+        padding: 12px 20px;
+    }
+}
+
+
+
+
+
+/// profile popup 
+
+
+.popup-name {
+    font-size: 28px !important;
+    font-weight: 700 !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 26px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 28px !important;
+    }
+}
+
+.avatar-big {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    align-self: center;
+    margin-top: 40px;
+    margin-bottom: 40px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 135px;
+        height: 135px;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 700px) {
+        width: 150px;
+        height: 150px;
+        margin-top: 40px;
+        margin-bottom: 40px;
+    }
+}
+
+.popup-header-text {
+    font-size: 24px !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 22px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 24px !important;
+    }
+}
+
+.popup-email {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    color: #535AF1;
+    margin-left: 45px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 16px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 17px !important;
+    }
+}
+
+.edit-profile-input {
+    font-family: 'Nunito', sans-serif !important;
+    font-size: 18px;
+    font-weight: 500;
+    padding: 15px 20px;
+    border-radius: 30px;
+    border: 1px solid #ADB0D9;
+
+    &:focus-visible {
+        outline: none;
+        border: 1px solid #444DF2;
+    }
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 16px;
+        padding: 12px 20px;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 18px;
+        padding: 15px 20px;
+    }
+}
+
+.hide-name {
+    @media (max-width:1300px) {
+        display: none;
+    }
+}
+
+.email-icon {
+    font-size: 24px !important;
+    font-weight: 500 !important;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 22px !important;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 24px !important;
     }
 }

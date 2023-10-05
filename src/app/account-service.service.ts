@@ -81,6 +81,15 @@ export class AccountServiceService {
     this.meinBooleanSubject.next(value);
   }
 
+
+
+  handleImageError(event: Event, fallbackUrl: string) {
+    const image = event.target as HTMLImageElement;
+    image.onerror = null;  // Remove the error handler to prevent looping in case the fallback also fails.
+    image.src = fallbackUrl;
+}
+
+    
   }
 
   
