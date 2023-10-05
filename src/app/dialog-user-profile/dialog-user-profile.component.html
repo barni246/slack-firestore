@@ -6,8 +6,8 @@
     <div class="user-profile-container">
 
         <div class="profil-image-container">
-            <img class="profile-image"
-                [src]="this.chatService.ownerData.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+            <img class="profile-image" [src]="chatService.ownerData.ownerAvatarSrc || 'assets/img/avatar_small.png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         </div>
 
         <span class="user-name">{{ this.chatService.ownerData.ownerName }}</span>
@@ -16,12 +16,15 @@
             <div *ngIf="userDataJson.loggedIn && !userDataJson.isActive" class="online"></div>
             <div *ngIf="userDataJson.loggedIn && userDataJson.isActive" class="active"></div>
             <div *ngIf="!userDataJson.loggedIn && !userDataJson.isActive" class="offline"></div>
-          
-            <span *ngIf="userDataJson.loggedIn && !userDataJson.isActive" style="color:#92C83E" class="status">{{ status }}</span>
-            <span *ngIf="userDataJson.isActive && userDataJson.loggedIn" style="color:#444DF2" class="status">{{ status }}</span>
-            <span *ngIf="!userDataJson.loggedIn && !userDataJson.isActive" style="color:#686868" class="status">{{ status }}</span>
-          </div>
-          
+
+            <span *ngIf="userDataJson.loggedIn && !userDataJson.isActive" style="color:#92C83E" class="status">{{ status
+                }}</span>
+            <span *ngIf="userDataJson.isActive && userDataJson.loggedIn" style="color:#444DF2" class="status">{{ status
+                }}</span>
+            <span *ngIf="!userDataJson.loggedIn && !userDataJson.isActive" style="color:#686868" class="status">{{
+                status }}</span>
+        </div>
+
 
         <div class="email-icon-text-container">
             <img src="assets/img/icons/email.png">
@@ -34,7 +37,8 @@
         </a>
 
         <div class="btn-container">
-            <button class="btn-primary btn-primary-medium" (click)=" onClickDirectMessage(this.chatService.ownerData)">Nachricht</button>
+            <button class="btn-primary btn-primary-medium"
+                (click)=" onClickDirectMessage(this.chatService.ownerData)">Nachricht</button>
         </div>
 
     </div>

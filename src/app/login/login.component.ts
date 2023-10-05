@@ -14,8 +14,6 @@ import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
 })
 export class LoginComponent implements OnInit {
   firestore: Firestore = inject(Firestore);
-  /** Collection reference for users */
-  userCollectionRef = collection(this.firestore, "users");
   /** Google client ID */
   public clientId = "136417201224-s82t0jk6btp5001rqj6vohm4pkdlfgdn.apps.googleusercontent.com";
 
@@ -213,7 +211,8 @@ export class LoginComponent implements OnInit {
    */
   async googleLogin(): Promise<void> {
     let userFound = false;
-    const querySnapshot = await getDocs(this.userCollectionRef);
+    let userCollectionRef = collection(this.firestore, "users");
+    const querySnapshot = await getDocs(userCollectionRef);
     querySnapshot.forEach(async (userDoc) => {
       const userData = userDoc.data() as User;
       if (userData.email === this.user.email) {
@@ -244,8 +243,8 @@ export class LoginComponent implements OnInit {
    */
   async createNewUser(): Promise<void> {
     this.generatePassword();
-
-    const newUser = await addDoc(this.userCollectionRef, this.user.toJSON());
+    let userCollectionRef = collection(this.firestore, "users");
+    const newUser = await addDoc(userCollectionRef, this.user.toJSON());
     await this.addIdToUser(newUser.id);
 
     const userDocRef = doc(this.firestore, 'users', newUser.id);

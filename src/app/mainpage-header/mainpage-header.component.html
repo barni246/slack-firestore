@@ -96,8 +96,10 @@
             {{ accountService.getLoggedInUser().name }}
         </span>
         <div class="flex-center p-relative">
-            <img class="user-avatar pointer" src="{{ accountService.getLoggedInUser().avatarSrc }}"
-                (click)="$event.stopPropagation(); toggleLogoutPopup()">
+            <img class="user-avatar pointer"
+                [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
+                (click)="$event.stopPropagation(); toggleLogoutPopup()"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
             <div class="status-check"
                 [class.status-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
                 [class.status-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
@@ -124,7 +126,9 @@
                     (click)="closeProfilePopup()">close</mat-icon>
                 <span *ngIf="!showEditProfile" class="popup-header-text">Profil</span>
                 <span *ngIf="showEditProfile" class="popup-header-text">Dein Profil bearbeiten</span>
-                <img class="avatar-big" src="{{ accountService.getLoggedInUser().avatarSrc }}">
+                <img class="avatar-big"
+                    [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
+                    (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
 
                 <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
                     <span class="popup-name" *ngIf="accountService.loggedInUser != null">
@@ -135,15 +139,15 @@
                 <div *ngIf="!showEditProfile" class="status-container d-flex ai-center w-100 g-20 mt-20">
 
                     <!-- <div class="status-container g-20"> -->
-                        <div [class.dot-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.dot-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.dot-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
-                        </div>
-                        <div class="status"
-                            [class.span-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.span-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                            [class.span-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
-                            {{ status }}</div>
+                    <div [class.dot-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.dot-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.dot-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                    </div>
+                    <div class="status"
+                        [class.span-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.span-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
+                        [class.span-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
+                        {{ status }}</div>
                     <!-- </div> -->
 
                 </div>

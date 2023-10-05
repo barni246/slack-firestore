@@ -13,7 +13,8 @@
     <div class="main-thread-container d-flex ai-start g-20"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
         <img (click)="openDialogThread(currentThread)" class="thread-avatar pointer"
-            src="{{ currentThread.ownerAvatarSrc }}">
+            [src]="currentThread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         <div class="d-flex f-column g-10"
             [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
             <div class="d-flex ai-baseline"
@@ -51,7 +52,8 @@
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
 
             <img (click)="openDialogThread(answer)" class="thread-avatar pointer"
-                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'">
+                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
@@ -76,7 +78,8 @@
                 <form *ngIf="inEditMessage === i" #answerForm="ngForm" name="editAnswerContent_{{i}}"
                     class="d-flex j-between f-column edit-msg-input-box thread-input-small">
 
-                    <textarea [(ngModel)]="answer.editMessageContent" name="editAnswerContent_{{i}}" class="edit-msg-input"
+                    <textarea [(ngModel)]="answer.editMessageContent" name="editAnswerContent_{{i}}"
+                        class="edit-msg-input"
                         [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
                         minlength="1" maxlength="1500" required>
                         {{ loadedMessageContent }}
@@ -88,8 +91,10 @@
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                             sentiment_satisfied
                         </span> -->
-                        <button class="btn-secondary btn-secondary-small thread-edit-close-btn" (click)="closeEdit()">Abbrechen</button>
-                        <mat-icon class="close-icon thread-edit-close-icon pointer" (click)="closeEdit()">close</mat-icon>
+                        <button class="btn-secondary btn-secondary-small thread-edit-close-btn"
+                            (click)="closeEdit()">Abbrechen</button>
+                        <mat-icon class="close-icon thread-edit-close-icon pointer"
+                            (click)="closeEdit()">close</mat-icon>
                         <button class="btn-primary btn-primary-small" (click)="editMessage(answer.id, i)"
                             [disabled]="!answer.editMessageContent?.trim() || !answerForm.valid">Speichern</button>
                     </div>
@@ -119,7 +124,8 @@
 
                             <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
                                 [class.reacted-users-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
-                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span"
+                                    [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(answer.userReactions, '+')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
@@ -147,7 +153,8 @@
 
                             <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
                                 [class.reacted-users-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
-                                <span class="reacted-user-span" [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                                <span class="reacted-user-span"
+                                    [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                                     <ng-container
                                         *ngFor="let part of channelService.getReactionMessage(answer.userReactions, '-')">
                                         <b *ngIf="part.isName">{{ part.text }}</b>
@@ -208,7 +215,7 @@
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 sentiment_satisfied
             </span>
-<!-- 
+            <!-- 
             <span class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 alternate_email
             </span> -->
