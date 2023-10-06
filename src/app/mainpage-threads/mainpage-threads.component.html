@@ -10,7 +10,7 @@
 
 <div *ngIf="currentThread" class="chat-content threads-content">
 
-    <div class="main-thread-container d-flex ai-start g-20"
+    <div class="main-thread-container d-flex ai-start g-20 no-hover"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
         <img (click)="openDialogThread(currentThread)" class="thread-avatar pointer"
             [src]="currentThread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
@@ -93,8 +93,8 @@
 
                         <button class="btn-secondary btn-secondary-small thread-edit-close-btn"
                             (click)="closeEdit()">Abbrechen</button>
-                        <mat-icon class="close-icon thread-edit-close-icon pointer"
-                            (click)="closeEdit()">close</mat-icon>
+                        <!-- <mat-icon class="close-icon thread-edit-close-icon pointer"
+                            (click)="closeEdit()">close</mat-icon> -->
                         <button class="btn-primary btn-primary-small" (click)="editMessage(answer.id, i)"
                             [disabled]="!answer.editMessageContent?.trim() || !answerForm.valid">Speichern</button>
             

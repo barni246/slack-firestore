@@ -1,9 +1,10 @@
 import { Component, OnDestroy, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, doc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { NgForm } from '@angular/forms';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-dialog-edit-channel',
@@ -21,13 +22,16 @@ export class DialogEditChannelComponent implements OnDestroy {
   unsubChannel: Unsubscribe;
 
   /** Holds the data of the current channel. */
-  channelData;
+  channelData: any;
 
   /** Holds the name of the channel being edited. */
-  channelName;
+  channelName: string;
 
   /** Holds the description of the channel being edited. */
-  channelDescription;
+  channelDescription: string;
+
+  /** Holds the owner of the channel being edited. */
+  channelOwner: string;
 
   /** Flag to determine if the channel name is being edited. */
   inEditName: boolean = false;
@@ -42,7 +46,19 @@ export class DialogEditChannelComponent implements OnDestroy {
   constructor(public dialogRef: MatDialogRef<DialogEditChannelComponent>, private channelService: ChannelServiceService) {
     this.unsubChannel = onSnapshot(this.currentChannelRef, (channelSnapshot) => {
       this.channelData = channelSnapshot.data();
+      this.getOwnerName();
     });
+  }
+
+
+  /**
+   * Gets the name of the channel owner from firestore.
+   */
+  async getOwnerName() {
+    const userDocRef = doc(this.firestore, 'users', this.channelData.owner);
+    const user = await getDoc(userDocRef);
+    let userData = user.data() as User;
+    this.channelOwner = userData.name;
   }
 
 

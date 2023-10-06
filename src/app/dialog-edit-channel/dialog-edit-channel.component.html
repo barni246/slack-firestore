@@ -13,11 +13,11 @@
     </div>
     <div class="edit-box d-flex f-column g-20 p-relative" [class.hide-borders]="inEditDescription">
         <b class="dialog-span" [class.pl-10]="inEditDescription">Beschreibung</b>
-        <span *ngIf="!inEditDescription" class="description-text">{{ channelData.description }}</span>
+        <span *ngIf="!inEditDescription" class="dialog-span description-text">{{ channelData.description }}</span>
         <input *ngIf="inEditDescription" [(ngModel)]="channelDescription" name="channelDescription" class="dialog-input" maxlength="160" required>
         <div class="edit-box-parting-line" [class.add-padding]="inEditDescription"></div>
         <b class="dialog-span">Erstellt von</b>
-        <span class="dialog-span owner-span">Tim Voigt</span>
+        <span class="dialog-span owner-span">{{ channelOwner }}</span>
         <span *ngIf="!inEditDescription" class="dialog-span edit-span p-absolute pointer" (click)="editDescription()">Bearbeiten</span>
         <span *ngIf="inEditDescription" class="dialog-span edit-span save-span p-absolute pointer" (click)="saveDescription(channelForm)">Speichern</span>
     </div>

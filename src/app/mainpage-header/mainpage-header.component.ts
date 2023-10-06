@@ -232,6 +232,7 @@ export class MainpageHeaderComponent {
     //     const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
     const userDocRef = doc(this.firestore, "users", this.accountService.getLoggedInUser().id);
     await updateDoc(userDocRef, {
+      isActive: false,
       loggedIn: false
     });
     this.accountService.clearLoggedInUser();

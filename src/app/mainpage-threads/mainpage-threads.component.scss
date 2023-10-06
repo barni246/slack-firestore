@@ -78,6 +78,7 @@
             font-size: 12px !important;
         }
     }
+
     @media (max-width: 1300px) {
         width: unset !important;
         height: unset !important;
@@ -89,6 +90,7 @@
     @media (max-width: 1550px) or (max-height: 750px) {
         display: none !important;
     }
+
     @media (max-width: 1300px) {
         display: flex !important;
     }
@@ -98,7 +100,14 @@
     @media (max-width: 1550px) or (max-height: 750px) {
         display: flex;
     }
+
     @media (max-width: 1300px) {
         display: none;
+    }
+}
+
+.no-hover {
+    &:hover {
+        background-color: unset !important;
     }
 }

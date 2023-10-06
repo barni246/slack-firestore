@@ -11,6 +11,7 @@ import { Unsubscribe } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage-direct-message',
@@ -48,8 +49,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
-    public chatService: ChatServiceService) {
-  }
+    public chatService: ChatServiceService) { }
 
 
   /**
@@ -240,6 +240,14 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     await updateDoc(threadDocRef, {
       content: this.threads[i].editMessageContent
     });
+    this.resetMessageProperties();
+  }
+
+
+  /**
+   * Resets the message booleans.
+   */
+  resetMessageProperties() {
     this.inEditMessage = null;
     this.hoveredThreadId = null;
     this.ownThreadId = null;
@@ -255,6 +263,9 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
+  /**
+   * Closes the direct message content at lower width
+   */
   closeDirectMessageMobile() {
     this.openLeftSidenav.emit();
     this.channelService.inDirectMessage = false;
@@ -264,7 +275,10 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialogEmojis() {
+  /**
+   * Opens the emoji picker.
+   */
+  openDialogEmojis(event: any) {
     this.chatService.serviceThread = this.directMessage;
     this.chatService.isContent = true;
     event.preventDefault();
@@ -272,43 +286,41 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   }
 
 
-  openDialogDm(thread: any) {
-    this.chatService.ownerData = thread;
-    this.chatService.ownerData.ownerEmail = this.accountService.getLoggedInUser().email;
-    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
-  }
-
-  openDialogEmojisEditDm(thread) {
+  /**
+   * Opens the emoji picker in the edit message.
+   */
+  openDialogEmojisInEdit(thread) {
     this.chatService.isEditMessageContent = true;
     this.chatService.serviceThread = thread;
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
 
-  openDialogProfileDmHeader() {
-    this.chatService.ownerData = this.channelService.savedDmPartner;
-    this.chatService.ownerData.ownerAvatarSrc = this.channelService.savedDmPartner.avatarSrc;
-    this.chatService.ownerData.ownerName = this.channelService.savedDmPartner.name;
-    this.chatService.ownerData.ownerEmail = this.channelService.savedDmPartner.email;
+  /**
+   * Takes the information in the thread to open the profile dialog. 
+   */
+  openDialogProfile(thread: Thread) {
+    this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
 
-  openExtra(user) {
-    const content = {
-      ownerName: user.name,
-      ownerAvatarSrc: user.avatarSrc,
-      ownerEmail: user.email,
-      ownerID: user.id
-    };
-
-    this.chatService.ownerData = content;
-    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
-
-    //console.log(content);
+  /**
+   * Extracts the needed information from of a specific user to open the profile dialog.
+   */
+  extractUserInformation(user: User) {
+    let content = new Thread;
+    content.ownerName = user.name,
+      content.ownerAvatarSrc = user.avatarSrc,
+      content.ownerEmail = user.email,
+      content.ownerID = user.id
+    this.openDialogProfile(content);
   }
 
 
+  /**
+   * Unsubscribes from all active subscriptions.
+   */
   ngOnDestroy() {
     this.unsubscribeDirectMessage();
     this.unsubscribeSelfMessage();
@@ -325,6 +337,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     }
   }
 
+
   /**
    * Unsubscribes from the self message subscription if active.
    */
@@ -333,6 +346,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
       this.ownChannelSubscription.unsubscribe();
     }
   }
+
 
   /**
    * Unsubscribes from all threads if active.

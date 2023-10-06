@@ -283,6 +283,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  
   openDialogThread(thread) {
     this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
