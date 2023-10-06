@@ -7,7 +7,6 @@ import { Unsubscribe } from '@angular/fire/auth';
 import { AccountServiceService } from '../account-service.service';
 import { NgForm } from '@angular/forms';
 import { ChatServiceService } from '../chat-service.service';
-import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { Channel } from 'src/models/channel.class';
@@ -29,7 +28,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
   currentChannel = new Channel();
   currentThread = new Thread();
-  message_2 = new Thread();
+  message = new Thread();
   threadAnswers = [];
 
   loading: boolean = false;
@@ -89,13 +88,13 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
       const answerCollection = collection(threadDocRef, 'answers');
 
-      this.message_2.date = new Date();
-      this.message_2.ownerID = this.accountService.getLoggedInUser().id;
-      this.message_2.ownerName = this.accountService.getLoggedInUser().name;
-      this.message_2.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
-      this.message_2.ownerEmail = this.accountService.getLoggedInUser().email;
+      this.message.date = new Date();
+      this.message.ownerID = this.accountService.getLoggedInUser().id;
+      this.message.ownerName = this.accountService.getLoggedInUser().name;
+      this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+      this.message.ownerEmail = this.accountService.getLoggedInUser().email;
 
-      const threadData = this.message_2.toJSON();
+      const threadData = this.message.toJSON();
       const newAnswer = await addDoc(answerCollection, threadData);
 
       const answerDocRef = doc(answerCollection, newAnswer.id);
@@ -109,7 +108,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       });
 
       form.resetForm();
-      this.message_2.content = '';
+      this.message.content = '';
       this.loading = false;
       this.chatService.isContent = false;
     }
@@ -181,7 +180,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   }
 
   openDialogEmojisThradsComp() {
-    this.chatService.serviceThread = this.message_2;
+    this.chatService.serviceThread = this.message;
     this.chatService.isContent = true;
     event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });

@@ -33,8 +33,10 @@ export class DialogUserProfileComponent {
   }
 
 
-  onClickDirectMessage(thread: Thread) {
+  openDirectMessage(thread: Thread) {
+    // console.log(thread);
     this.user.id = thread.id;
+    // this.user.id = thread.ownerID;
     this.user.name = thread.ownerName;
     this.user.avatarSrc = thread.ownerAvatarSrc;
     this.accountService.triggerOpenDirectMessage(this.user);

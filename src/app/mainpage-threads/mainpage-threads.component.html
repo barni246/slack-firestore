@@ -86,19 +86,11 @@
                     </textarea>
 
                     <div class="btn-container btn-container-extra">
-                        <!-- <div (click)="handleDivClick($event)" class="btn-container btn-container-extra"> -->
-                        <!-- <span (click)="openDialogEmojis(answer)"
-                            class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
-                            sentiment_satisfied
-                        </span> -->
-<<<<<<< HEAD
                         <span (click)="openDialogEmojisThreadEditDm()"
                             class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                             sentiment_satisfied
                         </span>
 
-=======
->>>>>>> dc6e9a942fef8f35bb2a30f4b7d8bfff140de46a
                         <button class="btn-secondary btn-secondary-small thread-edit-close-btn"
                             (click)="closeEdit()">Abbrechen</button>
                         <mat-icon class="close-icon thread-edit-close-icon pointer"
@@ -210,7 +202,7 @@
 
 <form #chatMessageForm="ngForm" class="message-container d-flex f-column" (ngSubmit)="sendMessage(chatMessageForm)">
     <textarea (keydown.enter)="sendMessage(chatMessageForm)" name="thread-answer-input" placeholder="Antworten..."
-        [(ngModel)]="message_2.content" maxlength="1500" required></textarea>
+        [(ngModel)]="message.content" maxlength="1500" required></textarea>
 
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
@@ -224,13 +216,6 @@
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
                 sentiment_satisfied
             </span>
-<<<<<<< HEAD
-            <!-- 
-            <span class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
-                alternate_email
-            </span> -->
-=======
->>>>>>> dc6e9a942fef8f35bb2a30f4b7d8bfff140de46a
 
         </div>
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">

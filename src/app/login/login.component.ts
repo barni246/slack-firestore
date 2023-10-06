@@ -125,9 +125,6 @@ export class LoginComponent implements OnInit {
     } else {
       console.log('Bitte füllen Sie beide Eingabefelder aus.');
     }
-
-
-    this.accountService.getLoggedInUser
   }
 
 
@@ -285,5 +282,20 @@ export class LoginComponent implements OnInit {
       password += allCharacters[Math.floor(Math.random() * allCharacters.length)];
     }
     this.user.password = password.split('').sort(() => 0.5 - Math.random()).join('');
+  }
+
+
+
+
+  async guestLogin() {
+    const guestID = 'ENbhuJkGlQAtqOEKeWw3';
+    const userDocRef = doc(this.firestore, 'users', guestID);
+    await updateDoc(userDocRef, {
+      loggedIn: true
+    });
+    const userDoc = await getDoc(userDocRef);
+    const updatedUserData = userDoc.data() as User;
+    this.accountService.setLoggedInUser(updatedUserData);
+    this.router.navigate(['/main']);
   }
 }

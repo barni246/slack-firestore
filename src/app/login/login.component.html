@@ -80,7 +80,7 @@
             <div class="btn-cont">
                 <button (click)="login()" [disabled]="!isEmailExist || !isPasswordExist" type="submit"
                     class="login-btn">Anmelden</button>
-                <button [routerLink]="'/main'" class="guest-login-btn">Gäste-Login</button>
+                <button class="guest-login-btn" (click)="guestLogin()">Gäste-Login</button>
             </div>
 
         </div>

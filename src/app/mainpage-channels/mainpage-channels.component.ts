@@ -36,7 +36,7 @@ export class MainpageChannelsComponent implements OnDestroy {
   colorBlue = false;
   colorGreen = false;
   colorGray = false;
-  
+
 
   resizeSubscription: Subscription;
   tabletMode: boolean = false;
@@ -136,8 +136,7 @@ export class MainpageChannelsComponent implements OnDestroy {
    * @param {User} user - The user to open the direct message with.
    */
   async openDirectMessage(user: User): Promise<void> {
-    console.log('channel component', user);
-        this.closeThreads();
+    this.closeThreads();
     await this.checkDmChannelExistence(user.id);
     this.setupDmView(user, false);
   }
@@ -281,6 +280,9 @@ export class MainpageChannelsComponent implements OnDestroy {
   }
 
 
- 
- 
+
+  getFirstName(fullName: string): string {
+    return fullName.split(' ')[0]; // Extrahiert das erste Wort
+  }
+
 }

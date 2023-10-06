@@ -7,11 +7,10 @@ import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
-import { Unsubscribe, User } from '@angular/fire/auth';
+import { Unsubscribe } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
-import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 
 @Component({
   selector: 'app-mainpage-direct-message',
@@ -32,7 +31,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   currentDmChannel = new DirectMessage();
   directMessage = new Thread();
   threads = [];
-  // message_3;
 
   isOwnDmChannel: boolean = false;
   isThreadsEmpty: boolean = false;

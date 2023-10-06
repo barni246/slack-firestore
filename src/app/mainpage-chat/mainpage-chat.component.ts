@@ -10,7 +10,6 @@ import { DialogEditChannelComponent } from '../dialog-edit-channel/dialog-edit-c
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { NgForm } from '@angular/forms';
-import { EmojiEvent } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
@@ -47,9 +46,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThumbDown: number | null = null;
 
   loadedMessageContent: string;
-  event: EmojiEvent
-  //@ViewChild('threadId', { static: false }) threadIdElementRef: ElementRef;
-  // @ViewChildren('threadId') threadElements: QueryList<ElementRef>;
 
   constructor(
     public dialog: MatDialog,
@@ -58,23 +54,11 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public chatService: ChatServiceService) {
   }
 
-
-  // ngAfterViewInit() {
-  //     // Nachdem die Vorlage gerendert wurde, kannst du auf die Elemente zugreifen
-  //     this.threadElements.forEach((elementRef) => {
-  //       // Hier kannst du mit den Elementen arbeiten
-  //       const threadContentElement = elementRef.nativeElement;
-  //       console.log('threadContentElement', threadContentElement);
-  //     });
-  // }
-
-
   containsVisibleCharacter(control) {
     const value = control.value;
     const visibleCharacterPattern = /[^\s\p{C}]/u; // Überprüft, ob mindestens ein sichtbares Zeichen (Buchstabe oder Emoji) vorhanden ist
     return visibleCharacterPattern.test(value) ? null : { containsVisibleCharacter: true };
   }
-
 
   ngOnInit(): void {
     this.subscription = this.channelService.currentChannel$.subscribe(channel => {
@@ -272,13 +256,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       return amount + ' Antworten';
     }
   }
-
-  // isOwnerDifferentFromPrevious(index: number, threads: any[]): boolean {
-  //   if (index === 0) return false;
-  //   return threads[index].owner !== threads[index - 1].owner;
-
-  //   // [ngClass]="{'thread-container-reverse': isOwnerDifferentFromPrevious(i, threads)}"
-  // }
 
   openEditChannel() {
     this.dialog.open(DialogEditChannelComponent);

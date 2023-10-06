@@ -251,6 +251,28 @@ b {
     }
 }
 
+.btn-primary-medium,
+.btn-secondary-medium {
+    padding: 8px 16px !important;
+    font-size: 16px !important;
+}
+
+.btn-container-small {
+    margin-top: 0 !important;
+    gap: 10px !important;
+}
+
+.btn-primary-small,
+.btn-secondary-small {
+    padding: 3px 6px !important;
+    font-size: 13px !important;
+}
+
+button:disabled {
+    background-color: #696969;
+    cursor: not-allowed;
+}
+
 ::-webkit-scrollbar {
     width: 0;
     height: 0;
@@ -413,6 +435,30 @@ textarea {
 
 .mat-drawer-inner-container {
     overflow: hidden !important;
+}
+
+.dot-online {
+    background-color: #92C83E;
+}
+
+.dot-offline {
+    background-color: #686868;
+}
+
+.dot-active {
+    background-color: #444DF2;
+}
+
+.span-online {
+    color: #92C83E;
+}
+
+.span-offline {
+    color: #686868;
+}
+
+.span-active {
+    color: #444DF2;
 }
 
 @keyframes rotate {
@@ -1103,15 +1149,20 @@ textarea {
 
 
 .popup-name {
-    font-size: 28px !important;
+    font-size: 30px !important;
     font-weight: 700 !important;
+    white-space: nowrap;
 
     @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 26px !important;
+        font-size: 28px !important;
     }
 
     @media (max-width: 700px) {
-        font-size: 28px !important;
+        font-size: 30px !important;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 26px !important;
     }
 }
 
@@ -1121,32 +1172,48 @@ textarea {
     border-radius: 50%;
     align-self: center;
     margin-top: 40px;
-    margin-bottom: 40px;
+    margin-bottom: 50px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         width: 135px;
         height: 135px;
         margin-top: 30px;
-        margin-bottom: 30px;
+        margin-bottom: 40px;
     }
 
     @media (max-width: 700px) {
         width: 150px;
         height: 150px;
         margin-top: 40px;
+        margin-bottom: 50px;
+    }
+
+    @media (max-width: 450px) {
+        width: 135px;
+        height: 135px;
+        margin-top: 30px;
         margin-bottom: 40px;
     }
 }
 
-.popup-header-text {
-    font-size: 24px !important;
+.status {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    margin-left: 2px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 22px !important;
+        font-size: 16px !important;
+        margin-left: 1px;
     }
 
     @media (max-width: 700px) {
-        font-size: 24px !important;
+        font-size: 17px !important;
+        margin-left: 2px;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 16px !important;
+        margin-left: 1px;
     }
 }
 
@@ -1157,41 +1224,17 @@ textarea {
     margin-left: 45px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
+        margin-left: 43px;
         font-size: 16px !important;
     }
 
     @media (max-width: 700px) {
         font-size: 17px !important;
     }
-}
 
-.edit-profile-input {
-    font-family: 'Nunito', sans-serif !important;
-    font-size: 18px;
-    font-weight: 500;
-    padding: 15px 20px;
-    border-radius: 30px;
-    border: 1px solid #ADB0D9;
-
-    &:focus-visible {
-        outline: none;
-        border: 1px solid #444DF2;
-    }
-
-    @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 16px;
-        padding: 12px 20px;
-    }
-
-    @media (max-width: 700px) {
-        font-size: 18px;
-        padding: 15px 20px;
-    }
-}
-
-.hide-name {
-    @media (max-width:1300px) {
-        display: none;
+    @media (max-width: 450px) {
+        margin-left: 43px;
+        font-size: 16px !important;
     }
 }
 
@@ -1205,5 +1248,9 @@ textarea {
 
     @media (max-width: 700px) {
         font-size: 24px !important;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 22px !important;
     }
 }

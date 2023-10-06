@@ -123,8 +123,6 @@ ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonn
         password: this.user.password,
         loggedIn: false,
         isActive: false,
-        friends: [],
-        channels: [],
         avatarSrc: this.accountService.imagePathService
       });
       userForm.resetForm();

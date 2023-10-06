@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, inject, Output, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Output, ViewChild } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
@@ -6,14 +6,12 @@ import { Router } from '@angular/router';
 import { ChannelServiceService } from '../channel-service.service';
 import { Channel } from 'src/models/channel.class';
 import { ChatServiceService } from '../chat-service.service';
-import { MainpageChannelsComponent } from '../mainpage-channels/mainpage-channels.component';
-import { AppComponent } from '../app.component';
-import { AppModule } from '../app.module';
 import { Thread } from 'src/models/thread.class';
 import { ScreenServiceService } from '../screen-service.service';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { MatDialog } from '@angular/material/dialog';
 import { UsersCollectionService } from '../users-collection.service';
+import { NgForm } from '@angular/forms';
 
 
 @Component({
@@ -30,6 +28,14 @@ export class MainpageHeaderComponent {
   showProfilePopup: boolean = false;
   showEditProfile: boolean = false;
 
+  name: any;
+  email: any;
+  isEmailExist: boolean = false;
+  isEmailValid: boolean = true;
+  isValidName: boolean = true;
+  namePattern: RegExp = /^[a-zA-Z\süöäßÜÖÄ]*$/;
+  emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   isSidenavOpen: boolean = true;
   user: User;
   isUserEmail: boolean;
@@ -43,6 +49,10 @@ export class MainpageHeaderComponent {
   searchResultsEmail: any = [];
   searchResultsChannel: any = [];
   searchResultsThreads: any = [];
+
+  colorBlue = false;
+  colorGreen = false;
+  colorGray = false;
 
   //userDataJson:any = [];
   userDataJson: User | null = null;
@@ -58,10 +68,10 @@ export class MainpageHeaderComponent {
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
     public usersCollService: UsersCollectionService) {
+    this.name = this.accountService.getLoggedInUser().name;
+    this.email = this.accountService.getLoggedInUser().email;
   }
-  colorBlue = false;
-  colorGreen = false;
-  colorGray = false;
+
   ngOnInit() {
     this.chatService.userList$.subscribe((users) => {
       this.userList = users;
@@ -70,7 +80,7 @@ export class MainpageHeaderComponent {
     this.chatService.channelList$.subscribe((channels) => {
       this.channelList = channels;
     });
-this.searchFieldContainer = new ElementRef(null);
+    this.searchFieldContainer = new ElementRef(null);
     this.statusCheck();
   }
 
@@ -97,7 +107,7 @@ this.searchFieldContainer = new ElementRef(null);
     this.isSidenavOpen = !this.isSidenavOpen;
   }
 
-  
+
   /**
    * Toggles the visibility of the logout popup.
    */
@@ -160,9 +170,51 @@ this.searchFieldContainer = new ElementRef(null);
   /**
    * Saves the edited user information and toggles the profile editing mode.
    */
-  saveEditedUserInformation(): void {
+  async saveEditedUserInformation(form: NgForm): Promise<void> {
+    const userColRef = doc(this.firestore, "users", this.accountService.getLoggedInUser().id);
+    if (form.valid) {
+      await updateDoc(userColRef, {
+        name: this.name,
+        email: this.email
+      });
+    };
+    this.accountService.clearLoggedInUser();
+    const updatedUser = await getDoc(userColRef);
+    const userData = updatedUser.data() as User;
+    console.log(userData);
+    this.accountService.setLoggedInUser(userData);
     this.toggleEditProfile();
-    ///// updateDoc own profile oder so
+  }
+
+  async checkUserEmail() {
+    if (this.email === '' || !this.emailPattern.test(this.email)) {
+      this.isEmailValid = false;
+      return;
+    }
+    if (this.email === this.accountService.getLoggedInUser().email) {
+      this.isEmailValid = true;
+      return;
+    }
+    const collRef = collection(this.firestore, "users");
+    const querySnapshot = await getDocs(collRef);
+    this.isEmailExist = querySnapshot.docs.some((doc) => {
+      const userData = doc.data() as User;
+      return userData.email === this.email;
+    });
+
+    if (this.isEmailExist) {
+      this.isEmailValid = false;
+    } else {
+      this.isEmailValid = true;
+    }
+  }
+
+  checkUserName() {
+    if (this.name === '' || !this.namePattern.test(this.name)) {
+      this.isValidName = false;
+    } else {
+      this.isValidName = true;
+    }
   }
 
 
@@ -171,26 +223,25 @@ this.searchFieldContainer = new ElementRef(null);
    * @returns {Promise<void>} A promise indicating the completion of the logout operation.
    */
   async logoutUser(): Promise<void> {
-    const collRef = collection(this.firestore, "users");
-    const querySnapshot = await getDocs(collRef);
-    querySnapshot.forEach(async (queryDocSnapshot) => {
-      const userData = queryDocSnapshot.data() as User;
-      if (userData.email === this.accountService.getLoggedInUser().email) {
-        const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
-        await updateDoc(userDocRef, {
-          loggedIn: false
-        });
-        this.accountService.clearLoggedInUser();
-        this.checkIntro();
-        this.router.navigate(['/']);
-      }
+    // const collRef = collection(this.firestore, "users");
+    // const querySnapshot = await getDocs(collRef);
+    // querySnapshot.forEach(async (queryDocSnapshot) => {
+    //   const userData = queryDocSnapshot.data() as User;
+    //   if (userData.id === this.accountService.getLoggedInUser().id) {
+    //     const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
+    const userDocRef = doc(this.firestore, "users", this.accountService.getLoggedInUser().id);
+    await updateDoc(userDocRef, {
+      loggedIn: false
+    });
+    this.accountService.clearLoggedInUser();
+    // this.checkIntro();
+    this.router.navigate(['/']).then(() => {
+      window.location.reload();
     });
   }
 
 
   async generalSearch() {
-
-
     this.clearSearchResults();
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
@@ -400,7 +451,7 @@ this.searchFieldContainer = new ElementRef(null);
         this.userDataJson = data[0]; // Das erste Benutzerobjekt im Array
         console.log('this.userDataJson', this.userDataJson);
       } else {
-        this.userDataJson = null; 
+        this.userDataJson = null;
       }
     });
     console.log('this.userDataJson vege', this.userDataJson);
@@ -485,5 +536,10 @@ this.searchFieldContainer = new ElementRef(null);
   isGoogleEmail(): boolean {
     const email = this.accountService.getLoggedInUser().email;
     return email.includes('gmail') || email.includes('googlemail');
+  }
+
+  isGuest(): boolean {
+    const name = this.accountService.getLoggedInUser().name;
+    return name === 'Guest';
   }
 }

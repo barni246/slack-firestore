@@ -28,7 +28,7 @@
                                 <div class="item-content">
                                     <img src="./assets/img/mail.png"> {{ user.data.email }}
                                 </div>
-                                 </div>
+                            </div>
                             <div (click)="onClickOpenChannelArea(channel.data)" class="item"
                                 *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
                             <div (click)="onClickOpenChannelAreaAndThread(thread)" class="item"
@@ -94,8 +94,7 @@
 
 
     <div class="profile-container d-flex ai-center j-end p-relative">
-        <span class="name pointer hide-name"
-            (click)="$event.stopPropagation(); toggleLogoutPopup()"
+        <span class="name pointer hide-name" (click)="$event.stopPropagation(); toggleLogoutPopup()"
             [ngClass]="{'cancel-hover': showProfilePopup || showLogoutPopup}">
             {{ accountService.getLoggedInUser().name }}
         </span>
@@ -104,9 +103,7 @@
                 [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
                 (click)="$event.stopPropagation(); toggleLogoutPopup()"
                 (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
-            <div class="status-check"
-                [class.dot-online]="colorGreen"
-                [class.dot-offline]="colorGray"
+            <div class="status-check" [class.dot-online]="colorGreen" [class.dot-offline]="colorGray"
                 [class.dot-active]="colorBlue">
             </div>
         </div>
@@ -129,76 +126,76 @@
             <div class="profile-popup p-absolute d-flex f-column j-start" (click)="$event.stopPropagation()">
                 <mat-icon class="close-icon close-icon-dialog p-absolute pointer"
                     (click)="closeProfilePopup()">close</mat-icon>
-                <span *ngIf="!showEditProfile" class="popup-header-text">Profil</span>
-                <span *ngIf="showEditProfile" class="popup-header-text">Dein Profil bearbeiten</span>
+                <h2 *ngIf="!showEditProfile">Profil</h2>
+                <h2 *ngIf="showEditProfile">Dein Profil bearbeiten</h2>
                 <img class="avatar-big"
                     [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
                     (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
 
-                <div *ngIf="!showEditProfile" class="d-flex w-100 j-between">
+                <div *ngIf="!showEditProfile" class="d-flex w-100 j-between g-20">
                     <span class="popup-name" *ngIf="accountService.loggedInUser != null">
                         {{ accountService.getLoggedInUser().name }}
                     </span>
                     <a class="pointer" (click)="toggleEditProfile()">Bearbeiten</a>
                 </div>
                 <div *ngIf="!showEditProfile" class="status-container d-flex ai-center w-100 g-20 mt-20">
-
-
-                    <!-- <div class="status-container g-20"> -->
-<<<<<<< HEAD
-                    <div class="dot" [class.dot-online]="colorGreen" [class.dot-active]="colorBlue"
-                        [class.dot-offline]="colorGray">
+                    <div [class.dot-online]="colorGreen" [class.dot-active]="colorBlue" [class.dot-offline]="colorGray">
                     </div>
-                    <div class="status" [class.span-online]="colorGreen" [class.span-offline]="colorGray"
+                    <span class="dialog-span status" [class.span-online]="colorGreen" [class.span-offline]="colorGray"
                         [class.span-active]="colorBlue">
                         {{ status }}
-                    </div>
-=======
-                    <div [class.dot-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                        [class.dot-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                        [class.dot-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
-                    </div>
-                    <div class="status"
-                        [class.span-online]="accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                        [class.span-offline]="!accountService.getLoggedInUser().loggedIn && !accountService.getLoggedInUser().isActive"
-                        [class.span-active]="accountService.getLoggedInUser().loggedIn && accountService.getLoggedInUser().isActive">
-                        {{ status }}</div>
->>>>>>> dc6e9a942fef8f35bb2a30f4b7d8bfff140de46a
-                    <!-- </div> -->
-
-
+                    </span>
                 </div>
                 <div *ngIf="!showEditProfile" class="d-flex ai-end w-100 g-20 mt-30">
                     <span class="material-symbols-outlined email-icon">
                         mail
                     </span>
-                    <span>E-Mail-Adresse</span>
+                    <span class="dialog-span">E-Mail-Adresse</span>
                 </div>
                 <span *ngIf="!showEditProfile" class="popup-email mt-20">
                     {{ accountService.getLoggedInUser().email }}
                 </span>
-                <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mb-20">
-                    <span class="material-symbols-outlined email-icon">
-                        account_circle
+
+                <form #updateForm="ngForm" (ngSubmit)="saveEditedUserInformation(updateForm)" class="d-flex f-column">
+                    <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mb-20"
+                        [ngClass]="{'opa-03': isGuest()}">
+                        <span class="material-symbols-outlined email-icon">
+                            account_circle
+                        </span>
+                        <span class="dialog-span">Vollständiger Name</span>
+                    </div>
+
+                    <input *ngIf="showEditProfile" [(ngModel)]="name" name="updateNameInput"
+                        (ngModelChange)="checkUserName()" class="edit-profile-input" [ngClass]="{'opa-03': isGuest()}"
+                        placeholder="Name und Nachname" autocomplete="on" minlength="2" maxlength="35">
+                    <span *ngIf="showEditProfile && !isValidName" class="email-change-alert warn">* Nur Buchstaben
+                        erlaubt.</span>
+
+                    <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20"
+                        [ngClass]="{'opa-03': isGoogleEmail() || isGuest()}">
+                        <span class="material-symbols-outlined email-icon">
+                            mail
+                        </span>
+                        <span class="dialog-span">E-Mail-Adresse</span>
+                    </div>
+                    <input *ngIf="showEditProfile" [(ngModel)]="email" name="updateEmailInput"
+                        (ngModelChange)="checkUserEmail()" class="edit-profile-input"
+                        [ngClass]="{'opa-03': isGoogleEmail() || isGuest()}" placeholder="E-mail" autocomplete="on"
+                        minlength="2" maxlength="35">
+                    <span *ngIf="showEditProfile && !isGoogleEmail() && !isEmailValid" class="email-change-alert warn">
+                        * Diese E-Mail-Adresse ist leider ungültig.
                     </span>
-                    <span>Vollständiger Name</span>
-                </div>
-                <input *ngIf="showEditProfile" class="edit-profile-input"
-                    value="{{ accountService.getLoggedInUser().name }}">
-                <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20"
-                    [ngClass]="{'opa-03': isGoogleEmail()}">
-                    <span class="material-symbols-outlined email-icon">
-                        mail
-                    </span>
-                    <span>E-Mail-Adresse</span>
-                </div>
-                <input *ngIf="showEditProfile" class="edit-profile-input"
-                    value="{{ accountService.getLoggedInUser().email }}" [ngClass]="{'opa-03': isGoogleEmail()}">
-                <span *ngIf="showEditProfile && isGoogleEmail()" class="email-change-alert">* Änderung der Email bei Google-Login nicht möglich.</span>
-                <div *ngIf="showEditProfile" class="btn-container mt-30">
-                    <button class="btn-secondary" (click)="toggleEditProfile()">Abbrechen</button>
-                    <button class="btn-primary" (click)="saveEditedUserInformation()">Speichern</button>
-                </div>
+                    <span *ngIf="showEditProfile && isGoogleEmail()" class="email-change-alert">* Änderung der Email bei
+                        Google-Login nicht möglich.</span>
+                    <span *ngIf="showEditProfile && isGuest()" class="email-change-alert">* Änderungen im Guest-Login
+                        nicht
+                        möglich.</span>
+                    <div *ngIf="showEditProfile" class="btn-container mt-30">
+                        <button class="btn-secondary" (click)="toggleEditProfile()">Abbrechen</button>
+                        <button class="btn-primary" type="submit"
+                            [disabled]="!updateForm.form.valid || !isEmailValid || !isValidName">Speichern</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
