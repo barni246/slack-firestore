@@ -15,15 +15,14 @@ export class DialogEmojisComponent {
 
   insertEmoji(event: EmojiEvent) {
     this.chatService.serviceThread;
-    console.log('this.chatService.serviceThread;', this.chatService.serviceThread);
+    //console.log('this.chatService.serviceThread;', this.chatService.serviceThread);
     const emojiNative: string = event.emoji.native;
 
     if(this.chatService.isContent) {
-      this.chatService.serviceThread.content += `${emojiNative}`; // aus MainpageChatComponent und MainpageThreadsComponent
-    }
+      this.chatService.serviceThread.content += `${emojiNative}`;
+       }
     if(this.chatService.isEditMessageContent) {
-       this.chatService.serviceThread.editMessageContent += emojiNative; // aus MainpageDirectMessageComponent
-    }
-   
+      this.chatService.serviceThread.editMessageContent += `${emojiNative}`; 
+     }
   }
 }

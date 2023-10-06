@@ -71,6 +71,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       answerSnapshot.forEach(element => {
         const threadData = element.data();
         this.threadAnswers.push(threadData);
+        
       });
 
       this.threadAnswers.sort((a, b) => {
@@ -128,9 +129,11 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     const docSnapshot = await getDoc(answerDocRef);
     if (docSnapshot.exists()) {
       this.threadAnswers[i].editMessageContent = docSnapshot.data()['content'];
+      this.barni = this.threadAnswers[i].editMessageContent;
     }
   }
 
+barni:any;
   async editMessage(answerId: any, i: number) {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', this.currentThread.id);
@@ -182,15 +185,15 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   openDialogEmojisThradsComp() {
     this.chatService.serviceThread = this.message;
     this.chatService.isContent = true;
-    event.preventDefault();
+    //event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
 
-  openDialogEmojisThreadEditDm() {  // Bearbeiten
-    //this.chatService.serviceThread = thread;
-    this.chatService.isEditMessageContent = true;
-    event.preventDefault();
+  openDialogEmojisThreadEditDm(indexOfthread:number) { 
+  this.chatService.isEditMessageContent = true;
+  this.chatService.serviceThread = this.threadAnswers[indexOfthread];
+  event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
