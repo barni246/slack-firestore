@@ -82,11 +82,14 @@ $project-bg: #ECEEFE;
             background-color: white;
             padding-left: 30px;
             padding-right: 30px;
-            // gap: 20px;
             border-radius: 50px;
-            border: 1px solid transparent;
+            // gap: 20px;
+            // border: 1px solid transparent;
+            border: 1px $black-rgba-01 solid;
+
 
             @media (max-width: 1550px) or (max-height: 750px) {
+                border-radius: 30px;
                 height: 55px;
             }
 
@@ -107,9 +110,8 @@ $project-bg: #ECEEFE;
                 }
             }
 
-            &:hover {
-                border: 1px $black-rgba-01 solid;
-            }
+            // &:hover {
+            // }
 
 
             // input:focus::placeholder {
@@ -150,29 +152,44 @@ $project-bg: #ECEEFE;
 
 
         .result-search {
-            border-bottom-left-radius: 35px;
-            border-bottom-right-radius: 35px;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
             box-shadow: 2px 9px 5px -4px rgba(0, 0, 0, 0.18);
             position: absolute;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            top: 45px; // vorher 0
+            top: 68px; // vorher 0
             right: 0;
             left: 0;
+            max-height: calc(90vh - 14px);
+            overflow: auto;
+
+            @media (max-width: 1550px) or (max-height: 750px) {
+                top: 53px;
+                border-bottom-left-radius: 30px;
+                border-bottom-right-radius: 30px;
+                max-height: 90vh;
+            }
 
 
             .item {
-                font-size: 16px !important;
                 background-color: white;
-                padding: 12px 32px;
-                font-size: 20px;
+                padding: 16px 32px;
+                font-size: 18px !important;
                 color: gray;
-                border-left: 1px solid $black-rgba-01;
-                border-right: 1px solid $black-rgba-01;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
+
+                @media (max-width: 1550px) or (max-height: 750px) {
+                    font-size: 16px !important;
+                    padding: 13px 32px;
+                    font-size: 20px;
+                }
+
+                border-left: 1px solid $black-rgba-01;
+                border-right: 1px solid $black-rgba-01;
 
                 .item-content {
                     img {
@@ -204,11 +221,17 @@ $project-bg: #ECEEFE;
                 }
 
                 &:last-child {
-                    border-bottom: 1px solid $black-rgba-01;
-                    padding-bottom: 12px;
-                    border-bottom-left-radius: 35px !important;
-                    border-bottom-right-radius: 35px !important;
+                    border: 1px $black-rgba-01 solid;
+                    border-top: 0;
+                    padding-bottom: 20px;
+                    border-bottom-left-radius: 50px !important;
+                    border-bottom-right-radius: 50px !important;
 
+                    @media (max-width: 1550px) or (max-height: 750px) {
+                        padding-bottom: 14px;
+                        border-bottom-left-radius: 30px !important;
+                        border-bottom-right-radius: 30px !important;
+                    }
                 }
 
                 &:hover {
@@ -219,85 +242,92 @@ $project-bg: #ECEEFE;
             }
         }
     }
+}
 
 
 
+.search-open {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
 
-    .profile-container {
+
+
+.profile-container {
+    height: 100%;
+    min-width: 420px;
+    margin-right: 20px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        width: 320px;
+    }
+
+    @media (max-width:1300px) {
+        min-width: unset;
+        width: unset;
+        padding-left: 32px;
+    }
+
+    .name {
         height: 100%;
-        min-width: 420px;
+        font-size: 30px;
+        font-weight: 700;
+        overflow: hidden;
+        text-align: center;
+        display: grid;
+        place-items: center;
+        line-height: 32px;
         margin-right: 20px;
 
         @media (max-width: 1550px) or (max-height: 750px) {
-            width: 320px;
+            font-size: 26px;
         }
 
         @media (max-width:1300px) {
-            min-width: unset;
-            width: unset;
-            padding-left: 32px;
+            display: none;
         }
 
-        .name {
-            height: 100%;
-            font-size: 30px;
-            font-weight: 700;
-            overflow: hidden;
-            text-align: center;
-            display: grid;
-            place-items: center;
-            line-height: 32px;
-            margin-right: 20px;
-
-            @media (max-width: 1550px) or (max-height: 750px) {
-                font-size: 26px;
-            }
-
-            @media (max-width:1300px) {
-                display: none;
-            }
-
-            @media (max-width:920px) {
-                display: flex;
-            }
-
-            @media (max-width:700px) {
-                display: none;
-            }
-
-            &:hover {
-                color: #797EF3;
-            }
+        @media (max-width:920px) {
+            display: flex;
         }
 
-        .user-avatar {
-            height: 65px;
-            object-fit: contain;
-            border-radius: 50%;
-            border: 1px solid rgba(0, 0, 0, 0.904);
-
-            @media (max-width: 1550px) or (max-height: 750px) {
-                height: 55px;
-            }
-
-            @media (max-width: 920px) {
-                height: 50px;
-            }
+        @media (max-width:700px) {
+            display: none;
         }
 
-        .arrow-icon {
-            object-fit: contain;
-            font-size: 28px;
-            font-weight: 600;
-            padding-bottom: 2px;
-            margin-left: 20px;
+        &:hover {
+            color: #797EF3;
+        }
+    }
 
-            &:hover {
-                color: #797EF3;
-            }
+    .user-avatar {
+        height: 65px;
+        object-fit: contain;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.904);
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            height: 55px;
+        }
+
+        @media (max-width: 920px) {
+            height: 50px;
+        }
+    }
+
+    .arrow-icon {
+        object-fit: contain;
+        font-size: 28px;
+        font-weight: 600;
+        padding-bottom: 2px;
+        margin-left: 20px;
+
+        &:hover {
+            color: #797EF3;
         }
     }
 }
+
 
 .status-container {
     div {

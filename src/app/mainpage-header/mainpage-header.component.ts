@@ -39,7 +39,7 @@ export class MainpageHeaderComponent {
   isSidenavOpen: boolean = true;
   user: User;
   isUserEmail: boolean;
-  search: string;
+  search: string = '';
   userList: any[] = [];
   channelList: any[] = [];
   list: any = [];
@@ -49,6 +49,7 @@ export class MainpageHeaderComponent {
   searchResultsEmail: any = [];
   searchResultsChannel: any = [];
   searchResultsThreads: any = [];
+  isTyping: boolean = false;
 
   colorBlue = false;
   colorGreen = false;
@@ -242,6 +243,7 @@ export class MainpageHeaderComponent {
 
 
   async generalSearch() {
+    this.isTyping = this.search !== '';
     this.clearSearchResults();
     this.list = [];
     this.searchValue = this.search?.toLowerCase();
@@ -292,14 +294,14 @@ export class MainpageHeaderComponent {
   }
 
 
-  addSearchFieldStyles() {
-    this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
-  }
+  // addSearchFieldStyles() {
+  //   this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
+  // }
 
 
-  removeSearchFieldStyles() {
-    this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
-  }
+  // removeSearchFieldStyles() {
+  //   this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
+  // }
 
 
   clearSearchResults() {

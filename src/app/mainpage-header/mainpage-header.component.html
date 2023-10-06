@@ -7,7 +7,7 @@
     <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="search-wrapper">
             <div class="search-container pointer">
-                <div class="search-field d-flex ai-center" #searchFieldContainer>
+                <div class="search-field d-flex ai-center" [class.search-open]="isTyping" #searchFieldContainer>
                     <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
                         placeholder="Code learning durchsuchen" autocomplete="off">
                     <img src="assets/img/icons/loupe.png">
