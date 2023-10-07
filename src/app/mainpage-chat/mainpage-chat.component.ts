@@ -15,6 +15,7 @@ import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { Channel } from 'src/models/channel.class';
+import { UsersCollectionService } from '../users-collection.service';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -51,7 +52,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public accountService: AccountServiceService,
-    public chatService: ChatServiceService) {
+    public chatService: ChatServiceService,
+    public usersCollService: UsersCollectionService) {
   }
 
   containsVisibleCharacter(control) {
@@ -71,7 +73,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         this.channelService.noCurrentChannel = true;
       }
     });
-    this.checkUserAktivity(this.accountService.getLoggedInUser());
+
+     this.checkUserAktivity(this.accountService.getLoggedInUser());
   }
 
   async sendMessage(form: NgForm) {
@@ -80,7 +83,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       const channelCollection = collection(this.firestore, 'channels');
       const channelDocRef = doc(channelCollection, this.currentChannel.id);
       const threadCollection = collection(channelDocRef, 'threads');
-    
+
       this.message.date = new Date();
       this.message.ownerID = this.accountService.getLoggedInUser().id;
       this.message.ownerName = this.accountService.getLoggedInUser().name;
@@ -103,7 +106,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
- async userIsActive() {
+  async userIsActive() {
     const userCollection = collection(this.firestore, 'users');
     const querySnapshot = await getDocs(userCollection);
     querySnapshot.forEach(async (docSnapshot) => {
@@ -111,35 +114,64 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       if (userData.email === this.accountService.getLoggedInUser().email) {
         const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
         await updateDoc(userDocRef, { isActive: true });
-        this.updateUserActivity(userData)
+        const localStoragekey = 'userActivity';
+        userData.isActive = true;
+        const userDataString = JSON.stringify(userData);
+        localStorage.setItem(localStoragekey, userDataString);
+        const localStorageKeyLoggedIn = 'loggedInUser';
+          const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+
+          if (userDataStringLoggedIn) {
+            const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+            userDataLoggedIn.isActive = true;
+            localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+          }
+
         setTimeout(() => {
           updateDoc(userDocRef, { isActive: false });
-        }, 100000);
+          const localStorageKeyLoggedIn = 'loggedInUser';
+          const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+
+          if (userDataStringLoggedIn) {
+            const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+            userDataLoggedIn.isActive = false;
+            localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+          }
+          localStorage.removeItem(localStoragekey);
+        }, 30000);
+
       }
     });
   }
 
-
-  updateUserActivity(user) {
-    const userDocRef = doc(collection(this.firestore,'users'), user.id );
-    const localStoragekey = 'userActivity';
-    localStorage.setItem(localStoragekey, 'true');
-    updateDoc(userDocRef, {isActive: true}).then(() => {
-      setTimeout(async () => {
-        localStorage.removeItem(localStoragekey);
-      }, 100000);
-    });
-  }
   
 
   checkUserAktivity(user) {
     const localStoragekey = 'userActivity';
-    const userActivity = localStorage.getItem(localStoragekey);
-    if(userActivity === 'true'){
-      this.updateUserActivity(user);
+    const userActivityData = localStorage.getItem(localStoragekey);
+     const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+    if (userActivityData) {
+      updateDoc(userDocRef, { isActive: true });
+      setTimeout(() => {
+       
+        updateDoc(userDocRef, { isActive: false });
+        const localStorageKeyLoggedIn = 'loggedInUser';
+        const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+
+        if (userDataStringLoggedIn) {
+          const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+          userDataLoggedIn.isActive = false;
+          localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+        }
+        localStorage.removeItem(localStoragekey);
+      }, 30000);
     }
   }
-  
+
+
+
+
+
 
   setupThreads(channelId: string) {
     const channelDocRef = doc(this.firestore, 'channels', channelId);
@@ -284,7 +316,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  
+
   openDialogThread(thread) {
     this.chatService.ownerData = thread;
     this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });

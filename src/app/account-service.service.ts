@@ -1,8 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { user } from '@angular/fire/auth';
-import { Firestore, onSnapshot } from '@angular/fire/firestore';
-import { getDownloadURL, getStorage, ref, uploadBytesResumable } from '@angular/fire/storage';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { Firestore} from '@angular/fire/firestore';
 import { Subject } from 'rxjs';
 import { Channel } from 'src/models/channel.class';
 import { User } from 'src/models/user.class'
@@ -55,7 +52,6 @@ export class AccountServiceService {
     
     
   }
-
 
   setLoggedInUser(user: User) {
     this.loggedInUser = user;
