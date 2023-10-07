@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnDestroy, Output, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,7 +18,7 @@ import { UsersCollectionService } from '../users-collection.service';
   templateUrl: './mainpage-channels.component.html',
   styleUrls: ['./mainpage-channels.component.scss']
 })
-export class MainpageChannelsComponent implements OnDestroy {
+export class MainpageChannelsComponent implements OnInit, OnDestroy {
   @Output() closeRightSidenav = new EventEmitter<void>();
   @Output() closeLeftSidenav = new EventEmitter<void>();
   @Output() openChat = new EventEmitter<void>();
@@ -37,10 +37,11 @@ export class MainpageChannelsComponent implements OnDestroy {
   colorGreen = false;
   colorGray = false;
 
-
-  resizeSubscription: Subscription;
   tabletMode: boolean = false;
 
+  resizeSubscription: Subscription;
+  newChannelSubscription: Subscription;
+  newDmSubscription: Subscription;
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
 
@@ -56,30 +57,31 @@ export class MainpageChannelsComponent implements OnDestroy {
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
     public usersCollService: UsersCollectionService) {
-    this.accountService.openDirectMessage$.subscribe((user) => {
-      this.openDirectMessage(user);
-    });
-    this.accountService.openChannelArea$.subscribe((channel) => {
-      this.openChannelArea(channel);
-    });
-
     this.getAllChannels();
     this.getAllUsers();
     this.statusCheck();
   }
 
 
-  // checkWindowSize() {
-  //   if (window.innerWidth <= 920) {
-  //     this.tabletMode = true;
-  //   } else {
-  //     this.tabletMode = false;
-  //   }
-  // }
+  ngOnInit(): void {
+    this.newDmSubscription = this.channelService.newDmPartner$
+      .subscribe((user: User | null) => {
+        const loggedInUser = this.accountService.getLoggedInUser();
+        if (user && loggedInUser && user.id === loggedInUser.id) {
+          this.openSelfMessage();
+        } else if (user) {
+          this.openDirectMessage(user);
+        }
+      });
 
-  // ngAfterViewInit() {
-  //   this.cdRef.detectChanges();
-  // }
+    this.newChannelSubscription = this.channelService.newChannel$
+      .subscribe((channel: Channel | null) => {
+        if (channel) {
+          this.openChannelArea(channel);
+        }
+      });
+  }
+
 
   /**
    * Fetches all channels that the logged-in user is a part of.
@@ -157,7 +159,7 @@ export class MainpageChannelsComponent implements OnDestroy {
    * @param {User} user - The user to set the DM view for.
    * @param {boolean} isOwnDm - Indicates if the DM is owned by the current user.
    */
-  private setupDmView(user: User, isOwnDm: boolean): void {
+  setupDmView(user: User, isOwnDm: boolean): void {
     this.channelService.savedDmPartner = user;
     this.currentSelectedUser_ID = user.id;
     this.channelService.noCurrentChannel = true;
@@ -198,7 +200,7 @@ export class MainpageChannelsComponent implements OnDestroy {
   * Checks if a DM channel exists for a given user.
   * @param {string} userId - The ID of the user to check the DM channel for.
   */
-  private async checkDmChannelExistence(userId: string): Promise<void> {
+  async checkDmChannelExistence(userId: string): Promise<void> {
     let dm_ChannelExists = false;
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     const querySnapshot = await getDocs(this.directMessagesCollection);
@@ -234,7 +236,7 @@ export class MainpageChannelsComponent implements OnDestroy {
   /**
    * Creates a new DM channel.
    */
-  private async createNewDmChannel(): Promise<void> {
+  async createNewDmChannel(): Promise<void> {
     const newDm = await addDoc(this.directMessagesCollection, this.directMessage.toJSON());
     const newDmDoc = doc(this.directMessagesCollection, newDm.id);
     await updateDoc(newDmDoc, { id: newDm.id });
@@ -256,6 +258,14 @@ export class MainpageChannelsComponent implements OnDestroy {
 
     if (this.resizeSubscription) {
       this.resizeSubscription.unsubscribe();
+    }
+
+    if (this.newDmSubscription) {
+      this.newDmSubscription.unsubscribe();
+    }
+
+    if (this.newChannelSubscription) {
+      this.newChannelSubscription.unsubscribe();
     }
   }
 
@@ -280,9 +290,7 @@ export class MainpageChannelsComponent implements OnDestroy {
   }
 
 
-
   getFirstName(fullName: string): string {
     return fullName.split(' ')[0]; // Extrahiert das erste Wort
   }
-
 }

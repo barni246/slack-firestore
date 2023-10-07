@@ -22,11 +22,11 @@ export class AccountServiceService {
   localStorageKey = 'loggedInUser';
   getLoggedInUserName: string;
   loggedInUsersArray = [];
-  private openDirectMessageSource = new Subject<User>();
-  openDirectMessage$ = this.openDirectMessageSource.asObservable();
+  // private openDirectMessageSource = new Subject<User>();
+  // openDirectMessage$ = this.openDirectMessageSource.asObservable();
 
-  private openChannelAreaSource = new Subject<Channel>();
-  openChannelArea$ = this.openChannelAreaSource.asObservable();
+  // private openChannelAreaSource = new Subject<Channel>();
+  // openChannelArea$ = this.openChannelAreaSource.asObservable();
 
   private meinBooleanSubject = new Subject<boolean>();  // Wenn die Variable true ist, wird <form> gesendet
   meinBoolean$ = this.meinBooleanSubject.asObservable();  // Wenn die Variable true ist, wird <form> gesendet
@@ -42,16 +42,16 @@ export class AccountServiceService {
   }
 
 
-   triggerOpenDirectMessage(user: User) {
-     this.openDirectMessageSource.next(user);
-   }
+  //  triggerOpenDirectMessage(user: User) {
+  //    this.openDirectMessageSource.next(user);
+  //  }
 
 
-   triggerOpenChannelArea(channel: Channel) {
-    this.openChannelAreaSource.next(channel);
+  //  triggerOpenChannelArea(channel: Channel) {
+  //   this.openChannelAreaSource.next(channel);
     
     
-  }
+  // }
 
   setLoggedInUser(user: User) {
     this.loggedInUser = user;

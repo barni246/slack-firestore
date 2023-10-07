@@ -1,10 +1,12 @@
 import { Component, OnDestroy, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, arrayRemove, deleteDoc, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { NgForm } from '@angular/forms';
 import { User } from 'src/models/user.class';
+import { AccountServiceService } from '../account-service.service';
+import { Channel } from 'src/models/channel.class';
 
 @Component({
   selector: 'app-dialog-edit-channel',
@@ -43,7 +45,10 @@ export class DialogEditChannelComponent implements OnDestroy {
   * @param {MatDialogRef<DialogEditChannelComponent>} dialogRef - Reference to the current dialog.
   * @param {ChannelServiceService} channelService - Service to manage channels.
   */
-  constructor(public dialogRef: MatDialogRef<DialogEditChannelComponent>, private channelService: ChannelServiceService) {
+  constructor(
+    public dialogRef: MatDialogRef<DialogEditChannelComponent>,
+    private channelService: ChannelServiceService,
+    public accountService: AccountServiceService) {
     this.unsubChannel = onSnapshot(this.currentChannelRef, (channelSnapshot) => {
       this.channelData = channelSnapshot.data();
       this.getOwnerName();
@@ -105,6 +110,42 @@ export class DialogEditChannelComponent implements OnDestroy {
       });
       this.inEditDescription = false;
     }
+  }
+
+
+  removeChannelMembers() {
+
+  }
+
+
+  async leaveChannel(channelID: string) {   ///// muss ich noch testen
+    const channelDocRef = doc(this.firestore, 'channels', channelID);
+    const channel = await getDoc(channelDocRef);
+    let channelData = channel.data() as Channel;
+    if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
+      try {
+        await updateDoc(channelDocRef, {
+          members: arrayRemove(this.accountService.getLoggedInUser().id)
+        });
+        console.log('User left the channel successfully.');
+      } catch (error) {
+        console.error('Error leaving channel:', error);
+      }
+    }
+  }
+
+
+  canDeleteChannel(): boolean {
+    const loggedInUser = this.accountService.getLoggedInUser();
+    return loggedInUser && this.channelData && this.channelData.owner === loggedInUser.id;
+  }
+
+
+  async deleteChannel(channelID: string) {  //// gibt noch console error aber funktioniert
+    const channelDocRef = doc(this.firestore, 'channels', channelID);
+    await deleteDoc(channelDocRef);
+    this.channelService.noCurrentChannel = true;
+    this.dialogRef.close();
   }
 
 

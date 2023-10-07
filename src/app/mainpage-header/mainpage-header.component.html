@@ -14,7 +14,7 @@
 
                     <div class="result-container">
                         <div class="result-search pointer">
-                            <div (click)="onClickDirectMessage(user.data,i)" class="item"
+                            <div (click)="onClickDirectMessage(user.data)" class="item"
                                 *ngFor="let user of searchResultsName; let i = index">{{ user.data.name }}
                                 <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
                                     [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
