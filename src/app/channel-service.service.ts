@@ -23,10 +23,14 @@ export class ChannelServiceService {
   private _currentDmChannel_ID = new BehaviorSubject<string | null>(null);
   private _currentDmChannel = new BehaviorSubject<DirectMessage | null>(null);
 
+  public newDmPartner = new BehaviorSubject<User | null> (null);
+  public newChannel = new BehaviorSubject<Channel | null> (null);
+
+  private _isOwnDmChannel = new BehaviorSubject<boolean>(false);
+
   savedDmPartner: User = new User();
   savedChannel_ID: string;
 
-  private _isOwnDmChannel = new BehaviorSubject<boolean>(false);
   noCurrentChannel: boolean = true;
   inDirectMessage: boolean = false;
   channelOwnerEqualCurrentUser: boolean = false;
@@ -136,6 +140,15 @@ export class ChannelServiceService {
    */
   set isOwnDmChannel(value: boolean) {
     this._isOwnDmChannel.next(value);
+  }
+
+
+  get newDmPartner$() {
+    return this.newDmPartner.asObservable();
+  }
+
+  get newChannel$() {
+    return this.newChannel.asObservable();
   }
 
 

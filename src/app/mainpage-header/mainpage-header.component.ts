@@ -224,19 +224,12 @@ export class MainpageHeaderComponent {
    * @returns {Promise<void>} A promise indicating the completion of the logout operation.
    */
   async logoutUser(): Promise<void> {
-    // const collRef = collection(this.firestore, "users");
-    // const querySnapshot = await getDocs(collRef);
-    // querySnapshot.forEach(async (queryDocSnapshot) => {
-    //   const userData = queryDocSnapshot.data() as User;
-    //   if (userData.id === this.accountService.getLoggedInUser().id) {
-    //     const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
     const userDocRef = doc(this.firestore, "users", this.accountService.getLoggedInUser().id);
     await updateDoc(userDocRef, {
       isActive: false,
       loggedIn: false
     });
     this.accountService.clearLoggedInUser();
-    // this.checkIntro();
     this.router.navigate(['/']).then(() => {
       window.location.reload();
     });
@@ -293,16 +286,6 @@ export class MainpageHeaderComponent {
       this.list.push({ type: "thread", data: threadData });
     });
   }
-
-
-  // addSearchFieldStyles() {
-  //   this.searchFieldContainer.nativeElement.classList.add('border-radius-bottom-none');
-  // }
-
-
-  // removeSearchFieldStyles() {
-  //   this.searchFieldContainer.nativeElement.classList.remove('border-radius-bottom-none');
-  // }
 
 
   clearSearchResults() {
@@ -425,15 +408,21 @@ export class MainpageHeaderComponent {
   }
 
 
-  onClickDirectMessage(user: User, i: number) {
-    this.accountService.triggerOpenDirectMessage(user);
+  onClickDirectMessage(user: User) {
+    // this.accountService.triggerOpenDirectMessage(user);
+
+    this.channelService.newDmPartner.next(user);    /// neue variante
+
     this.search = '';
     this.generalSearch();
   }
 
 
   onClickOpenChannelArea(channel: Channel) {
-    this.accountService.triggerOpenChannelArea(channel);
+    // this.accountService.triggerOpenChannelArea(channel);
+
+    this.channelService.newChannel.next(channel);   /// neue variante
+
     this.search = '';
     this.generalSearch();
   }
@@ -443,7 +432,10 @@ export class MainpageHeaderComponent {
     const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
     if (selectedThread) {
       const channelObject = this.createChannelObject(selectedThread);
-      this.accountService.triggerOpenChannelArea(channelObject);
+      // this.accountService.triggerOpenChannelArea(channelObject);
+
+      this.channelService.newChannel.next(channelObject);    /// neue variante
+      
       setTimeout(() => {
         const threadContentElement = document.getElementById(selectedThread.threadId);
         this.scrollToElement(threadContentElement);
