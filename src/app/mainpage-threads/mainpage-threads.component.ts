@@ -293,7 +293,7 @@ barni:any;
             localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
           }
           localStorage.removeItem(localStoragekey);
-        }, 30000);
+        }, 600000);
 
       }
     });
@@ -319,13 +319,9 @@ barni:any;
           localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
         }
         localStorage.removeItem(localStoragekey);
-      }, 30000);
+      }, 600000);
     }
   }
-
-
-
-
 
 
 }

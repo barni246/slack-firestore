@@ -74,7 +74,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       }
     });
 
-     this.checkUserAktivity(this.accountService.getLoggedInUser());
+    this.checkUserAktivity(this.accountService.getLoggedInUser());
   }
 
   async sendMessage(form: NgForm) {
@@ -104,73 +104,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.chatService.isContent = false;
     }
   }
-
-
-  async userIsActive() {
-    const userCollection = collection(this.firestore, 'users');
-    const querySnapshot = await getDocs(userCollection);
-    querySnapshot.forEach(async (docSnapshot) => {
-      const userData = docSnapshot.data() as User;
-      if (userData.email === this.accountService.getLoggedInUser().email) {
-        const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
-        await updateDoc(userDocRef, { isActive: true });
-        const localStoragekey = 'userActivity';
-        userData.isActive = true;
-        const userDataString = JSON.stringify(userData);
-        localStorage.setItem(localStoragekey, userDataString);
-        const localStorageKeyLoggedIn = 'loggedInUser';
-          const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
-
-          if (userDataStringLoggedIn) {
-            const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
-            userDataLoggedIn.isActive = true;
-            localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
-          }
-
-        setTimeout(() => {
-          updateDoc(userDocRef, { isActive: false });
-          const localStorageKeyLoggedIn = 'loggedInUser';
-          const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
-
-          if (userDataStringLoggedIn) {
-            const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
-            userDataLoggedIn.isActive = false;
-            localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
-          }
-          localStorage.removeItem(localStoragekey);
-        }, 30000);
-
-      }
-    });
-  }
-
-  
-
-  checkUserAktivity(user) {
-    const localStoragekey = 'userActivity';
-    const userActivityData = localStorage.getItem(localStoragekey);
-     const userDocRef = doc(collection(this.firestore, 'users'), user.id);
-    if (userActivityData) {
-      updateDoc(userDocRef, { isActive: true });
-      setTimeout(() => {
-       
-        updateDoc(userDocRef, { isActive: false });
-        const localStorageKeyLoggedIn = 'loggedInUser';
-        const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
-
-        if (userDataStringLoggedIn) {
-          const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
-          userDataLoggedIn.isActive = false;
-          localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
-        }
-        localStorage.removeItem(localStoragekey);
-      }, 30000);
-    }
-  }
-
-
-
-
 
 
   setupThreads(channelId: string) {
@@ -373,4 +306,59 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.channelService.noCurrentChannel = true;
     });
   }
+
+
+  async userIsActive() {
+    const userCollection = collection(this.firestore, 'users');
+    const localStorageKeyLoggedIn = 'loggedInUser';
+    const querySnapshot = await getDocs(userCollection);
+    querySnapshot.forEach(async (docSnapshot) => {
+      const userData = docSnapshot.data() as User;
+      if (userData.email === this.accountService.getLoggedInUser().email) {
+        const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+        await updateDoc(userDocRef, { isActive: true });
+        const localStoragekey = 'userActivity';
+        userData.isActive = true;
+        const userDataString = JSON.stringify(userData);
+        localStorage.setItem(localStoragekey, userDataString);
+        const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+        if (userDataStringLoggedIn) {
+          const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+          userDataLoggedIn.isActive = true;
+          localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+        }
+        this.setStatusActive(userData);
+      }
+    });
+  }
+
+
+  checkUserAktivity(user) {
+    const localStoragekey = 'userActivity';
+    const userActivityData = localStorage.getItem(localStoragekey);
+    const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+    if (userActivityData) {
+      updateDoc(userDocRef, { isActive: true });
+      this.setStatusActive(user);
+    }
+  }
+
+
+  setStatusActive(user) {
+    const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+    const localStoragekey = 'userActivity';
+    setTimeout(() => {
+      updateDoc(userDocRef, { isActive: false });
+      const localStorageKeyLoggedIn = 'loggedInUser';
+      const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+      if (userDataStringLoggedIn) {
+        const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+        userDataLoggedIn.isActive = false;
+        localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+      }
+      localStorage.removeItem(localStoragekey);
+    }, 600000);
+  }
+
+
 }
