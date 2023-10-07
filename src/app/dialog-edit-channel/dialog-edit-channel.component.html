@@ -21,7 +21,8 @@
         <span *ngIf="!inEditDescription" class="dialog-span edit-span p-absolute pointer" (click)="editDescription()">Bearbeiten</span>
         <span *ngIf="inEditDescription" class="dialog-span edit-span save-span p-absolute pointer" (click)="saveDescription(channelForm)">Speichern</span>
     </div>
-    <mat-dialog-actions class="j-end">
-        <button class="btn-primary">Channel verlassen</button>
+    <mat-dialog-actions class="j-end g-20">
+        <button class="btn-primary" (click)="leaveChannel(channelData.id)">Channel verlassen</button>
+        <button class="btn-primary" (click)="deleteChannel(channelData.id)" [disabled]="!canDeleteChannel()">Channel löschen</button>
     </mat-dialog-actions>
 </form>
