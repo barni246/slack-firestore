@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { Channel } from 'src/models/channel.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
+import { User } from 'src/models/user.class';
 
 
 @Component({
@@ -59,6 +60,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
         this.setupAnswers(this.currentThread.id);
       }
     });
+      this.checkUserAktivity(this.accountService.getLoggedInUser());
   }
 
   setupAnswers(threadID: string) {
@@ -107,7 +109,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
         lastAnswerTime: new Date(),
         amountOfAnswers: increment(1)
       });
-
+      this.userIsActive();
       form.resetForm();
       this.message.content = '';
       this.loading = false;
@@ -257,4 +259,73 @@ barni:any;
       }
     }
   }
+
+
+  async userIsActive() {
+    const userCollection = collection(this.firestore, 'users');
+    const querySnapshot = await getDocs(userCollection);
+    querySnapshot.forEach(async (docSnapshot) => {
+      const userData = docSnapshot.data() as User;
+      if (userData.email === this.accountService.getLoggedInUser().email) {
+        const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+        await updateDoc(userDocRef, { isActive: true });
+        const localStoragekey = 'userActivity';
+        userData.isActive = true;
+        const userDataString = JSON.stringify(userData);
+        localStorage.setItem(localStoragekey, userDataString);
+        const localStorageKeyLoggedIn = 'loggedInUser';
+          const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+
+          if (userDataStringLoggedIn) {
+            const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+            userDataLoggedIn.isActive = true;
+            localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+          }
+
+        setTimeout(() => {
+          updateDoc(userDocRef, { isActive: false });
+          const localStorageKeyLoggedIn = 'loggedInUser';
+          const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+
+          if (userDataStringLoggedIn) {
+            const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+            userDataLoggedIn.isActive = false;
+            localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+          }
+          localStorage.removeItem(localStoragekey);
+        }, 30000);
+
+      }
+    });
+  }
+
+  
+
+  checkUserAktivity(user) {
+    const localStoragekey = 'userActivity';
+    const userActivityData = localStorage.getItem(localStoragekey);
+     const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+    if (userActivityData) {
+      updateDoc(userDocRef, { isActive: true });
+      setTimeout(() => {
+       
+        updateDoc(userDocRef, { isActive: false });
+        const localStorageKeyLoggedIn = 'loggedInUser';
+        const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+
+        if (userDataStringLoggedIn) {
+          const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+          userDataLoggedIn.isActive = false;
+          localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+        }
+        localStorage.removeItem(localStoragekey);
+      }, 30000);
+    }
+  }
+
+
+
+
+
+
 }
