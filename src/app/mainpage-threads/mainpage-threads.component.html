@@ -62,7 +62,7 @@
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
 
-                    <span class="thread-creator">{{ answer.ownerName }}</span>
+                    <span (click)="openDialogProfile(answer)" class="thread-creator pointer">{{ answer.ownerName }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                         {{ channelService.getFormattedTime(answer.date) }}
@@ -152,7 +152,7 @@
                                 {{ answer.userReactions | reactionCount: '-' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center"
                                 [class.reacted-users-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                                 <span class="reacted-user-span"
                                     [class.reacted-user-span-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
