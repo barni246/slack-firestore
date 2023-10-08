@@ -617,6 +617,14 @@ textarea {
     }
 }
 
+.thread-file {
+    max-width: 400px;
+    max-height: 250px;
+    height: auto;
+    object-fit: contain;
+    object-position: right;
+}
+
 .reaction-section {
     flex-direction: row;
     justify-content: space-between;
