@@ -46,7 +46,7 @@
             <div [id]="thread.id" class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
-
+                <img class="thread-file" [src]="thread.uploadedFile">
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                     <span (click)="openDialogThread(thread)" class="thread-creator pointer">
@@ -229,10 +229,14 @@
             </span> -->
 
         </div>
-        <div class="preview-container">
-           <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
-             {{dateiName}}
+
+        <div class="preview-container-wrapper">
+            <div class="preview-container">
+                <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
+                {{dateiName}}
+            </div>
         </div>
+
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
             <div *ngIf="loading" class="loading-icon"></div>

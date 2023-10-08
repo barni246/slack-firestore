@@ -94,6 +94,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.message.ownerName = this.accountService.getLoggedInUser().name;
       this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
       this.message.ownerEmail = this.accountService.getLoggedInUser().email;
+      this.message.uploadedFile = this.accountService.imagePathService;
 
       const threadData = this.message.toJSON();
       const newThread = await addDoc(threadCollection, threadData);
@@ -103,6 +104,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         id: newThread.id
       });
       this.userIsActive();
+      this.dateiName = '';
+      this.uploadedFileUrls = [];
       form.resetForm();
       this.message.content = '';
       this.loading = false;

@@ -10,6 +10,7 @@ export class Thread {
     amountOfAnswers: number;
     userReactions: { [key: string]: string } = {};
     editMessageContent: string;
+    uploadedFile:string;
 
     constructor(obj?: any) {
         this.id = obj && obj.id ? obj.id : '';
@@ -23,6 +24,7 @@ export class Thread {
         this.amountOfAnswers = obj && obj.amountOfAnswers ? obj.amountOfAnswers : '';
         this.userReactions = obj && obj.userReactions ? obj.userReactions : {};
         this.editMessageContent = obj && obj.editMessageContent ? obj.editMessageContent : '';
+        this.uploadedFile = obj && obj.uploadedFile ? obj.uploadedFile : '';
     }
 
     public toJSON() {
@@ -38,6 +40,7 @@ export class Thread {
             amountOfAnswers: this.amountOfAnswers,
             userReactions: this.userReactions,
             editMessageContent: this.editMessageContent,
+            uploadedFile: this.uploadedFile,
         };
     }
 }
