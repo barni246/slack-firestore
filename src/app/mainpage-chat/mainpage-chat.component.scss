@@ -291,4 +291,29 @@
             transform: rotate(-55deg) translateY(175%);
         }
     }
+
+}
+
+
+.file-input-container {
+    margin-bottom: 18px;
+
+    .custom-file-input {
+        width: 30px;
+        opacity: 0;
+    }
+}
+
+.preview-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+   margin-top: 16px;
+    font-size: 9px;
+    color: #797EF3;
+    .preview-image { 
+        width: 45px;
+        height: auto;
+        object-fit: contain;
+    }
 }

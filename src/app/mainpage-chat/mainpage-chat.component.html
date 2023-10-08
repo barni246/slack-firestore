@@ -19,7 +19,8 @@
             <mat-icon class="add-client-icon">person_add_alt</mat-icon>
         </div>
     </div>
-    <mat-icon class="close-icon-responsive flex-center p-absolute pointer" (click)="closeChannelMobile()">close</mat-icon>
+    <mat-icon class="close-icon-responsive flex-center p-absolute pointer"
+        (click)="closeChannelMobile()">close</mat-icon>
 </div>
 
 <div *ngIf="!channelService.noCurrentChannel" class="chat-content">
@@ -207,9 +208,15 @@
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
 
-            <span class="material-symbols-outlined message-hover-icon flex-center pointer">
-                add
-            </span>
+            <div class="file-input-container">
+                <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input">
+                <label for="fileInput">
+                    <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                        add
+                    </span>
+                </label>
+            </div>
+
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
             <span (click)="openDialogEmojis()"
@@ -221,6 +228,10 @@
                 alternate_email
             </span> -->
 
+        </div>
+        <div class="preview-container">
+           <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
+             {{dateiName}}
         </div>
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">

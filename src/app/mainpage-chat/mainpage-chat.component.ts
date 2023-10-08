@@ -16,6 +16,7 @@ import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { Channel } from 'src/models/channel.class';
 import { UsersCollectionService } from '../users-collection.service';
+import { getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -47,6 +48,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThumbDown: number | null = null;
 
   loadedMessageContent: string;
+
+  private storage = getStorage();
+  uploadedFileUrls = [];
+  dateiName = '';
 
   constructor(
     public dialog: MatDialog,
@@ -359,6 +364,23 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       localStorage.removeItem(localStoragekey);
     }, 600000);
   }
+
+
+  async uploadImage(event: any) {
+    try {
+      const file = event.target.files[0];
+      const filePath = `${file.name}`;
+      const fileRef = ref(this.storage, filePath);
+      const uploadTask = uploadBytesResumable(fileRef, file);
+      const snapshot = await uploadTask;
+      const downloadURL = await getDownloadURL(snapshot.ref);
+      this.accountService.imagePathService = downloadURL;
+      this.uploadedFileUrls.push(downloadURL);
+      this.dateiName = filePath;
+    } catch (error) {
+      console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
+    }
+}
 
 
 }
