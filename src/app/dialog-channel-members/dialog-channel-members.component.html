@@ -2,7 +2,7 @@
     <mat-icon class="close-icon p-absolute pointer close-icon-extra" (click)="dialogRef.close()">close</mat-icon>
     <h2>Mitglieder</h2>
     <div class="members-section d-flex ai-center j-between" style="margin-top: 30px;">
-        <div class="d-flex ai-center member-box pointer" (click)="openProfile()">
+        <div class="d-flex ai-center member-box pointer" (click)="extractUserInformation(accountService.getLoggedInUser())">
             <div class="p-relative mr-20 d-flex">
                 <img class="members-avatar"
                     [src]="accountService.getLoggedInUser().avatarSrc || 'assets/img/avatar_small.png'"
@@ -13,7 +13,7 @@
         <mat-icon *ngIf="channelService.channelOwnerEqualCurrentUser" class="channel-owner-icon">star</mat-icon>
     </div>
     <div class="members-section d-flex ai-center j-between" *ngFor="let member of channelMembers">
-        <div class="d-flex ai-center member-box pointer" (click)="openProfile()">
+        <div class="d-flex ai-center member-box pointer" (click)="extractUserInformation(member)">
             <div class="p-relative mr-20 d-flex">
                 <img class="members-avatar" [src]="member.avatarSrc || 'assets/img/avatar_small.png'"
                     (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
@@ -21,6 +21,10 @@
             <span class="dialog-span font-adjust user-name-wrap">{{ member.name }}</span>
         </div>
         <mat-icon *ngIf="currentChannel.owner === member.id" class="channel-owner-icon">star</mat-icon>
+        <span *ngIf="channelService.channelOwnerEqualCurrentUser" (click)="removeChannelMember(member.id)"
+            class="material-symbols-outlined remove-member-icon pointer">
+            do_not_disturb_on
+        </span>
     </div>
     <div class="members-section d-flex">
         <div class="d-flex ai-center member-box pointer add-member-hover p-relative"

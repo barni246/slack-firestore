@@ -11,7 +11,7 @@ export class AccountServiceService {
   currentUser: any = [];
   currentBoolean: any = [];
   isIntro = true;
-  imagePathService: any;
+  imagePathService: any = '';
   loggedInUsers = [];
   firestore: Firestore = inject(Firestore);
   emailResetPassword = '';

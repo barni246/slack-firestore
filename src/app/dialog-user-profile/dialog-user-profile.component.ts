@@ -1,8 +1,8 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
-import { Firestore, addDoc, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
+import { Firestore, collection, doc, getDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { ChannelServiceService } from '../channel-service.service';
 import { Thread } from 'src/models/thread.class';
@@ -15,15 +15,17 @@ import { DirectMessage } from 'src/models/direct-message.class';
   styleUrls: ['./dialog-user-profile.component.scss']
 })
 export class DialogUserProfileComponent {
-  @Output() closeEvent = new EventEmitter<void>();
-  status = '';
-  user = new User();
-  userEmail: string;
-  userDataJson: any = {};
+  // @Output() closeEvent = new EventEmitter<void>();
+  // user = new User();
+  // userEmail: string;
+  // userDataJson: any = {};
+  
+  // directMessagesCollection = collection(this.firestore, 'direct-messages');
+  // directMessage = new DirectMessage();
+  // currentSelectedUser_ID: string;
 
-  directMessagesCollection = collection(this.firestore, 'direct-messages');
-  directMessage = new DirectMessage();
-  currentSelectedUser_ID: string;
+  status = '';
+  firestore: Firestore = inject(Firestore);
 
   colorBlue = false;
   colorGreen = false;
@@ -32,7 +34,7 @@ export class DialogUserProfileComponent {
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService,
-    public firestore: Firestore,
+    // public firestore: Firestore,
     public channelService: ChannelServiceService,
     public usersCollService: UsersCollectionService) {
     this.statusCheck();

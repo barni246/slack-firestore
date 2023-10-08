@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -26,18 +26,24 @@ import { getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/
 export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openRightSidenav = new EventEmitter<void>();
   @Output() openLeftSidenav = new EventEmitter<void>();
-  firestore: Firestore = inject(Firestore);
-  userCollectionRef = collection(this.firestore, 'users');
 
-  private subscription: Subscription;
-  unsubChannel: Unsubscribe;
-  unsubThreads: Unsubscribe;
+  firestore: Firestore = inject(Firestore);
+  private storage = getStorage();
 
   currentChannel = new Channel();
   message = new Thread();
   threads = [];
   currentChannelMembers = [];
   user: User;
+  loadedMessageContent: string;
+  uploadedFileUrls = [];
+  dateiName = '';
+
+  userCollectionRef = collection(this.firestore, 'users');
+  channelCollection = collection(this.firestore, 'channels');
+
+  private channelSubscription: Subscription;
+  unsubThreads: Unsubscribe;
 
   loading: boolean = false;
 
@@ -47,12 +53,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
 
-  loadedMessageContent: string;
-
-  private storage = getStorage();
-  uploadedFileUrls = [];
-  dateiName = '';
-
   constructor(
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
@@ -61,61 +61,35 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     public usersCollService: UsersCollectionService) {
   }
 
-  containsVisibleCharacter(control) {
-    const value = control.value;
-    const visibleCharacterPattern = /[^\s\p{C}]/u; // Überprüft, ob mindestens ein sichtbares Zeichen (Buchstabe oder Emoji) vorhanden ist
-    return visibleCharacterPattern.test(value) ? null : { containsVisibleCharacter: true };
-  }
 
   ngOnInit(): void {
-    this.subscription = this.channelService.currentChannel$.subscribe(channel => {
+    this.setupChannel();
+    this.checkUserAktivity(this.accountService.getLoggedInUser());
+  }
+
+
+  /**
+   * Subscribes to the current channel.
+   */
+  setupChannel(): void {
+    this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
         this.channelService.noCurrentChannel = false;
-        this.setupThreads(this.currentChannel.id);
-        this.setupChannelMembers(this.currentChannel.members);
+        this.setupThreads();
+        this.setupChannelMembers();
       } else {
         this.channelService.noCurrentChannel = true;
       }
     });
-
-    this.checkUserAktivity(this.accountService.getLoggedInUser());
-  }
-
-  async sendMessage(form: NgForm) {
-    if (form.valid) {
-      this.loading = true;
-      const channelCollection = collection(this.firestore, 'channels');
-      const channelDocRef = doc(channelCollection, this.currentChannel.id);
-      const threadCollection = collection(channelDocRef, 'threads');
-
-      this.message.date = new Date();
-      this.message.ownerID = this.accountService.getLoggedInUser().id;
-      this.message.ownerName = this.accountService.getLoggedInUser().name;
-      this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
-      this.message.ownerEmail = this.accountService.getLoggedInUser().email;
-      this.message.uploadedFile = this.accountService.imagePathService;
-
-      const threadData = this.message.toJSON();
-      const newThread = await addDoc(threadCollection, threadData);
-
-      const threadDocRef = doc(threadCollection, newThread.id);
-      await updateDoc(threadDocRef, {
-        id: newThread.id
-      });
-      this.userIsActive();
-      this.dateiName = '';
-      this.uploadedFileUrls = [];
-      form.resetForm();
-      this.message.content = '';
-      this.loading = false;
-      this.chatService.isContent = false;
-    }
   }
 
 
-  setupThreads(channelId: string) {
-    const channelDocRef = doc(this.firestore, 'channels', channelId);
+  /**
+   * Loads all threads from the current channel.
+   */
+  setupThreads(): void {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadCollection = collection(channelDocRef, 'threads');
 
     this.unsubThreads = onSnapshot(threadCollection, async (threadSnapshot) => {
@@ -123,31 +97,44 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       threadSnapshot.forEach(element => {
         const threadData = element.data();
         this.threads.push(threadData);
-
-
       });
-
-      this.threads.sort((a, b) => {
-        const dateA = this.channelService.timestampToDate(a.date);
-        const dateB = this.channelService.timestampToDate(b.date);
-        return dateB.getTime() - dateA.getTime();
-      });
+      this.sortThreads();
     });
   }
 
-  async setupChannelMembers(members: any) {
+
+  /**
+   * Sorts all threads to see the latest message. 
+   */
+  sortThreads(): void {
+    this.threads.sort((a, b) => {
+      const dateA = this.channelService.timestampToDate(a.date);
+      const dateB = this.channelService.timestampToDate(b.date);
+      return dateB.getTime() - dateA.getTime();
+    });
+  }
+
+
+  /**
+   * Loads all members that are in the channel to showcase them.
+   */
+  async setupChannelMembers(): Promise<void> {
     this.currentChannelMembers = [];
     const querySnapshot = await getDocs(this.userCollectionRef);
     querySnapshot.forEach((userDoc) => {
       const userData = userDoc.data() as User;
-      if (members.includes(userData.id) && !this.currentChannelMembers.some(member => member.id === userData.id)) {
+      if (this.currentChannel.members.includes(userData.id) && !this.currentChannelMembers.some(member => member.id === userData.id)) {
         this.currentChannelMembers.push(userData);
       }
     });
     this.sortCurrentChannelMembers();
   }
 
-  sortCurrentChannelMembers() {
+
+  /**
+   * Sorts all channel members alphabetically and puts the current user first. 
+   */
+  sortCurrentChannelMembers(): void {
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     this.currentChannelMembers.sort((a: User, b: User) => {
       if (a.id === loggedInUserId) return 1;
@@ -159,30 +146,66 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  async getThreadOwnerDetails(id: string): Promise<{ name: string, avatarSrc: string }> {
-    const userCollection = collection(this.firestore, 'users');
-    const q = query(userCollection, where('id', '==', id));
+  /**
+   * Sends a message to the channel.
+   * @param {NgForm} form - The Angular form containing the message.
+   */
+  async sendMessage(form: NgForm): Promise<void> {
+    if (!form.valid) return;
+    this.loading = true;
 
-    const userSnapshot = await getDocs(q);
-    if (!userSnapshot.empty) {
-      const userData = userSnapshot.docs[0].data();
-      return {
-        name: userData['name'],
-        avatarSrc: userData['avatarSrc'] || 'assets/img/avatar_small.png'
-      };
-    }
-    return {
-      name: 'Unknown User',
-      avatarSrc: 'assets/img/avatar_small.png'
-    };
-  }
+    this.setMessageProperties();
+    await this.addAndUpdateThread();
 
-  closeEdit() {
-    this.inEditMessage = null;
+    this.userIsActive();
+    this.resetFormAndVariables(form);
   }
 
 
-  async openEditMessage(threadId: any, i: number) {
+  /**
+   * Sets the properties for the message before sending.
+   */
+  private setMessageProperties(): void {
+    this.message.date = new Date();
+    this.message.ownerID = this.accountService.getLoggedInUser().id;
+    this.message.ownerName = this.accountService.getLoggedInUser().name;
+    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
+    this.message.ownerEmail = this.accountService.getLoggedInUser().email;
+    this.message.uploadedFile = this.accountService.imagePathService;
+  }
+
+
+  /**
+   * Adds a new thread and updates its ID.
+   */
+  private async addAndUpdateThread(): Promise<void> {
+    const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+    const threadCollection = collection(channelDocRef, 'threads');
+    const threadData = this.message.toJSON();
+    const newThread = await addDoc(threadCollection, threadData);
+    await updateDoc(doc(threadCollection, newThread.id), { id: newThread.id });
+  }
+
+
+  /**
+   * Resets the form and message related variables
+   */
+  resetFormAndVariables(form: NgForm): void {
+    this.dateiName = '';
+    this.uploadedFileUrls = [];
+    form.resetForm();
+    this.message.content = '';
+    this.loading = false;
+    this.chatService.isContent = false;
+  }
+
+
+  /**
+   * Opens the edit message input.
+   * @param {any} threadId - The ID of the thread that contains the message to edit.
+   * @param {number} i - The index of the message in the threads array.
+   */
+  async openEditMessage(threadId: any, i: number): Promise<void> {
     this.inEditMessage = i;
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
@@ -194,120 +217,155 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  async editMessage(threadId: any, i: number) {
+  /**
+   * Updates the edited content of a specific message in firestore.
+   * @param {any} threadId - The ID of the thread that contains the message to update.
+   * @param {number} i - The index of the message in the threads array.
+   */
+  async editMessage(threadId: any, i: number): Promise<void> {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await updateDoc(threadDocRef, {
       content: this.threads[i].editMessageContent
     });
+    this.resetMessageProperties();
+  }
 
+
+  /**
+   * Resets the message booleans.
+   */
+  resetMessageProperties(): void {
     this.inEditMessage = null;
     this.hoveredThreadId = null;
     this.ownThreadId = null;
     this.chatService.isEditMessageContent = false;
   }
 
-  openThreads(_id: string) {
-    this.openRightSidenav.emit();
-    this.channelService.currentThread_ID = _id;
-  }
 
-  addFilter(event: MouseEvent) {
-    const target = event.target as HTMLImageElement;
-    target.style.filter = 'brightness(100%)';
-  }
-
-  removeFilter(event: MouseEvent) {
-    const target = event.target as HTMLImageElement;
-    target.style.filter = 'brightness(0%)';
-  }
-
-  formatAnswerCount(amount: number): string {
-    if (amount === 1) {
-      return '1 Antwort';
-    } else {
-      return amount + ' Antworten';
-    }
-  }
-
-  openEditChannel() {
-    this.dialog.open(DialogEditChannelComponent);
-  }
-
-  openMembers() {
-    this.dialog.open(DialogChannelMembersComponent);
-  }
-
-  openAddNewMembers() {
-    this.dialog.open(DialogChannelAddNewMembersComponent);
-  }
-
-  ngOnDestroy() {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-
-    if (this.unsubChannel) {
-      this.unsubChannel();
-    }
-
-    if (this.unsubThreads) {
-      this.unsubThreads();
-    }
-  }
-
-
-
-  openDialogThread(thread) {
-    this.chatService.ownerData = thread;
-    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
-  }
-
-
-  openDialogEmojis() {  // Textarea für channel und hier wird emojis ins chat eingefügt
-    this.chatService.serviceThread = this.message;
-    this.chatService.isContent = true;
-    event.preventDefault();
-    const dialog = this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-
-  }
-
-
-  openDialogEmojisChat(thread) {
-    this.chatService.serviceThread = thread;
-    this.chatService.isEditMessageContent = true;
-    event.preventDefault();
-    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
-  }
-
-
-  async addReaction(threadId: string, reactionType: string, userName: string) {
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
-    const threadDocRef = doc(channelDocRef, 'threads', threadId);
-
-    const threadSnap = await getDoc(threadDocRef);
-    const threadData = threadSnap.data() as Thread;
-    const userReactions = threadData.userReactions || {};
-
-    // If user has already reacted with the same reaction, remove it, otherwise set/update the reaction
-    if (userReactions[userName] === reactionType) {
-      delete userReactions[userName];
-    } else {
-      userReactions[userName] = reactionType;
-    }
-
-    await updateDoc(threadDocRef, {
-      userReactions: userReactions
-    });
-  }
-
-  async deleteMessage(threadId: string) {
+  /**
+   * Deletes a thread message from firestore.
+   */
+  async deleteMessage(threadId: string): Promise<void> {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await deleteDoc(threadDocRef);
   }
 
-  closeChannelMobile() {
+
+  /**
+   * Add a reaction to a thread.
+   */
+  async addReaction(threadId: string, reactionType: string, userName: string): Promise<void> {
+    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const threadDocRef = doc(channelDocRef, 'threads', threadId);
+
+    const userReactions = await this.getUserReactions(threadDocRef);
+    this.updateReaction(userReactions, userName, reactionType);
+
+    await updateDoc(threadDocRef, { userReactions });
+  }
+
+
+  /**
+   * Get user reactions from a thread document.
+   */
+  private async getUserReactions(threadDocRef: DocumentReference<DocumentData>): Promise<Object> {
+    const threadSnap = await getDoc(threadDocRef);
+    const threadData = threadSnap.data() as Thread;
+    return threadData.userReactions || {};
+  }
+
+
+  /**
+   * Update the reaction status for a user in the userReactions object.
+   */
+  private updateReaction(userReactions: Object, userName: string, reactionType: string): void {
+    if (userReactions[userName] === reactionType) {
+      delete userReactions[userName];
+    } else {
+      userReactions[userName] = reactionType;
+    }
+  }
+
+
+  /**
+   * Opens the threads component to the right to setup the answers.
+   * @param _id - ID of the cuurent selected Thread
+   */
+  openThreads(_id: string): void {
+    this.openRightSidenav.emit();
+    this.channelService.currentThread_ID = _id;
+  }
+
+
+  /**
+   * Opens the edit channel component.
+   */
+  openEditChannel(): void {
+    this.dialog.open(DialogEditChannelComponent);
+  }
+
+
+  /**
+   * Opens the channel members component.
+   */
+  openMembers(): void {
+    this.dialog.open(DialogChannelMembersComponent);
+  }
+
+
+  /**
+   * Opens the component for adding a new member to the channel.
+   */
+  openAddNewMembers(): void {
+    this.dialog.open(DialogChannelAddNewMembersComponent);
+  }
+
+
+  /**
+   * Takes the information in the thread to open the profile dialog. 
+   */
+  openDialogProfile(thread: Thread): void {
+    this.chatService.ownerData = thread;
+    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
+  }
+
+
+  /**
+ * Opens the emoji picker.
+ */
+  openDialogEmojis(event: any): void {
+    this.chatService.serviceThread = this.message;
+    this.chatService.isContent = true;
+    event.preventDefault();
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
+
+
+  /**
+   * Opens the emoji picker in the edit message.
+   */
+  openDialogEmojisInEdit(event: any, thread: Thread): void {
+    this.chatService.isEditMessageContent = true;
+    this.chatService.serviceThread = thread;
+    event.preventDefault();
+    this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
+  }
+
+
+  /**
+   * Closes the edit message content form
+   */
+  closeEdit(): void {
+    this.inEditMessage = null;
+  }
+
+
+  /**
+   * Closes the channel content on mobiles
+   */
+  closeChannelMobile(): void {
     this.openLeftSidenav.emit();
     this.channelService.inDirectMessage = false;
     setTimeout(() => {
@@ -383,7 +441,34 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
     }
-}
+  }
 
 
+  /**
+   * Unsubscribes from all active subscriptions.
+   */
+  ngOnDestroy(): void {
+    this.unsubscribeChannels();
+    this.unsubscribeThreads();
+  }
+
+
+  /**
+   * Unsubscribes from the direct message subscription if active.
+   */
+  private unsubscribeChannels(): void {
+    if (this.channelSubscription) {
+      this.channelSubscription.unsubscribe();
+    }
+  }
+
+
+  /**
+   * Unsubscribes from all threads if active.
+   */
+  private unsubscribeThreads(): void {
+    if (this.unsubThreads) {
+      this.unsubThreads();
+    }
+  }
 }

@@ -471,6 +471,7 @@ $project-bg: #ECEEFE;
     @media (max-width: 700px) {
         top: 0;
         right: 0;
+        min-width: unset;
         width: calc(100% - 80px);
         height: calc(100% - 80px);
         border-radius: 0;
@@ -493,6 +494,10 @@ $project-bg: #ECEEFE;
 
     h2 {
         margin: 0 !important;
+
+        @media (max-width: 450px) {
+            margin-right: 40px !important;
+        }
     }
 }
 
@@ -540,7 +545,6 @@ $project-bg: #ECEEFE;
 .warn {
     color: red !important;
 }
-
 
 .material-symbols-outlined {
   font-variation-settings:

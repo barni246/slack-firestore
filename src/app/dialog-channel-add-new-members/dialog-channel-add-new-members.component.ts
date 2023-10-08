@@ -1,11 +1,12 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
 import { Observable, Subscription, map, startWith } from 'rxjs';
 import { FormControl } from '@angular/forms';
 import { Firestore, arrayUnion, collection, doc, getDocs, updateDoc } from '@angular/fire/firestore';
 import { Channel } from 'src/models/channel.class';
 import { User } from 'src/models/user.class';
+import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
 
 @Component({
   selector: 'app-dialog-channel-add-new-members',
@@ -25,6 +26,7 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
   filteredUsers: Observable<any[]>;
 
   constructor(
+    public dialog: MatDialog,
     public dialogRef: MatDialogRef<DialogChannelAddNewMembersComponent>,
     public channelService: ChannelServiceService) { }
 
@@ -169,9 +171,9 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
   async addNewMember(): Promise<void> {
     this.selectedUser = this.control.value as User;
     if (this.isValidUser(this.selectedUser)) {
-      console.log(this.selectedUser);
       await this.updateChannelMembers(this.selectedUser.id);
       this.dialogRef.close();
+      this.openChannelMembers();
     } else {
       console.error("User or User ID is invalid");
     }
@@ -197,6 +199,14 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     await updateDoc(channelDocRef, {
       members: arrayUnion(userId)
     });
+  }
+
+
+  /**
+   * Re-opens the channel members dialog.
+   */
+  openChannelMembers() {
+    this.dialog.open(DialogChannelMembersComponent);
   }
 
 

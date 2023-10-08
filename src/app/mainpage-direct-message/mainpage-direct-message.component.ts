@@ -67,6 +67,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     });
   }
 
+
   /**
    * Sets up the subscription to direct messages.
    */
@@ -137,6 +138,18 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     form.resetForm();
     this.loading = false;
   }
+  
+  
+  /**
+   * Sets the properties for the direct message before sending.
+   */
+  private setMessageProperties(): void {
+    const user = this.accountService.getLoggedInUser();
+    this.directMessage.date = new Date();
+    this.directMessage.ownerID = user.id;
+    this.directMessage.ownerName = user.name;
+    this.directMessage.ownerAvatarSrc = user.avatarSrc;
+  }
 
 
   /**
@@ -147,18 +160,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     const threadData = this.directMessage.toJSON();
     const newThread = await addDoc(threadCollection, threadData);
     await updateDoc(doc(threadCollection, newThread.id), { id: newThread.id });
-  }
-
-
-  /**
-   * Sets the properties for the direct message before sending.
-   */
-  private setMessageProperties(): void {
-    const user = this.accountService.getLoggedInUser();
-    this.directMessage.date = new Date();
-    this.directMessage.ownerID = user.id;
-    this.directMessage.ownerName = user.name;
-    this.directMessage.ownerAvatarSrc = user.avatarSrc;
   }
 
 
@@ -289,9 +290,10 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   /**
    * Opens the emoji picker in the edit message.
    */
-  openDialogEmojisInEdit(thread) {
+  openDialogEmojisInEdit(event: any, thread: Thread) {
     this.chatService.isEditMessageContent = true;
     this.chatService.serviceThread = thread;
+    event.preventDefault();
     this.dialog.open(DialogEmojisComponent, { restoreFocus: false });
   }
 
@@ -310,7 +312,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
    */
   extractUserInformation(user: User) {
     let content = new Thread;
-    content.ownerName = user.name,
+      content.ownerName = user.name,
       content.ownerAvatarSrc = user.avatarSrc,
       content.ownerEmail = user.email,
       content.ownerID = user.id

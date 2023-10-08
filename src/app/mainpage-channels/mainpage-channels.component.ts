@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,9 +7,8 @@ import { ChannelServiceService } from '../channel-service.service';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { User } from 'src/models/user.class';
 import { Channel } from 'src/models/channel.class';
-import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { ChatServiceService } from '../chat-service.service';
-import { Subscription, debounceTime, fromEvent } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
 import { UsersCollectionService } from '../users-collection.service';
 
@@ -22,22 +21,11 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   @Output() closeRightSidenav = new EventEmitter<void>();
   @Output() closeLeftSidenav = new EventEmitter<void>();
   @Output() openChat = new EventEmitter<void>();
+
   firestore: Firestore = inject(Firestore);
   usersCollection = collection(this.firestore, 'users');
   channelsCollection = collection(this.firestore, 'channels');
   directMessagesCollection = collection(this.firestore, 'direct-messages');
-  directMessage = new DirectMessage();
-  allChannels = [];
-  allUsers = [];
-  isDropdownOpenChannel: boolean = true;
-  isDropdownOpenDm: boolean = true;
-  currentSelectedUser_ID: string;
-  search;
-  colorBlue = false;
-  colorGreen = false;
-  colorGray = false;
-
-  tabletMode: boolean = false;
 
   resizeSubscription: Subscription;
   newChannelSubscription: Subscription;
@@ -45,11 +33,20 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
 
-  /**
-   * @param {AccountServiceService} accountService - Service for managing accounts.
-   * @param {ChannelServiceService} channelService - Service for managing channels.
-   * @param {MatDialog} dialog - Dialog component.
-   */
+  directMessage = new DirectMessage();
+  allChannels = [];
+  allUsers = [];
+
+  search: any;
+  currentSelectedUser_ID: string;
+
+  isDropdownOpenChannel: boolean = true;
+  isDropdownOpenDm: boolean = true;
+  tabletMode: boolean = false;
+  colorBlue: boolean = false;
+  colorGreen: boolean = false;
+  colorGray: boolean = false;
+
   constructor(
     public accountService: AccountServiceService,
     public channelService: ChannelServiceService,
@@ -57,13 +54,32 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
     public usersCollService: UsersCollectionService) {
-    this.getAllChannels();
-    this.getAllUsers();
-    this.statusCheck();
   }
 
 
+  /**
+   * Responsible for calling methods to:
+   * - Fetch all channels and users.
+   * - Check the user's status.
+   * - Check for any changes in direct messages or channels.
+   */
   ngOnInit(): void {
+    this.getAllChannels();
+    this.getAllUsers();
+    this.statusCheck();
+    this.checkForDmChange();
+    this.checkForChannelChange();
+  }
+
+
+  /**
+   * Subscribes to the `newDmPartner$` observable from the `channelService` to listen 
+   * for any new direct message partner selection.
+   * - If the selected user for direct messaging is the logged-in user, it opens a 
+   * self-message interface.
+   * - If another user is selected, it initiates a direct message interface with that user.
+   */
+  checkForDmChange() {
     this.newDmSubscription = this.channelService.newDmPartner$
       .subscribe((user: User | null) => {
         const loggedInUser = this.accountService.getLoggedInUser();
@@ -73,7 +89,15 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
           this.openDirectMessage(user);
         }
       });
+  }
 
+
+  /**
+   * Subscribes to the `newChannel$` observable from the `channelService` to listen 
+   * for any new channel selections.
+   * - If a channel is selected, it opens the corresponding channel area.
+   */
+  checkForChannelChange() {
     this.newChannelSubscription = this.channelService.newChannel$
       .subscribe((channel: Channel | null) => {
         if (channel) {
@@ -169,7 +193,7 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
 
 
   /**
-   * Emits a close event to close threads.
+   * Emits a close event to close threads component.
    */
   closeThreads(): void {
     this.closeRightSidenav.emit();
@@ -197,27 +221,37 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
 
 
   /**
-  * Checks if a DM channel exists for a given user.
-  * @param {string} userId - The ID of the user to check the DM channel for.
-  */
+   * Checks if a DM channel exists for a given user.
+   * @param {string} userId - The ID of the user to check the DM channel for.
+   */
   async checkDmChannelExistence(userId: string): Promise<void> {
-    let dm_ChannelExists = false;
+    const dmChannelId = await this.findExistingDmChannel(userId);
+
+    if (dmChannelId) {
+      this.channelService.currentDmChannel_ID = dmChannelId;
+    } else {
+      this.getMembersInformation(userId);
+      await this.createNewDmChannel();
+    }
+  }
+
+
+  /**
+   * Finds an existing DM channel ID for the specified user ID.
+   * @param {string} userId - The ID of the user to check the DM channel for.
+   */
+  private async findExistingDmChannel(userId: string): Promise<string | null> {
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     const querySnapshot = await getDocs(this.directMessagesCollection);
 
     for (const messageDoc of querySnapshot.docs) {
       const messageData = messageDoc.data() as DirectMessage;
       if (messageData.members.includes(loggedInUserId) && messageData.members.includes(userId)) {
-        dm_ChannelExists = true;
-        this.channelService.currentDmChannel_ID = messageData.id;
-        break;
+        return messageData.id;
       }
     }
 
-    if (!dm_ChannelExists) {
-      this.getMembersInformation(userId);
-      await this.createNewDmChannel();
-    }
+    return null;
   }
 
 
@@ -245,40 +279,9 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
 
 
   /**
-   * Unsubscribes from the channels and users observables.
+   * 
    */
-  ngOnDestroy(): void {
-    if (this.unsubChannels) {
-      this.unsubChannels();
-    }
-
-    if (this.unsubUsers) {
-      this.unsubUsers();
-    }
-
-    if (this.resizeSubscription) {
-      this.resizeSubscription.unsubscribe();
-    }
-
-    if (this.newDmSubscription) {
-      this.newDmSubscription.unsubscribe();
-    }
-
-    if (this.newChannelSubscription) {
-      this.newChannelSubscription.unsubscribe();
-    }
-  }
-
-
-  openDialogThread(thread: any) {
-    this.chatService.ownerData = thread;
-    console.log('thread', thread);
-
-    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
-  }
-
-
-  statusCheck() {
+  statusCheck(): void {
     this.usersCollService.userData$.subscribe((data) => {
       const user = data.find((element) => element.email === this.accountService.getLoggedInUser().email);
       if (user) {
@@ -290,7 +293,72 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   }
 
 
+  /**
+   * Returns just the first name from the incoming full name.
+   */
   getFirstName(fullName: string): string {
     return fullName.split(' ')[0]; // Extrahiert das erste Wort
+  }
+
+
+  /**
+   * Unsubscribes from the channels and users observables to avoid memory leaks.
+   */
+  ngOnDestroy(): void {
+    this.unsubscribeFromChannels();
+    this.unsubscribeFromUsers();
+    this.unsubscribeFromResize();
+    this.unsubscribeFromNewDm();
+    this.unsubscribeFromNewChannel();
+  }
+
+
+  /**
+   * Unsubscribes from the channels observable, if it exists.
+   */
+  private unsubscribeFromChannels(): void {
+    if (this.unsubChannels) {
+      this.unsubChannels();
+    }
+  }
+
+
+  /**
+   * Unsubscribes from the users observable, if it exists.
+   */
+  private unsubscribeFromUsers(): void {
+    if (this.unsubUsers) {
+      this.unsubUsers();
+    }
+  }
+
+
+  /**
+   * Unsubscribes from the window resize event observable, if it exists.
+   */
+  private unsubscribeFromResize(): void {
+    if (this.resizeSubscription) {
+      this.resizeSubscription.unsubscribe();
+    }
+  }
+
+
+  /**
+   * Unsubscribes from the new direct message observable, if it exists.
+   */
+  private unsubscribeFromNewDm(): void {
+    if (this.newDmSubscription) {
+      this.newDmSubscription.unsubscribe();
+    }
+  }
+
+
+  /**
+   * Unsubscribes from the new channel observable, if it exists.
+   */
+  private unsubscribeFromNewChannel(): void {
+    if (this.newChannelSubscription) {
+      this.newChannelSubscription.unsubscribe();
+    }
   }
 }

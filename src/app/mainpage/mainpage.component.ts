@@ -14,39 +14,26 @@ import { ScreenServiceService } from '../screen-service.service';
 export class MainpageComponent implements AfterViewInit, OnDestroy {
   @ViewChild('leftSidenav', { static: false }) leftSidenav: MatSidenav;
   @ViewChild('rightSidenav', { static: false }) rightSidenav: MatSidenav;
-  hoverCodeIcon: boolean = false;
-  isLeftSidenavOpen: boolean = true;
 
-  sidenavMode: 'over' | 'side' = 'side';
-  showChat: boolean = true;
   resizeSubscription: Subscription;
 
-  constructor(public channelService: ChannelServiceService, private cdRef: ChangeDetectorRef, private screenService: ScreenServiceService) {
+  hoverCodeIcon: boolean = false;
+  isLeftSidenavOpen: boolean = true;
+  sidenavMode: 'over' | 'side' = 'side';
+
+  showChat: boolean = true;
+
+  constructor(
+    public channelService: ChannelServiceService,
+    private cdRef: ChangeDetectorRef,
+    private screenService: ScreenServiceService) {
     this.updateSidenavMode();
   }
 
-  updateSidenavMode() {
-    if (this.screenService.tabletMode) {
-      this.sidenavMode = 'over';
-    } else {
-      this.sidenavMode = 'side';
-    }
-  }
 
-  ngOnDestroy() {
-    if (this.resizeSubscription) {
-      this.resizeSubscription.unsubscribe();
-    }
-  }
-
-  isRightSidenavActive(): boolean {
-    return this.rightSidenav && this.rightSidenav.opened;
-  }
-
-  isLeftSidenavActive(): boolean {
-    return this.leftSidenav && this.leftSidenav.opened;
-  }
-
+  /**
+   * Detects changes and subscribes to window resize events, updating the sidenav mode accordingly.
+   */
   ngAfterViewInit() {
     this.cdRef.detectChanges();
 
@@ -56,10 +43,40 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   }
 
 
+  /**
+   * Updates the sidenav mode based on screen size.
+   * Sets the sidenav mode to 'over' when in tablet mode and 'side' otherwise.
+   */
+  updateSidenavMode() {
+    if (this.screenService.tabletMode) {
+      this.sidenavMode = 'over';
+    } else {
+      this.sidenavMode = 'side';
+    }
+  }
+
+
+  /**
+   * Checks if the right side threads component is active.
+   * @returns {boolean} - True if right side navigation menu is active, false otherwise.
+   */
+  isRightSidenavActive(): boolean {
+    return this.rightSidenav && this.rightSidenav.opened;
+  }
+
+
+  /**
+   * Checks if the left side navigation menu is active.
+   * @returns {boolean} - True if left side navigation menu is active, false otherwise.
+   */
+  isLeftSidenavActive(): boolean {
+    return this.leftSidenav && this.leftSidenav.opened;
+  }
+
 
   /**
    * Toggles the visibility of the channels sidenav
-   */
+  */
   toggleLeftSidenav() {
     this.leftSidenav.toggle();
     this.isLeftSidenavOpen = !this.isLeftSidenavOpen;
@@ -73,7 +90,21 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+
+  /**
+   * Toggles the chat visibility for mobiles to true.
+   */
   toggleChatInMobile() {
     this.showChat = true;
+  }
+
+
+  /**
+   * Unsubscribes from the resizeSubscription upon component destruction to prevent memory leaks.
+   */
+  ngOnDestroy() {
+    if (this.resizeSubscription) {
+      this.resizeSubscription.unsubscribe();
+    }
   }
 }

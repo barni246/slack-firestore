@@ -114,3 +114,18 @@ b {
     max-height: 100px;
     overflow-y: auto;
 }
+
+.btn-container {
+    @media (max-width: 1550px) or (max-height: 750px) {
+        gap: 20px !important;
+    }
+
+    @media (max-width: 390px) {
+        flex-direction: column;
+        align-items: center !important;
+
+        button {
+            min-width: 70%;
+        }
+    }
+}

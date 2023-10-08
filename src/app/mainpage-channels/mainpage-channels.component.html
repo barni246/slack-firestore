@@ -103,7 +103,6 @@
                 <div (click)="openDirectMessage(user)" class="d-flex ai-center friend-box pointer"
                     [class.channel-open]="channelService.inDirectMessage && user.id === currentSelectedUser_ID">
                     <div class="p-relative mr-20 d-flex">
-                        <!-- <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'"> -->
                         <img class="friends-avatar" [src]="user.avatarSrc || 'assets/img/avatar_small.png'"
                             (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
                         <div class="status-check" [class.status-online]="user.loggedIn && !user.isActive"

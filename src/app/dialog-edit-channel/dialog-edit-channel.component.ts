@@ -51,7 +51,9 @@ export class DialogEditChannelComponent implements OnDestroy {
     public accountService: AccountServiceService) {
     this.unsubChannel = onSnapshot(this.currentChannelRef, (channelSnapshot) => {
       this.channelData = channelSnapshot.data();
-      this.getOwnerName();
+      if (this.channelData) {
+        this.getOwnerName();
+      }
     });
   }
 
@@ -86,9 +88,9 @@ export class DialogEditChannelComponent implements OnDestroy {
 
 
   /**
-  * Saves the updated channel name to Firestore if the form is valid.
-  * @param {NgForm} form - The form containing the channel name.
-  */
+   * Saves the updated channel name to Firestore if the form is valid.
+   * @param {NgForm} form - The form containing the channel name.
+   */
   async saveName(form: NgForm): Promise<void> {
     if (form.valid) {
       await updateDoc(this.currentChannelRef, {
@@ -100,9 +102,9 @@ export class DialogEditChannelComponent implements OnDestroy {
 
 
   /**
-  * Saves the updated channel description to Firestore if the form is valid.
-  * @param {NgForm} form - The form containing the channel description.
-  */
+   * Saves the updated channel description to Firestore if the form is valid.
+   * @param {NgForm} form - The form containing the channel description.
+   */
   async saveDescription(form: NgForm): Promise<void> {
     if (form.valid) {
       await updateDoc(this.currentChannelRef, {
@@ -113,35 +115,102 @@ export class DialogEditChannelComponent implements OnDestroy {
   }
 
 
-  removeChannelMembers() {
-
-  }
-
-
-  async leaveChannel(channelID: string) {   ///// muss ich noch testen
+  /**
+   * Attempts to make a user leave a channel.
+   * @param {string} channelID - The ID of the channel to leave.
+   */
+  async leaveChannel(channelID: string): Promise<void> {
     const channelDocRef = doc(this.firestore, 'channels', channelID);
     const channel = await getDoc(channelDocRef);
     let channelData = channel.data() as Channel;
-    if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
-      try {
-        await updateDoc(channelDocRef, {
-          members: arrayRemove(this.accountService.getLoggedInUser().id)
-        });
-        console.log('User left the channel successfully.');
-      } catch (error) {
-        console.error('Error leaving channel:', error);
-      }
+    const loggedInUserId = this.accountService.getLoggedInUser().id;
+
+    if (channelData.members.includes(loggedInUserId)) {
+      this.memberLeaveChannel(channelDocRef, loggedInUserId);
+    } else if (channelData.owner === loggedInUserId) {
+      await (channelData.members.length > 0
+        ? this.changeOwnership(channelDocRef, channelData)
+        : this.deleteChannelAfterAdminLeave(channelID));
+    }
+
+    this.postLeaveChannelActions();
+  }
+
+
+  /**
+   * Handles the process of a member leaving the channel.
+   * @param {any} channelDocRef - The reference of the channel document in Firestore.
+   * @param {string} loggedInUserId - The ID of the user leaving the channel.
+   */
+  async memberLeaveChannel(channelDocRef: any, loggedInUserId: string): Promise<void> {
+    try {
+      await updateDoc(channelDocRef, {
+        members: arrayRemove(loggedInUserId)
+      });
+      console.log('User left the channel successfully.');
+    } catch (error) {
+      console.error('Error leaving channel:', error);
     }
   }
 
 
+  /**
+   * Changes the ownership of the channel.
+   * @param {any} channelDocRef - The reference of the channel document in Firestore.
+   * @param {Channel} channelData - The current data of the channel.
+   */
+  async changeOwnership(channelDocRef: any, channelData: Channel): Promise<void> {
+    const newOwnerIndex = Math.floor(Math.random() * channelData.members.length);
+    const newOwnerId = channelData.members[newOwnerIndex];
+    try {
+      await updateDoc(channelDocRef, {
+        owner: newOwnerId,
+        members: arrayRemove(newOwnerId)
+      });
+      console.log('Ownership transferred and user left the channel successfully.');
+    } catch (error) {
+      console.error('Error transferring ownership and leaving channel:', error);
+    }
+  }
+
+
+  /**
+   * Deletes the channel after the admin leaves it.
+   * @param {string} channelID - The ID of the channel to delete.
+   */
+  async deleteChannelAfterAdminLeave(channelID: string): Promise<void> {
+    try {
+      await this.deleteChannel(channelID);
+      console.log('Channel deleted successfully.');
+    } catch (error) {
+      console.error('Error deleting channel:', error);
+    }
+  }
+
+
+  /**
+   * Execute actions that need to be taken after a user leaves a channel.
+   */
+  postLeaveChannelActions(): void {
+    this.dialogRef.close();
+    this.channelService.noCurrentChannel = true;
+  }
+
+
+  /**
+   * Determines if the channel can be deleted.
+   */
   canDeleteChannel(): boolean {
     const loggedInUser = this.accountService.getLoggedInUser();
     return loggedInUser && this.channelData && this.channelData.owner === loggedInUser.id;
   }
 
 
-  async deleteChannel(channelID: string) {  //// gibt noch console error aber funktioniert
+  /**
+   * Deletes a channel.
+   * @param {string} channelID - The ID of the channel to delete.
+   */
+  async deleteChannel(channelID: string): Promise<void> {
     const channelDocRef = doc(this.firestore, 'channels', channelID);
     await deleteDoc(channelDocRef);
     this.channelService.noCurrentChannel = true;

@@ -190,6 +190,14 @@ export class ChannelServiceService {
     return currentDate === nextDate;
   }
 
+  formatAnswerCount(amount: number): string {
+    if (amount === 1) {
+      return '1 Antwort';
+    } else {
+      return amount + ' Antworten';
+    }
+  }
+
   userHasReacted(thread: Thread, reaction: string, userName: string): boolean {
     return thread.userReactions && thread.userReactions[userName] === reaction;
   }

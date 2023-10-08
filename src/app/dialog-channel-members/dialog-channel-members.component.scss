@@ -1,5 +1,5 @@
 .content {
-    min-width: 380px;
+    min-width: 360px;
 
     h2 {
         padding-top: 5px;
@@ -7,6 +7,7 @@
     }
 
     @media (max-width: 1550px) or (max-height: 750px) {
+        min-width: 330px;
         margin-bottom: 0;
 
         h2 {
@@ -169,4 +170,28 @@
     position: absolute;
     bottom: -10px;
     left: -10px;
+}
+
+.remove-member-icon {
+    margin-right: 6px;
+    font-size: 26px;
+
+    &:hover {
+        color: #797EF3;
+    }
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 24px;
+        margin-right: 1px;
+    }
+
+    @media (max-width: 700px) {
+        font-size: 26px;
+        margin-right: 1px;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 24px;
+        margin-right: 2px;
+    }
 }
