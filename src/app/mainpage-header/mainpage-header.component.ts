@@ -218,7 +218,6 @@ export class MainpageHeaderComponent {
     }
   }
 
-
   /**
    * Logs out the current user and updates the user's status in the database.
    * @returns {Promise<void>} A promise indicating the completion of the logout operation.

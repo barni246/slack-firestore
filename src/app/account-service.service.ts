@@ -20,6 +20,7 @@ export class AccountServiceService {
   firestoreLoggedInUsersImage: any = [];
   loggedInUser: User | null = null;
   localStorageKey = 'loggedInUser';
+  localStorageKeyActive = 'userActivity';
   getLoggedInUserName: string;
   loggedInUsersArray = [];
   // private openDirectMessageSource = new Subject<User>();
@@ -65,6 +66,7 @@ export class AccountServiceService {
   clearLoggedInUser() {
     this.loggedInUser = null;
     localStorage.removeItem(this.localStorageKey);
+    localStorage.removeItem(this.localStorageKeyActive);
   }
 
   getEmail() {
