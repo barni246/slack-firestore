@@ -400,14 +400,18 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   checkUserAktivity(user) {
-    const localStoragekey = 'userActivity';
-    const userActivityData = localStorage.getItem(localStoragekey);
-    const userDocRef = doc(collection(this.firestore, 'users'), user.id);
-    if (userActivityData) {
-      updateDoc(userDocRef, { isActive: true });
-      this.setStatusActive(user);
+    const localStorageKey = 'userActivity';
+    const userActivityData = localStorage.getItem(localStorageKey);
+        if (userActivityData) {
+      const localStorageEmail = JSON.parse(userActivityData).email; 
+      if (user.email === localStorageEmail) {
+        const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+        updateDoc(userDocRef, { isActive: true });
+        this.setStatusActive(user);
+      }
     }
   }
+  
 
 
   setStatusActive(user) {
