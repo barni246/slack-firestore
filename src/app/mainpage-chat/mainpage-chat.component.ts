@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -39,7 +39,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   uploadedFileUrls = [];
   dateiName = '';
 
-  userCollectionRef = collection(this.firestore, 'users');
+  userCollection = collection(this.firestore, 'users');
   channelCollection = collection(this.firestore, 'channels');
 
   private channelSubscription: Subscription;
@@ -86,10 +86,10 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   /**
-   * Loads all threads from the current channel.
+   * Loads all threads of the current channel.
    */
   setupThreads(): void {
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadCollection = collection(channelDocRef, 'threads');
 
     this.unsubThreads = onSnapshot(threadCollection, async (threadSnapshot) => {
@@ -120,7 +120,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    */
   async setupChannelMembers(): Promise<void> {
     this.currentChannelMembers = [];
-    const querySnapshot = await getDocs(this.userCollectionRef);
+    const querySnapshot = await getDocs(this.userCollection);
     querySnapshot.forEach((userDoc) => {
       const userData = userDoc.data() as User;
       if (this.currentChannel.members.includes(userData.id) && !this.currentChannelMembers.some(member => member.id === userData.id)) {
@@ -163,7 +163,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   /**
-   * Sets the properties for the message before sending.
+   * Sets the properties of the message before sending.
    */
   private setMessageProperties(): void {
     this.message.date = new Date();
@@ -207,7 +207,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    */
   async openEditMessage(threadId: any, i: number): Promise<void> {
     this.inEditMessage = i;
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
 
     const docSnapshot = await getDoc(threadDocRef);
@@ -223,7 +223,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    * @param {number} i - The index of the message in the threads array.
    */
   async editMessage(threadId: any, i: number): Promise<void> {
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await updateDoc(threadDocRef, {
       content: this.threads[i].editMessageContent
@@ -247,7 +247,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    * Deletes a thread message from firestore.
    */
   async deleteMessage(threadId: string): Promise<void> {
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
     await deleteDoc(threadDocRef);
   }
@@ -257,7 +257,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    * Add a reaction to a thread.
    */
   async addReaction(threadId: string, reactionType: string, userName: string): Promise<void> {
-    const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
+    const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
 
     const userReactions = await this.getUserReactions(threadDocRef);
@@ -454,7 +454,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   /**
-   * Unsubscribes from the direct message subscription if active.
+   * Unsubscribes from channel subscription if active.
    */
   private unsubscribeChannels(): void {
     if (this.channelSubscription) {
