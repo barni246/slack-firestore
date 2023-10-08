@@ -15,7 +15,11 @@
                     <div class="result-container">
                         <div class="result-search pointer">
                             <div (click)="onClickDirectMessage(user.data)" class="item"
-                                *ngFor="let user of searchResultsName; let i = index">{{ user.data.name }}
+                                *ngFor="let user of searchResultsName; let i = index">
+                                <div class="item-content">
+                                    <span class="material-symbols-outlined">person</span>
+                                    {{ user.data.name }}
+                                </div>
                                 <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
                                     [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
                                     [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
@@ -26,13 +30,25 @@
                             <div (click)="openDialogProfileDmHeader(user.data)" class="item"
                                 *ngFor="let user of searchResultsEmail; let i = index">
                                 <div class="item-content">
-                                    <img src="./assets/img/mail.png"> {{ user.data.email }}
+                                    <span class="material-symbols-outlined"> alternate_email</span>
+                                    {{ user.data.email }}
                                 </div>
                             </div>
                             <div (click)="onClickOpenChannelArea(channel.data)" class="item"
-                                *ngFor="let channel of searchResultsChannel">#{{ channel.data.name }}</div>
+                                *ngFor="let channel of searchResultsChannel">
+
+                                <div class="item-content">
+                                    <span class="material-symbols-outlined">tag</span>
+                                    {{ channel.data.name }}
+                                </div>
+                            </div>
                             <div (click)="onClickOpenChannelAreaAndThread(thread)" class="item"
-                                *ngFor="let thread of searchResultsThreads; let i = index">{{ thread.threadContent }}
+                                *ngFor="let thread of searchResultsThreads; let i = index">
+
+                                <div class="item-content">
+                                    <span class="material-symbols-outlined">chat</span>
+                                    {{ thread.threadContent }}
+                                </div>
                             </div>
 
                         </div>
