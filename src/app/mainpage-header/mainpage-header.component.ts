@@ -12,6 +12,7 @@ import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-p
 import { MatDialog } from '@angular/material/dialog';
 import { UsersCollectionService } from '../users-collection.service';
 import { NgForm } from '@angular/forms';
+import { BannerServiceService } from '../banner-service.service';
 
 
 @Component({
@@ -28,8 +29,8 @@ export class MainpageHeaderComponent {
   showProfilePopup: boolean = false;
   showEditProfile: boolean = false;
 
-  name: any;
-  email: any;
+  name: any = '';
+  email: any = '';
   isEmailExist: boolean = false;
   isEmailValid: boolean = true;
   isValidName: boolean = true;
@@ -68,7 +69,8 @@ export class MainpageHeaderComponent {
     private router: Router,
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
-    public usersCollService: UsersCollectionService) {
+    public usersCollService: UsersCollectionService,
+    private bannerService: BannerServiceService) {
     this.name = this.accountService.getLoggedInUser().name;
     this.email = this.accountService.getLoggedInUser().email;
   }
@@ -182,9 +184,9 @@ export class MainpageHeaderComponent {
     this.accountService.clearLoggedInUser();
     const updatedUser = await getDoc(userColRef);
     const userData = updatedUser.data() as User;
-    console.log(userData);
     this.accountService.setLoggedInUser(userData);
     this.toggleEditProfile();
+    this.bannerService.show('Profile update complete', '');
   }
 
   async checkUserEmail() {

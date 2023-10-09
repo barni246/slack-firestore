@@ -60,7 +60,7 @@ export class AccountServiceService {
   }
 
   getLoggedInUser() {
-    return this.loggedInUser || null;
+    return this.loggedInUser || new User();
   }  
 
   clearLoggedInUser() {

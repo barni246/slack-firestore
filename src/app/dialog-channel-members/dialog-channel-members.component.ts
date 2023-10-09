@@ -10,6 +10,7 @@ import { Channel } from 'src/models/channel.class';
 import { Thread } from 'src/models/thread.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { ChatServiceService } from '../chat-service.service';
+import { BannerServiceService } from '../banner-service.service';
 
 @Component({
   selector: 'app-dialog-channel-members',
@@ -33,7 +34,8 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
     public dialogRef: MatDialogRef<DialogChannelMembersComponent>,
     public accountService: AccountServiceService,
     public channelService: ChannelServiceService,
-    private chatService: ChatServiceService) { }
+    private chatService: ChatServiceService,
+    private bannerService: BannerServiceService) { }
 
 
   ngOnInit(): void {
@@ -142,7 +144,7 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
       await updateDoc(channelDocRef, {
         members: arrayRemove(memberID)
       });
-      console.log('User removed');
+      this.bannerService.show('User removed', '');
     } catch (error) {
       console.error('Error removing user:', error);
     }

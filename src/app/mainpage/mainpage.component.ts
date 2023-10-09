@@ -4,6 +4,7 @@ import { ChannelServiceService } from '../channel-service.service';
 import { ViewEncapsulation } from '@angular/core';
 import { Subscription, debounceTime, fromEvent } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
+import { BannerServiceService } from '../banner-service.service';
 
 @Component({
   selector: 'app-mainpage',
@@ -16,18 +17,30 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   @ViewChild('rightSidenav', { static: false }) rightSidenav: MatSidenav;
 
   resizeSubscription: Subscription;
+  bannerSubscription: Subscription;
 
   hoverCodeIcon: boolean = false;
   isLeftSidenavOpen: boolean = true;
   sidenavMode: 'over' | 'side' = 'side';
 
   showChat: boolean = true;
+  isBannerVisible: boolean = false;
+  bannerMsg: string = '';
+  bannerImg: string = '';
 
   constructor(
     public channelService: ChannelServiceService,
     private cdRef: ChangeDetectorRef,
-    private screenService: ScreenServiceService) {
+    private screenService: ScreenServiceService,
+    private bannerService: BannerServiceService) {
     this.updateSidenavMode();
+    this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
+      bannerMessage => {
+        this.isBannerVisible = bannerMessage.isVisible;
+        this.bannerMsg = bannerMessage.message;
+        this.bannerImg = bannerMessage.src || '';
+      }
+    );
   }
 
 
@@ -105,6 +118,9 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     if (this.resizeSubscription) {
       this.resizeSubscription.unsubscribe();
+    }
+    if (this.bannerSubscription) {
+      this.bannerSubscription.unsubscribe();
     }
   }
 }

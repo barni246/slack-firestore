@@ -39,4 +39,7 @@
 
     </mat-sidenav-container>
 
+    <app-success-banner *ngIf="isBannerVisible" [message]="bannerMsg" [src]="bannerImg">
+    </app-success-banner>
+    
 </div>

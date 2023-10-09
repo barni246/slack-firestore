@@ -5,6 +5,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { Channel } from 'src/models/channel.class';
 import { AccountServiceService } from '../account-service.service';
 import { ChannelServiceService } from '../channel-service.service';
+import { BannerServiceService } from '../banner-service.service';
 
 @Component({
   selector: 'app-dialog-add-channel',
@@ -24,15 +25,11 @@ export class DialogAddChannelComponent {
   /** Loading indicator flag. */
   loading: boolean = false;
 
-  /**
-   * @param {MatDialogRef<DialogAddChannelComponent>} dialogRef - Reference to the current dialog.
-   * @param {AccountServiceService} accountService - Service to manage accounts.
-   * @param {ChannelServiceService} channelService - Service to manage channels.
-   */
   constructor(
     public dialogRef: MatDialogRef<DialogAddChannelComponent>,
     public accountService: AccountServiceService,
-    private channelService: ChannelServiceService) { }
+    private channelService: ChannelServiceService,
+    private bannerService: BannerServiceService) { }
 
 
   /**
@@ -52,6 +49,7 @@ export class DialogAddChannelComponent {
 
     this.dialogRef.close();
     this.loading = false;
+    this.bannerService.show('Channel created', '');
   }
 
 

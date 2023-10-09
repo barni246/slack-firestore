@@ -11,6 +11,7 @@ import { ChatServiceService } from '../chat-service.service';
 import { Subscription } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
 import { UsersCollectionService } from '../users-collection.service';
+import { BannerServiceService } from '../banner-service.service';
 
 @Component({
   selector: 'app-mainpage-channels',
@@ -53,7 +54,8 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
     public chatService: ChatServiceService,
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
-    public usersCollService: UsersCollectionService) {
+    public usersCollService: UsersCollectionService,
+    private bannerService: BannerServiceService) {
   }
 
 
@@ -111,12 +113,20 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
    * Fetches all channels that the logged-in user is a part of.
    */
   getAllChannels(): void {
-    this.unsubChannels = onSnapshot(this.channelsCollection, (channel) => {
-      this.allChannels = [];
-      channel.forEach(element => {
-        let channelData = element.data() as Channel;
-        if (channelData.members.includes(this.accountService.getLoggedInUser().id))
+    this.unsubChannels = onSnapshot(this.channelsCollection, (snapshot) => {
+      snapshot.docChanges().forEach(change => {
+        let channelData = change.doc.data() as Channel;
+        if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
           this.allChannels.push(channelData);
+        }
+        if (change.type === 'added') {
+          if (channelData.owner !== this.accountService.getLoggedInUser()?.id) {
+            this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
+          }
+        }
+        if (change.type === 'removed') {
+          this.bannerService.show(`You got kicked from Channel: ${channelData.name}`, '');
+        }
       });
     });
   }
@@ -250,7 +260,6 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
         return messageData.id;
       }
     }
-
     return null;
   }
 

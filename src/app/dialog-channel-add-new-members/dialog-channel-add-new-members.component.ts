@@ -7,6 +7,7 @@ import { Firestore, arrayUnion, collection, doc, getDocs, updateDoc } from '@ang
 import { Channel } from 'src/models/channel.class';
 import { User } from 'src/models/user.class';
 import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-channel-members.component';
+import { BannerServiceService } from '../banner-service.service';
 
 @Component({
   selector: 'app-dialog-channel-add-new-members',
@@ -28,7 +29,8 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
   constructor(
     public dialog: MatDialog,
     public dialogRef: MatDialogRef<DialogChannelAddNewMembersComponent>,
-    public channelService: ChannelServiceService) { }
+    public channelService: ChannelServiceService,
+    private bannerService: BannerServiceService) { }
 
 
   /**
@@ -173,6 +175,7 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     if (this.isValidUser(this.selectedUser)) {
       await this.updateChannelMembers(this.selectedUser.id);
       this.dialogRef.close();
+      this.bannerService.show('User added', '');
       this.openChannelMembers();
     } else {
       console.error("User or User ID is invalid");

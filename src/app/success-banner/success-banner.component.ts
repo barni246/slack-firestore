@@ -1,27 +1,35 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, HostBinding, OnInit, OnDestroy } from '@angular/core';
+import { trigger, transition, style, animate } from '@angular/animations';
 
 @Component({
   selector: 'app-success-banner',
-  template: `
-    <div class="success-banner">
-      <img src="{{ src }}"> 
-      <span>{{ message }}</span>
-    </div>
-  `,
-  styles: [`
-    .success-banner {
-      padding: 50px;
-      background-color: #444DF2;
-      color: white;
-      border-radius: 30px;
-      display: flex;
-      gap: 10px;
-      font-size: 36px;
-      font-weight: 600;
-    }
-  `]
+  templateUrl: './success-banner.component.html',
+  styleUrls: ['./success-banner.component.scss'],
+  animations: [
+    trigger('slideFade', [
+      transition(':enter', [
+        style({ transform: 'translateX(100%)', opacity: 0 }),
+        animate('225ms', style({ transform: 'translateX(0)', opacity: 1 })),
+      ]),
+      transition(':leave', [
+        animate('200ms', style({ opacity: 0 })),
+      ])
+    ])
+  ]
 })
-export class SuccessBannerComponent {
+export class SuccessBannerComponent implements OnInit, OnDestroy {
   @Input() message: string;
   @Input() src: string;
+
+  @HostBinding('@slideFade') animate = true;
+
+  private timeoutId: any;
+
+  ngOnInit(): void {
+    this.timeoutId = setTimeout(() => this.animate = false, 2500);
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.timeoutId);
+  }
 }

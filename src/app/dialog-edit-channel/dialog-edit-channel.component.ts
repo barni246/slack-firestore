@@ -7,6 +7,7 @@ import { NgForm } from '@angular/forms';
 import { User } from 'src/models/user.class';
 import { AccountServiceService } from '../account-service.service';
 import { Channel } from 'src/models/channel.class';
+import { BannerServiceService } from '../banner-service.service';
 
 @Component({
   selector: 'app-dialog-edit-channel',
@@ -48,7 +49,8 @@ export class DialogEditChannelComponent implements OnDestroy {
   constructor(
     public dialogRef: MatDialogRef<DialogEditChannelComponent>,
     private channelService: ChannelServiceService,
-    public accountService: AccountServiceService) {
+    public accountService: AccountServiceService,
+    private bannerService: BannerServiceService) {
     this.unsubChannel = onSnapshot(this.currentChannelRef, (channelSnapshot) => {
       this.channelData = channelSnapshot.data();
       if (this.channelData) {
@@ -125,14 +127,13 @@ export class DialogEditChannelComponent implements OnDestroy {
     let channelData = channel.data() as Channel;
     const loggedInUserId = this.accountService.getLoggedInUser().id;
 
-    if (channelData.members.includes(loggedInUserId)) {
+    if (channelData.owner === loggedInUserId) {
+      await (channelData.members.length === 1
+        ? this.deleteChannel(channelID)
+        : this.changeOwnership(channelDocRef, channelData));
+    } else {
       this.memberLeaveChannel(channelDocRef, loggedInUserId);
-    } else if (channelData.owner === loggedInUserId) {
-      await (channelData.members.length > 0
-        ? this.changeOwnership(channelDocRef, channelData)
-        : this.deleteChannelAfterAdminLeave(channelID));
     }
-
     this.postLeaveChannelActions();
   }
 
@@ -147,7 +148,7 @@ export class DialogEditChannelComponent implements OnDestroy {
       await updateDoc(channelDocRef, {
         members: arrayRemove(loggedInUserId)
       });
-      console.log('User left the channel successfully.');
+      this.bannerService.show('Channel left', '');
     } catch (error) {
       console.error('Error leaving channel:', error);
     }
@@ -160,30 +161,17 @@ export class DialogEditChannelComponent implements OnDestroy {
    * @param {Channel} channelData - The current data of the channel.
    */
   async changeOwnership(channelDocRef: any, channelData: Channel): Promise<void> {
-    const newOwnerIndex = Math.floor(Math.random() * channelData.members.length);
-    const newOwnerId = channelData.members[newOwnerIndex];
+    const membersWithoutOwner = channelData.members.filter(memberId => memberId !== channelData.owner);
+    const newOwnerIndex = Math.floor(Math.random() * membersWithoutOwner.length);
+    const newOwnerId = membersWithoutOwner[newOwnerIndex];
     try {
       await updateDoc(channelDocRef, {
         owner: newOwnerId,
-        members: arrayRemove(newOwnerId)
+        members: membersWithoutOwner
       });
-      console.log('Ownership transferred and user left the channel successfully.');
+      this.bannerService.show('Channel left, ownership passed', '');
     } catch (error) {
       console.error('Error transferring ownership and leaving channel:', error);
-    }
-  }
-
-
-  /**
-   * Deletes the channel after the admin leaves it.
-   * @param {string} channelID - The ID of the channel to delete.
-   */
-  async deleteChannelAfterAdminLeave(channelID: string): Promise<void> {
-    try {
-      await this.deleteChannel(channelID);
-      console.log('Channel deleted successfully.');
-    } catch (error) {
-      console.error('Error deleting channel:', error);
     }
   }
 
@@ -215,6 +203,7 @@ export class DialogEditChannelComponent implements OnDestroy {
     await deleteDoc(channelDocRef);
     this.channelService.noCurrentChannel = true;
     this.dialogRef.close();
+    this.bannerService.show('Channel deleted', '');
   }
 
 
