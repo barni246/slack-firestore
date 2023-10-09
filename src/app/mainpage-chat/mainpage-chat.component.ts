@@ -17,6 +17,7 @@ import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-m
 import { Channel } from 'src/models/channel.class';
 import { UsersCollectionService } from '../users-collection.service';
 import { getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
+import { deleteObject } from '@angular/fire/storage';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -38,6 +39,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   loadedMessageContent: string;
   uploadedFileUrls = [];
   dateiName = '';
+  uploadedFileName = '';
+  showTrashMap: { [id: string]: boolean } = {};
 
   userCollection = collection(this.firestore, 'users');
   channelCollection = collection(this.firestore, 'channels');
@@ -402,8 +405,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   checkUserAktivity(user) {
     const localStorageKey = 'userActivity';
     const userActivityData = localStorage.getItem(localStorageKey);
-        if (userActivityData) {
-      const localStorageEmail = JSON.parse(userActivityData).email; 
+    if (userActivityData) {
+      const localStorageEmail = JSON.parse(userActivityData).email;
       if (user.email === localStorageEmail) {
         const userDocRef = doc(collection(this.firestore, 'users'), user.id);
         updateDoc(userDocRef, { isActive: true });
@@ -411,7 +414,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       }
     }
   }
-  
+
 
 
   setStatusActive(user) {
@@ -446,6 +449,53 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
     }
   }
+
+
+  splitUrltoFileName(url) {
+    const urlParts = url.split('/');
+    const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+    const fileName = fileNameWithQueryParams.split('?')[0];
+    this.uploadedFileName = fileName;
+  }
+  
+
+  openTrash(id: string, url, thread) {
+    if (thread.ownerEmail === this.accountService.getLoggedInUser().email) {
+      this.splitUrltoFileName(url);
+      this.showTrashMap[id] = !this.showTrashMap[id];
+    }
+
+  }
+
+
+
+  // async deleteImage(fileName: string, thread) {
+  //   const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+  //   const threadDocRef = doc(channelDocRef, 'threads', thread.ownerID);
+  //   await updateDoc(doc(channelDocRef, ), { uploadedFile: '' });
+  //   try {
+  //     const fileRef = ref(this.storage, fileName);
+  //     await deleteObject(fileRef);
+  //     console.log(`Die Datei ${fileName} wurde erfolgreich gelöscht.`);
+  //   } catch (error) {
+  //     console.error(`Fehler beim Löschen der Datei ${fileName}:`, error);
+  //   }
+  // }
+
+  async deleteImage(thread) {
+    try {
+      const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+      const threadDocRef = doc(channelDocRef, 'threads', thread.id);
+      await updateDoc(threadDocRef, { uploadedFile: '' });
+      const fileRef = ref(this.storage, this.uploadedFileName);
+      await deleteObject(fileRef);
+      console.log('itt megy meg!!!');
+      console.log(`Die Datei ${this.uploadedFileName} wurde erfolgreich gelöscht.`);
+    } catch (error) {
+      console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
+    }
+  }
+
 
 
   /**
