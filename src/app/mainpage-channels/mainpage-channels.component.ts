@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
-import { Firestore, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Firestore, QueryDocumentSnapshot, Unsubscribe, addDoc, collection, doc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { ChannelServiceService } from '../channel-service.service';
 import { DirectMessage } from 'src/models/direct-message.class';
 import { User } from 'src/models/user.class';
@@ -112,91 +112,73 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   /**
    * Fetches all channels that the logged-in user is a part of.
    */
-  // getAllChannels(): void {
-  //   this.unsubChannels = onSnapshot(this.channelsCollection, (snapshot) => {
-  //     this.allChannels = [];
-  //     snapshot.docChanges().forEach(change => {
-  //       let channelData = change.doc.data() as Channel;
-
-  //       if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
-  //         this.allChannels.push(channelData);
-  //       }
-  //     });
-  //     // Handle individual changes
-  //     snapshot.docChanges().forEach(change => {
-  //       let channelData = change.doc.data() as Channel;
-
-  //       if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
-  //         if (change.type === 'added' && channelData.owner !== this.accountService.getLoggedInUser().id) {
-  //           this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
-  //         }
-
-  //         if (change.type === 'removed' && channelData.owner !== this.accountService.getLoggedInUser().id) {
-  //           this.bannerService.show(`You got kicked from Channel: ${channelData.name}`, '');
-  //         }
-  //       }
-  //     });
-  //   });
-  // }
-  // getAllChannels(): void {
-  //   this.unsubChannels = onSnapshot(this.channelsCollection, (snapshot) => {
-  //     snapshot.docChanges().forEach(change => {
-  //       let channelData = change.doc.data() as Channel;
-  
-  //       if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
-  //         if (change.type === 'added') {
-  //           this.allChannels.push(channelData);
-  //         }
-  //         else if (change.type === 'modified') {
-  //           const index = this.allChannels.findIndex(channel => channel.id === channelData.id);
-  //           if (index !== -1) {
-  //             this.allChannels[index] = channelData;
-  //           } else {
-  //             this.allChannels.push(channelData);
-  //             this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
-  //           }
-  //         }
-  //       }
-  //       else if (change.type === 'modified') {
-  //         const index = this.allChannels.findIndex(channel => channel.id === channelData.id);
-  //         if (index !== -1) {
-  //           this.allChannels.splice(index, 1);
-  //           this.bannerService.show(`You got removed from Channel: ${channelData.name}`, '');
-  //         }
-  //       }
-  //     });
-  //   });
-  // }
-  
   getAllChannels(): void {
     this.unsubChannels = onSnapshot(this.channelsCollection, (snapshot) => {
-      // Zuerst alle Channels, die der User beteiligt ist, erfassen
-      const newAllChannels = [];
-      snapshot.forEach(doc => {
-        let channelData = doc.data() as Channel;
-        if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
-          newAllChannels.push(channelData);
-        }
-      });
-      // Nun die Änderungen überprüfen und Benachrichtigungen senden
-      snapshot.docChanges().forEach(change => {
-        let channelData = change.doc.data() as Channel;
-        if (change.type === 'modified') {
-          const wasInChannel = this.allChannels.some(channel => channel.id === channelData.id);
-          const isInChannel = channelData.members.includes(this.accountService.getLoggedInUser().id);
-          
-          if (isInChannel && !wasInChannel) {
-            this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
-          } else if (!isInChannel && wasInChannel) {
-            this.bannerService.show(`You got removed from Channel: ${channelData.name}`, '');
-          }
-        }
-      });
-      // Abschließend, allChannels auf den neuen Zustand setzen
+      const newAllChannels = this.getChannelsFromSnapshot(snapshot);
+      this.listenForChannelModification(snapshot);
       this.allChannels = newAllChannels;
     });
   }
-  
+
+
+  /**
+   * Loops through the snapshot and returns a list of all channels where the user is a member.
+   * @param {any} snapshot - The snapshot of the data.
+   */
+  getChannelsFromSnapshot(snapshot: any): Channel[] {
+    const newAllChannels = [];
+    snapshot.forEach((doc: QueryDocumentSnapshot) => {
+      const channelData = doc.data() as Channel;
+      if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
+        newAllChannels.push(channelData);
+      }
+    });
+    return newAllChannels;
+  }
+
+
+  /**
+   * Monitors channel changes and sends notifications or performs actions when certain changes are detected.
+   * @param {any} snapshot - The snapshot of the data.
+   * @param {Channel[]} newAllChannels - The array of new channels.
+   */
+  listenForChannelModification(snapshot: any): void {
+    snapshot.docChanges().forEach(change => {
+      const channelData = change.doc.data() as Channel;
+      if (change.type === 'modified') {
+        this.handleChannelModification(channelData);
+      }
+    });
+  }
+
+
+  /**
+   * Handles modifications in channel information and sends notifications.
+   * @param {Channel} channelData - The data of the modified channel.
+   */
+  handleChannelModification(channelData: Channel): void {
+    const wasInChannel = this.allChannels.some(channel => channel.id === channelData.id);
+    const isInChannel = channelData.members.includes(this.accountService.getLoggedInUser().id);
+
+    if (isInChannel && !wasInChannel) {
+      this.bannerService.show(`Added to Channel: ${channelData.name}`, '');
+    } else if (!isInChannel && wasInChannel) {
+      this.bannerService.show(`Removed from Channel: ${channelData.name}`, '');
+      this.handleRemovedFromChannel();
+    }
+  }
+
+
+  /**
+   * Performs actions when the user is removed from a channel.
+   */
+  handleRemovedFromChannel(): void {
+    this.channelService.inDirectMessage = false;
+    setTimeout(() => {
+      this.channelService.noCurrentChannel = true;
+    });
+  }
+
 
   /**
    * Fetches all users except the logged-in user.
