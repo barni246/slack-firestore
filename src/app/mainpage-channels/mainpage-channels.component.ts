@@ -138,37 +138,65 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   //     });
   //   });
   // }
+  // getAllChannels(): void {
+  //   this.unsubChannels = onSnapshot(this.channelsCollection, (snapshot) => {
+  //     snapshot.docChanges().forEach(change => {
+  //       let channelData = change.doc.data() as Channel;
+  
+  //       if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
+  //         if (change.type === 'added') {
+  //           this.allChannels.push(channelData);
+  //         }
+  //         else if (change.type === 'modified') {
+  //           const index = this.allChannels.findIndex(channel => channel.id === channelData.id);
+  //           if (index !== -1) {
+  //             this.allChannels[index] = channelData;
+  //           } else {
+  //             this.allChannels.push(channelData);
+  //             this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
+  //           }
+  //         }
+  //       }
+  //       else if (change.type === 'modified') {
+  //         const index = this.allChannels.findIndex(channel => channel.id === channelData.id);
+  //         if (index !== -1) {
+  //           this.allChannels.splice(index, 1);
+  //           this.bannerService.show(`You got removed from Channel: ${channelData.name}`, '');
+  //         }
+  //       }
+  //     });
+  //   });
+  // }
+  
   getAllChannels(): void {
     this.unsubChannels = onSnapshot(this.channelsCollection, (snapshot) => {
+      // Zuerst alle Channels, die der User beteiligt ist, erfassen
+      const newAllChannels = [];
+      snapshot.forEach(doc => {
+        let channelData = doc.data() as Channel;
+        if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
+          newAllChannels.push(channelData);
+        }
+      });
+      // Nun die Änderungen überprüfen und Benachrichtigungen senden
       snapshot.docChanges().forEach(change => {
         let channelData = change.doc.data() as Channel;
-  
-        if (channelData.members.includes(this.accountService.getLoggedInUser().id)) {
-          if (change.type === 'added') {
-            this.allChannels.push(channelData);
-          }
-          else if (change.type === 'modified') {
-            const index = this.allChannels.findIndex(channel => channel.id === channelData.id);
-            if (index !== -1) {
-              this.allChannels[index] = channelData;
-            } else {
-              this.allChannels.push(channelData);
-              this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
-            }
-          }
-        }
-        else if (change.type === 'modified') {
-          const index = this.allChannels.findIndex(channel => channel.id === channelData.id);
-          if (index !== -1) {
-            this.allChannels.splice(index, 1);
+        if (change.type === 'modified') {
+          const wasInChannel = this.allChannels.some(channel => channel.id === channelData.id);
+          const isInChannel = channelData.members.includes(this.accountService.getLoggedInUser().id);
+          
+          if (isInChannel && !wasInChannel) {
+            this.bannerService.show(`You got added to Channel: ${channelData.name}`, '');
+          } else if (!isInChannel && wasInChannel) {
             this.bannerService.show(`You got removed from Channel: ${channelData.name}`, '');
           }
         }
       });
+      // Abschließend, allChannels auf den neuen Zustand setzen
+      this.allChannels = newAllChannels;
     });
   }
   
-
 
   /**
    * Fetches all users except the logged-in user.
