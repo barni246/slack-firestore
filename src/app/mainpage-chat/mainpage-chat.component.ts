@@ -434,7 +434,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  async uploadImage(event: any) {
+  async uploadedImage(event: any) {
     try {
       const file = event.target.files[0];
       const filePath = `${file.name}`;
@@ -451,6 +451,18 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
+  async deletePreviewImage(fileName) {
+    try {
+      const fileRef = ref(this.storage, fileName);
+      await deleteObject(fileRef);
+      this.uploadedFileUrls = [];
+      this.dateiName = '';
+    } catch (error) {
+      console.error(`Fehler beim Löschen der Datei ${fileName}:`, error);
+    }
+  }
+  
+ 
   splitUrltoFileName(url) {
     const urlParts = url.split('/');
     const fileNameWithQueryParams = urlParts[urlParts.length - 1];
@@ -468,20 +480,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-
-  // async deleteImage(fileName: string, thread) {
-  //   const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
-  //   const threadDocRef = doc(channelDocRef, 'threads', thread.ownerID);
-  //   await updateDoc(doc(channelDocRef, ), { uploadedFile: '' });
-  //   try {
-  //     const fileRef = ref(this.storage, fileName);
-  //     await deleteObject(fileRef);
-  //     console.log(`Die Datei ${fileName} wurde erfolgreich gelöscht.`);
-  //   } catch (error) {
-  //     console.error(`Fehler beim Löschen der Datei ${fileName}:`, error);
-  //   }
-  // }
-
   async deleteImage(thread) {
     try {
       const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
@@ -489,8 +487,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       await updateDoc(threadDocRef, { uploadedFile: '' });
       const fileRef = ref(this.storage, this.uploadedFileName);
       await deleteObject(fileRef);
-      console.log('itt megy meg!!!');
-      console.log(`Die Datei ${this.uploadedFileName} wurde erfolgreich gelöscht.`);
     } catch (error) {
       console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
     }

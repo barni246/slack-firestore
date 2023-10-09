@@ -221,15 +221,15 @@
         <div class="d-flex ai-center">
 
             <div class="file-input-container">
-                <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input">
+                <input type="file" (change)="uploadedImage($event)" id="fileInput" class="custom-file-input">
                 <label for="fileInput">
-                    <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                    <span [class.d-none]="uploadedFileUrls.length > 0" class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
                     </span>
                 </label>
             </div>
 
-            <div class="message-hover-icon" class="icon-divider-line"></div>
+            <div [class.d-none]="uploadedFileUrls.length > 0" class="message-hover-icon" class="icon-divider-line"></div>
 
             <span (click)="openDialogEmojis($event)"
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
@@ -238,10 +238,17 @@
 
         </div>
 
-        <div class="preview-container-wrapper">
+        <div *ngIf="uploadedFileUrls.length > 0" class="preview-container-wrapper">
             <div class="preview-container">
-                <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
+                <div class="image-container">
+                    <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
+                    <span (click)="deletePreviewImage(uploadedFileUrls)" class="material-symbols-outlined">
+                        delete_forever
+                    </span>
+                </div>
                 {{dateiName}}
+
+
             </div>
         </div>
 
