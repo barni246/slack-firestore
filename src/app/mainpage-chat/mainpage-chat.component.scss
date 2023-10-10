@@ -292,11 +292,14 @@
 
 
 .file-input-container {
-    margin-bottom: 18px;
+    // margin-bottom: 18px;
+    position: relative;
+    display: inline-block;
 
     .custom-file-input {
-        width: 30px;
-        opacity: 0;
+        display: none;
+        // width: 30px;
+        // opacity: 0;
     }
 }
 
@@ -310,6 +313,9 @@
 .preview-container-wrapper {
 
     .preview-container {
+        position: absolute;
+        left: 100px;
+        bottom: 5px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -330,12 +336,15 @@
     align-items: center;
     gap: 8px;
     font-size: 10px;
+
     span:first-child {
         cursor: pointer;
+
         &:hover {
             color: #797EF3;
         }
     }
+
     span:last-child {
         margin-top: 10px;
     }

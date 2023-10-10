@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { DialogAddChannelComponent } from '../dialog-add-channel/dialog-add-channel.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
 import { UsersCollectionService } from '../users-collection.service';
 import { BannerServiceService } from '../banner-service.service';
+import { SearchServiceService } from '../search-service.service';
 
 @Component({
   selector: 'app-mainpage-channels',
@@ -38,7 +39,7 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   allChannels = [];
   allUsers = [];
 
-  search: any;
+  @ViewChild('searchFieldContainer') searchFieldContainerMobile: ElementRef;
   currentSelectedUser_ID: string;
 
   isDropdownOpenChannel: boolean = true;
@@ -55,7 +56,8 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
     public usersCollService: UsersCollectionService,
-    private bannerService: BannerServiceService) {
+    private bannerService: BannerServiceService,
+    public searchService: SearchServiceService) {
   }
 
 
@@ -66,6 +68,7 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
    * - Check for any changes in direct messages or channels.
    */
   ngOnInit(): void {
+    this.searchFieldContainerMobile = new ElementRef(null);
     this.getAllChannels();
     this.getAllUsers();
     this.statusCheck();
@@ -191,7 +194,35 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
         if (!(userData.id === this.accountService.getLoggedInUser().id))
           this.allUsers.push(element.data());
       });
+      this.allUsers.sort((a, b) => {
+        return this.compareUsers(a, b);
+      });
     });
+  }
+
+
+  /**
+   * Sorts the users compared by status.
+   */
+  compareUsers(a: User, b: User): number {
+    if (a.isActive && a.loggedIn) {
+      if (!b.isActive || !b.loggedIn) return -1;
+    } else if (b.isActive && b.loggedIn) {
+      return 1;
+    }
+
+    if (a.isActive && !a.loggedIn) {
+      if (b.loggedIn || (!b.isActive && !b.loggedIn)) return -1;
+    } else if (b.isActive && !b.loggedIn) {
+      return 1;
+    }
+
+    if (!a.isActive && a.loggedIn) {
+      if (!b.isActive && !b.loggedIn) return -1;
+    } else if (!b.isActive && b.loggedIn) {
+      return 1;
+    }
+    return 0;
   }
 
 
@@ -347,6 +378,23 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
         this.colorGray = !user.loggedIn && !user.isActive;
       }
     });
+  }
+
+
+  /**
+   * If the click occurs outside of the
+   * searchFieldContainer element, it clears the search 
+   * input field and triggers the generalSearch function.
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.screenService.tabletMode) {
+      if (this.searchFieldContainerMobile.nativeElement &&
+        !this.searchFieldContainerMobile.nativeElement.contains(event.target as Node)) {
+        this.searchService.search = '';
+        this.searchService.generalSearch();
+      }
+    }
   }
 
 

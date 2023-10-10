@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { UsersCollectionService } from '../users-collection.service';
 import { NgForm } from '@angular/forms';
 import { BannerServiceService } from '../banner-service.service';
+import { SearchServiceService } from '../search-service.service';
 
 
 @Component({
@@ -24,6 +25,10 @@ export class MainpageHeaderComponent {
   @Output() openLeftSidenav = new EventEmitter<void>();
   @Output() closeLeftSidenav = new EventEmitter<void>();
   @Output() closeRightSidenav = new EventEmitter<void>();
+
+  firestore: Firestore = inject(Firestore);
+  userCollection = collection(this.firestore, 'users');
+  channelCollection = collection(this.firestore, 'channels');
 
   showLogoutPopup: boolean = false;
   showProfilePopup: boolean = false;
@@ -40,37 +45,38 @@ export class MainpageHeaderComponent {
   isSidenavOpen: boolean = true;
   user: User;
   isUserEmail: boolean;
-  search: string = '';
   userList: any[] = [];
   channelList: any[] = [];
-  list: any = [];
   status: string;
+
+  search: string = '';
   searchValue: string;
   searchResultsName: any = [];
   searchResultsEmail: any = [];
   searchResultsChannel: any = [];
   searchResultsThreads: any = [];
+  resultList: any = [];
+
   isTyping: boolean = false;
 
   colorBlue = false;
   colorGreen = false;
   colorGray = false;
 
-  //userDataJson:any = [];
-  userDataJson: User | null = null;
+  // userDataJson: User | null = null;
 
   @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
   constructor(
     public accountService: AccountServiceService,
     private channelService: ChannelServiceService,
-    private firestore: Firestore,
     private chatService: ChatServiceService,
     private router: Router,
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
     public usersCollService: UsersCollectionService,
-    private bannerService: BannerServiceService) {
+    private bannerService: BannerServiceService,
+    public searchService: SearchServiceService) {
     this.name = this.accountService.getLoggedInUser().name;
     this.email = this.accountService.getLoggedInUser().email;
   }
@@ -99,7 +105,6 @@ export class MainpageHeaderComponent {
       }
     });
   }
-
 
 
   /**
@@ -189,6 +194,7 @@ export class MainpageHeaderComponent {
     this.bannerService.show('Profile update complete', '');
   }
 
+
   async checkUserEmail() {
     if (this.email === '' || !this.emailPattern.test(this.email)) {
       this.isEmailValid = false;
@@ -220,6 +226,7 @@ export class MainpageHeaderComponent {
     }
   }
 
+
   /**
    * Logs out the current user and updates the user's status in the database.
    * @returns {Promise<void>} A promise indicating the completion of the logout operation.
@@ -240,60 +247,60 @@ export class MainpageHeaderComponent {
   async generalSearch() {
     this.isTyping = this.search !== '';
     this.clearSearchResults();
-    this.list = [];
     this.searchValue = this.search?.toLowerCase();
-    await this.fetchUserDataAndChannelData();
-    await this.fetchThreadsData();
+
+    // await this.fetchUserData();
+    // await this.fetchChannelData();
+    // await this.fetchThreadsData();
+    await this.fetchData<User>('users', 'user');
+    await this.fetchData<Channel>('channels', 'channel');
+    await this.fetchData<Thread>('threads', 'thread');
+
     if (this.searchValue) {
       this.updateSearchResults();
       //this.fetchThreadsFromChannelsCollection();
     }
-
   }
-
-
-  async fetchUserDataAndChannelData() {
-    await this.fetchUserData();
-    await this.fetchChannelData();
-
-  }
-
-
-  async fetchUserData() {
-    const collRefUsers = collection(this.firestore, "users");
-    const querySnapshotUsers = await getDocs(collRefUsers);
-    querySnapshotUsers.forEach((queryDocSnapshotUsers) => {
-      const userData = queryDocSnapshotUsers.data() as User;
-      this.list.push({ type: "user", data: userData });
+  
+  async fetchData<T>(col: string, type: string) {
+    const collRef = collection(this.firestore, col);
+    const querySnapshot = await getDocs(collRef);
+    querySnapshot.forEach((queryDocSnapshot) => {
+      const data = queryDocSnapshot.data() as T;
+      this.resultList.push({ type: type, data: data });
     });
   }
-
-
-  async fetchChannelData() {
-    const collRefChannels = collection(this.firestore, "channels");
-    const querySnapshotChannels = await getDocs(collRefChannels);
-    querySnapshotChannels.forEach((queryDocSnapshotChannels) => {
-      const channelData = queryDocSnapshotChannels.data() as Channel;
-      this.list.push({ type: "channel", data: channelData });
-    });
-  }
-
-
-  async fetchThreadsData() {
-    const collRefThreads = collection(this.firestore, "threads");
-    const querySnapshotThreads = await getDocs(collRefThreads);
-    querySnapshotThreads.forEach((queryDocSnapshotThreads) => {
-      const threadData = queryDocSnapshotThreads.data() as Thread;
-      this.list.push({ type: "thread", data: threadData });
-    });
-  }
-
+  // async fetchUserData() {
+  //   const collRefUsers = collection(this.firestore, "users");
+  //   const querySnapshotUsers = await getDocs(collRefUsers);
+  //   querySnapshotUsers.forEach((queryDocSnapshotUsers) => {
+  //     const userData = queryDocSnapshotUsers.data() as User;
+  //     this.resultList.push({ type: "user", data: userData });
+  //   });
+  // }
+  // async fetchChannelData() {
+  //   const collRefChannels = collection(this.firestore, "channels");
+  //   const querySnapshotChannels = await getDocs(collRefChannels);
+  //   querySnapshotChannels.forEach((queryDocSnapshotChannels) => {
+  //     const channelData = queryDocSnapshotChannels.data() as Channel;
+  //     this.resultList.push({ type: "channel", data: channelData });
+  //   });
+  // }
+  // async fetchThreadsData() {
+  //   const collRefThreads = collection(this.firestore, "threads");
+  //   const querySnapshotThreads = await getDocs(collRefThreads);
+  //   querySnapshotThreads.forEach((queryDocSnapshotThreads) => {
+  //     const threadData = queryDocSnapshotThreads.data() as Thread;
+  //     this.resultList.push({ type: "thread", data: threadData });
+  //   });
+  // }
 
   clearSearchResults() {
     this.searchResultsName = [];
     this.searchResultsEmail = [];
     this.searchResultsChannel = [];
     this.searchResultsThreads = [];
+    this.resultList = [];
   }
 
 
@@ -305,20 +312,17 @@ export class MainpageHeaderComponent {
   }
 
 
-  filterByThreads() {
-
-    return this.list
-      .filter(item => item.type === "thread")
-      .filter(item => {
-        const threadContent = item.data.content.toLowerCase();
-        return threadContent.includes(this.searchValue);
-      });
-  }
-
-
+  // filterByThreads() {
+  //   return this.resultList
+  //     .filter(item => item.type === "thread")
+  //     .filter(item => {
+  //       const threadContent = item.data.content.toLowerCase();
+  //       return threadContent.includes(this.searchValue);
+  //     });
+  // }
 
   filterByName() {
-    return this.list
+    return this.resultList
       .filter(item => item.type === "user")
       .filter(item => {
         const userName = item.data.name.toLowerCase();
@@ -336,15 +340,12 @@ export class MainpageHeaderComponent {
             return true;
           }
         }
-
         return false;
       });
   }
 
-
-
   filterByEmail() {
-    return this.list
+    return this.resultList
       .filter(item => item.type === "user")
       .filter(item => {
         const userEmail = item.data.email.toLowerCase();
@@ -359,7 +360,7 @@ export class MainpageHeaderComponent {
 
 
   filterByChannel() {
-    return this.list
+    return this.resultList
       .filter(item => item.type === "channel")
       .filter(item => {
         const channel = item.data.name.toLowerCase();
@@ -377,32 +378,38 @@ export class MainpageHeaderComponent {
 
 
   async fetchThreadsFromChannelsCollection() {
-    const collRefChannels = collection(this.firestore, "channels");
-    const querySnapshotChannels = await getDocs(collRefChannels);
+    const querySnapshotChannels = await getDocs(this.channelCollection);
 
-    for (const queryDocSnapshotChannels of querySnapshotChannels.docs) {
-      const channelData = queryDocSnapshotChannels.data() as Channel;
-      const channelId = queryDocSnapshotChannels.id;
+    for (const queryDocSnapshotChannel of querySnapshotChannels.docs) {
+      // const channelData = queryDocSnapshotChannels.data() as Channel;
+      const channelId = queryDocSnapshotChannel.id;
 
-      const collRefThreads = collection(collRefChannels, channelId, "threads");
+      const collRefThreads = collection(this.channelCollection, channelId, "threads");
       const querySnapshotThreads = await getDocs(collRefThreads);
 
-      for (const queryDocSnapshotThreads of querySnapshotThreads.docs) {
-        const threadData = queryDocSnapshotThreads.data() as Thread;
+      for (const queryDocSnapshotThread of querySnapshotThreads.docs) {
+        const threadData = queryDocSnapshotThread.data() as Thread;
         const threadContent = threadData.content.toLowerCase();
-        const threadId = queryDocSnapshotThreads.id;
+
+        // const threadId = queryDocSnapshotThreads.id;
+        // if (threadContent.includes(this.searchValue.toLowerCase())) {
+        //   this.searchResultsThreads.push({
+        //     channelId: channelId,
+        //     // channelName: channelData.name,
+        //     // channelDescription: channelData.description,
+        //     // channelOwner: channelData.owner,
+        //     // channelDate: channelData.date,
+        //     // channelMembers: channelData.members,
+        //     threadId: threadId,
+        //     // threadName: threadData.ownerName,
+        //     threadContent: threadContent,
+        //   });
+        // }
         if (threadContent.includes(this.searchValue.toLowerCase())) {
-          this.searchResultsThreads.push({
-            channelId: channelId,
-            channelName: channelData.name,
-            channelDescription: channelData.description,
-            channelOwner: channelData.owner,
-            channelDate: channelData.date,
-            channelMembers: channelData.members,
-            threadId: threadId,
-            threadName: threadData.ownerName,
-            threadContent: threadContent,
-          });
+          // Füge channelId zu threadData hinzu
+          threadData['channelId'] = channelId;
+          // Füge threadData dem Array searchResultsThreads hinzu
+          this.searchResultsThreads.push(threadData);
         }
       }
     }
@@ -432,40 +439,43 @@ export class MainpageHeaderComponent {
   async onClickOpenChannelAreaAndThread(currentThread: any) {
     const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
     if (selectedThread) {
-      const channelObject = this.createChannelObject(selectedThread);
+      const channelDocument = doc(this.channelCollection, selectedThread['channelId']);
+      const channelDocRef = await getDoc(channelDocument);
+      const channel = channelDocRef.data() as Channel;
+      this.channelService.newChannel.next(channel);   /// neue variante
+
+      // const channelObject = this.createChannelObject(selectedThread);
       // this.accountService.triggerOpenChannelArea(channelObject);
 
-      this.channelService.newChannel.next(channelObject);    /// neue variante
-      
       setTimeout(() => {
-        const threadContentElement = document.getElementById(selectedThread.threadId);
+        const threadContentElement = document.getElementById(selectedThread.id);
         this.scrollToElement(threadContentElement);
       }, 300);
     }
-    this.usersCollService.userData$.subscribe((data) => {
-      if (data.length > 0) {
-        this.userDataJson = data[0]; // Das erste Benutzerobjekt im Array
-        console.log('this.userDataJson', this.userDataJson);
-      } else {
-        this.userDataJson = null;
-      }
-    });
-    console.log('this.userDataJson vege', this.userDataJson);
+    // this.usersCollService.userData$.subscribe((data) => {
+    //   if (data.length > 0) {
+    //     this.userDataJson = data[0]; // Das erste Benutzerobjekt im Array
+    //     console.log('this.userDataJson', this.userDataJson);
+    //   } else {
+    //     this.userDataJson = null;
+    //   }
+    // });
+    // console.log('this.userDataJson vege', this.userDataJson);
     this.search = '';
     this.generalSearch();
   }
 
 
-  createChannelObject(thread: any): Channel {
-    const channelObject = new Channel();
-    channelObject.id = thread.channelId;
-    channelObject.name = thread.channelName;
-    channelObject.description = thread.channelDescription;
-    channelObject.owner = thread.channelOwner;
-    channelObject.date = thread.channelDate;
-    channelObject.members = [];
-    return channelObject;
-  }
+  // createChannelObject(thread: any): Channel {
+  //   const channelObject = new Channel();
+  //   channelObject.id = thread.channelId;
+  //   channelObject.name = thread.channelName;
+  //   channelObject.description = thread.channelDescription;
+  //   channelObject.owner = thread.channelOwner;
+  //   channelObject.date = thread.channelDate;
+  //   channelObject.members = [];
+  //   return channelObject;
+  // }
 
 
   scrollToElement(element: HTMLElement | null) {
@@ -485,7 +495,6 @@ export class MainpageHeaderComponent {
   }
 
 
-
   /**
    * If the click occurs outside of the
    * searchFieldContainer element, it clears the search 
@@ -496,8 +505,8 @@ export class MainpageHeaderComponent {
     if (!this.screenService.tabletMode) {
       if (this.searchFieldContainer.nativeElement &&
         !this.searchFieldContainer.nativeElement.contains(event.target as Node)) {
-        this.search = '';
-        this.generalSearch();
+        this.searchService.search = '';
+        this.searchService.generalSearch();
       }
     }
   }
@@ -519,6 +528,10 @@ export class MainpageHeaderComponent {
     this.accountService.isIntro = false;
   }
 
+
+  /**
+   * Defines the status the user currently has.
+   */
   getStatusUser() {
     if (this.colorGreen) {
       this.status = 'Online';
@@ -529,11 +542,19 @@ export class MainpageHeaderComponent {
     }
   }
 
+
+  /**
+   * Checks if the login was a google login.
+   */
   isGoogleEmail(): boolean {
     const email = this.accountService.getLoggedInUser().email;
     return email.includes('gmail') || email.includes('googlemail');
   }
 
+
+  /**
+   * Checks if the login was a guest login.
+   */
   isGuest(): boolean {
     const name = this.accountService.getLoggedInUser().name;
     return name === 'Guest';

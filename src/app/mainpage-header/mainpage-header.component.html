@@ -1,113 +1,60 @@
-<div class="main-page-header d-flex ai-center j-between">
-    <div class="logo-container ">
+<div class="main-page-header d-flex ai-center j-between p-relative">
+    <div class="logo-container flex-center">
         <img class="pointer" src="assets/img/logo/logo_&_name.png" (click)="closeAllChats()">
     </div>
 
-
     <div *ngIf="!screenService.tabletMode" class="search-main-container">
-        <div class="search-wrapper">
+        <div class="p-relative">
             <div class="search-container pointer">
-                <div class="search-field d-flex ai-center" [class.search-open]="isTyping" #searchFieldContainer>
-                    <input [(ngModel)]="search" name="search-field" (ngModelChange)="generalSearch()"
+                <div class="search-field d-flex ai-center" [class.search-open]="searchService.isTyping" #searchFieldContainer>
+                    <input [(ngModel)]="searchService.search" name="search-field" (ngModelChange)="searchService.generalSearch()"
                         placeholder="Code learning durchsuchen" autocomplete="off">
                     <img src="assets/img/icons/loupe.png">
 
                     <div class="result-container">
-                        <div class="result-search pointer">
-                            <div (click)="onClickDirectMessage(user.data)" class="item"
-                                *ngFor="let user of searchResultsName; let i = index">
-                                <div class="item-content">
-                                    <span class="material-symbols-outlined">person</span>
+                        <div class="result-search d-flex f-column j-start p-absolute pointer" [class.cancel-border]="!searchService.isTyping">
+                            <div (click)="searchService.openDirectMessage(user.data)" class="item d-flex ai-center"
+                                *ngFor="let user of searchService.searchResultsName; let i = index">
+                                <div class="item-content d-flex ai-center">
+                                    <span class="material-symbols-outlined result-icon">person</span>
                                     {{ user.data.name }}
                                 </div>
-                                <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
-                                    [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
-                                    [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
+                                <div class="status-container-search">
+                                    <div [class.dot-online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchService.searchResultsName.length > 0"
+                                        [class.dot-offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchService.searchResultsName.length > 0"
+                                        [class.dot-active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
+                                    </div>
                                 </div>
                             </div>
-                            <!-- <div (click)="onClickDirectMessage(user.data,i)" class="item"
-                                *ngFor="let user of searchResultsEmail; let i = index">{{ user.data.email }}</div> -->
-                            <div (click)="openDialogProfileDmHeader(user.data)" class="item"
-                                *ngFor="let user of searchResultsEmail; let i = index">
-                                <div class="item-content">
-                                    <span class="material-symbols-outlined"> alternate_email</span>
+                            <div (click)="searchService.extractUserInformation(user.data)" class="item d-flex ai-center"
+                                *ngFor="let user of searchService.searchResultsEmail; let i = index">
+                                <div class="item-content d-flex ai-center">
+                                    <span class="material-symbols-outlined result-icon">alternate_email</span>
                                     {{ user.data.email }}
                                 </div>
                             </div>
-                            <div (click)="onClickOpenChannelArea(channel.data)" class="item"
-                                *ngFor="let channel of searchResultsChannel">
+                            <div (click)="searchService.openChannelArea(channel.data)" class="item d-flex ai-center"
+                                *ngFor="let channel of searchService.searchResultsChannel">
 
-                                <div class="item-content">
-                                    <span class="material-symbols-outlined">tag</span>
+                                <div class="item-content d-flex ai-center">
+                                    <span class="material-symbols-outlined result-icon">tag</span>
                                     {{ channel.data.name }}
                                 </div>
                             </div>
-                            <div (click)="onClickOpenChannelAreaAndThread(thread)" class="item"
-                                *ngFor="let thread of searchResultsThreads; let i = index">
+                            <div (click)="searchService.openThread(thread)" class="item d-flex ai-center"
+                                *ngFor="let thread of searchService.searchResultsThreads; let i = index">
 
-                                <div class="item-content">
-                                    <span class="material-symbols-outlined">chat</span>
-                                    {{ thread.threadContent }}
+                                <div class="item-content d-flex ai-center">
+                                    <span class="material-symbols-outlined result-icon">chat</span>
+                                    {{ thread.content }}
                                 </div>
                             </div>
-
                         </div>
                     </div>
-
-
                 </div>
-
             </div>
         </div>
     </div>
-
-
-
-    <!-- <div *ngIf="!screenService.tabletMode" class="search-main-container">
-        <div class="search-wrapper">
-            <div class="search-container pointer">
-
-                <div class="search-field d-flex ai-center j-between" #searchFieldContainer>   
-
-
-                <form class="general-search-form">
-                    <input type="text" aria-label="Number" matInput [(ngModel)]="search" name="search-field"
-                        (ngModelChange)="generalSearch()" placeholder="Code learning durchsuchen"
-                        [matAutocomplete]="auto">
-                    <img src="assets/img/icons/loupe.png">
-                    <mat-autocomplete #auto="matAutocomplete">
-                        <mat-option  (click)="onClickDirectMessage(user.data,i)" class="item"
-                        *ngFor="let user of searchResultsName; let i = index" [value]="user.data.name">
-                            <div>{{ user.data.name }}
-                            <div [class.online]="user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
-                                [class.offline]="!user.data.loggedIn && !accountService.getLoggedInUser().isActive && searchResultsName.length > 0"
-                                [class.active]="accountService.getLoggedInUser().loggedIn && user.data.isActive">
-                            </div>
-                        </div>
-                        </mat-option>
-
-                        <mat-option (click)="onClickDirectMessage(user.data,i)" class="item"
-                        *ngFor="let user of searchResultsEmail; let i = index" [value]="user.data.email">
-                            <div >{{ user.data.email }}</div>
-                        </mat-option>
-
-                        <mat-option (click)="onClickOpenChannelArea(channel.data)" class="item"
-                        *ngFor="let channel of searchResultsChannel" [value]="channel.data.name">
-                            <div >#{{ channel.data.name }}</div>
-                        </mat-option>
-
-                        <mat-option (click)="onClickOpenChannelAreaAndThread(thread)" class="item"
-                        *ngFor="let thread of searchResultsThreads; let i = index">
-                            <div >{{ thread.threadContent }}</div>
-                        </mat-option>
-                    </mat-autocomplete>
-                </form>
-             </div>
-
-            </div>
-        </div>
-    </div> -->
-
 
     <div class="profile-container d-flex ai-center j-end p-relative">
         <span class="name pointer hide-name" (click)="$event.stopPropagation(); toggleLogoutPopup()"

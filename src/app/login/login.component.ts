@@ -4,7 +4,6 @@ import { AccountServiceService } from '../account-service.service';
 import { Firestore, addDoc, collection, getDocs, setDoc } from '@angular/fire/firestore';
 import { updateDoc, doc, getDoc } from 'firebase/firestore';
 import { Router } from '@angular/router';
-import { ChatServiceService } from '../chat-service.service';
 import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
 
 @Component({
@@ -32,7 +31,6 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // console.log('this.accountService.usersArray: ', this.accountService.usersArray);
     this.initializeGoogleLogin();
   }
 
@@ -104,7 +102,8 @@ export class LoginComponent implements OnInit {
 
             const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
             await updateDoc(userDocRef, {
-              loggedIn: true
+              loggedIn: true,
+              isActive: true
             });
             const userDoc = await getDoc(userDocRef);
             const updatedUserData = userDoc.data() as User;
@@ -228,7 +227,10 @@ export class LoginComponent implements OnInit {
    */
   async setLoggedInStatus(userData: any): Promise<void> {
     const userDocRef = doc(this.firestore, "users", userData.id);
-    await updateDoc(userDocRef, { loggedIn: true });
+    await updateDoc(userDocRef, {
+      loggedIn: true,
+      isActive: true
+    });
     this.accountService.setLoggedInUser(userData);
     this.accountService.currentUser = userData;
     this.ngZone.run(() => this.router.navigate(['/main']));
@@ -285,13 +287,15 @@ export class LoginComponent implements OnInit {
   }
 
 
-
-
+  /**
+   * Executes the login as guest with a special id and navigates to the mainpage
+   */
   async guestLogin() {
     const guestID = 'ENbhuJkGlQAtqOEKeWw3';
     const userDocRef = doc(this.firestore, 'users', guestID);
     await updateDoc(userDocRef, {
-      loggedIn: true
+      loggedIn: true,
+      isActive: true
     });
     const userDoc = await getDoc(userDocRef);
     const updatedUserData = userDoc.data() as User;
