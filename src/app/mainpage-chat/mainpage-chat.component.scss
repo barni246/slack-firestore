@@ -318,17 +318,28 @@
         bottom: 5px;
         display: flex;
         flex-direction: column;
-        align-items: center;
         margin-top: 16px;
         font-size: 9px;
         color: #797EF3;
+        .image-container {
+            width: 55px;
+            display: flex;
+            align-items: flex-end;
+        }
 
         .preview-image {
-            width: 45px;
+            width: 55px;
             height: auto;
             object-fit: contain;
+            border-radius: 8px;
         }
-    }
+        span {
+            color: red;
+            font-size: 22px;
+            cursor: pointer;
+            margin-left: 5px;
+            }
+        }
 }
 
 .delete-container {
