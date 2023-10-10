@@ -502,13 +502,13 @@ export class MainpageHeaderComponent {
    */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    if (!this.screenService.tabletMode) {
+    // if (!this.screenService.tabletMode) {
       if (this.searchFieldContainer.nativeElement &&
         !this.searchFieldContainer.nativeElement.contains(event.target as Node)) {
         this.searchService.search = '';
         this.searchService.generalSearch();
       }
-    }
+    // }
   }
 
 

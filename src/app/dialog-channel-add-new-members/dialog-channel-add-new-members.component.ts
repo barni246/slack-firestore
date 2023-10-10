@@ -167,7 +167,7 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     return validName ? null : { invalidName: true };
   }
 
-
+  
   /**
    * Adds a new member to the Firestore collection and closes the dialog.
    */
