@@ -235,7 +235,7 @@
                 <input type="file" (change)="uploadedImage($event)" id="fileInput" class="custom-file-input"
                     aria-label="Datei hochladen">
                 <label for="fileInput" class="file-input__label">
-                    <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                    <span class="material-symbols-outlined message-hover-icon flex-center pointer" [class.d-none]="uploadedFileUrls.length > 0">
                         add
                     </span>
                 </label>

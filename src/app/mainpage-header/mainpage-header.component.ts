@@ -395,13 +395,13 @@ export class MainpageHeaderComponent {
         // if (threadContent.includes(this.searchValue.toLowerCase())) {
         //   this.searchResultsThreads.push({
         //     channelId: channelId,
-        //     // channelName: channelData.name,
-        //     // channelDescription: channelData.description,
-        //     // channelOwner: channelData.owner,
-        //     // channelDate: channelData.date,
-        //     // channelMembers: channelData.members,
+        //     channelName: channelData.name,
+        //     channelDescription: channelData.description,
+        //     channelOwner: channelData.owner,
+        //     channelDate: channelData.date,
+        //     channelMembers: channelData.members,
         //     threadId: threadId,
-        //     // threadName: threadData.ownerName,
+        //     threadName: threadData.ownerName,
         //     threadContent: threadContent,
         //   });
         // }

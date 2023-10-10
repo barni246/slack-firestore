@@ -167,6 +167,7 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     return validName ? null : { invalidName: true };
   }
 
+
   /**
    * Adds a new member to the Firestore collection and closes the dialog.
    */
@@ -188,7 +189,7 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
    * @param {User | null} user - The user object to check.
    * @returns {boolean} True if the user object is valid, otherwise false.
    */
-  private isValidUser(user: User | null): boolean {
+  isValidUser(user: User | null): boolean {
     return user && user.id ? true : false;
   }
 
@@ -197,7 +198,7 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
    * Updates the channel members in the Firestore collection.
    * @param {string} userId - The ID of the user to add.
    */
-  private async updateChannelMembers(userId: string): Promise<void> {
+  async updateChannelMembers(userId: string): Promise<void> {
     const channelDocRef = doc(this.firestore, 'channels', this.currentChannel.id);
     await updateDoc(channelDocRef, {
       members: arrayUnion(userId)

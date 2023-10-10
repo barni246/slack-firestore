@@ -388,13 +388,13 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
    */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    if (this.screenService.tabletMode) {
+    // if (this.screenService.tabletMode) {
       if (this.searchFieldContainerMobile.nativeElement &&
         !this.searchFieldContainerMobile.nativeElement.contains(event.target as Node)) {
         this.searchService.search = '';
         this.searchService.generalSearch();
       }
-    }
+    // }
   }
 
 
