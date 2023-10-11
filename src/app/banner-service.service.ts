@@ -17,7 +17,10 @@ export class BannerServiceService {
 
   show(message: string, src?: string): void {
     this._bannerContent.next({ isVisible: true, message, src });
-    timer(this.durationMs).subscribe(() => this.hide());
+    // timer(this.durationMs).subscribe(() => this.hide());
+    timer(this.durationMs).pipe(
+      tap(() => this.hide())
+    ).subscribe();
   }
 
   hide(): void {

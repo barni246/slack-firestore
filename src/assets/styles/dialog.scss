@@ -156,6 +156,7 @@
 .avatar-big {
     width: 150px;
     height: 150px;
+    object-fit: contain;
     border-radius: 50%;
     align-self: center;
     margin-top: 40px;

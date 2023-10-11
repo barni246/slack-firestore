@@ -66,11 +66,13 @@
 
 .thread-avatar {
     height: 60px;
+    width: 60px;
     border-radius: 50%;
     object-fit: contain;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         height: 50px;
+        width: 50px;
     }
 }
 

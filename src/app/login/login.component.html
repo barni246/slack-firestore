@@ -1,24 +1,20 @@
 <div class="login-cont">
-
-
     <div [style.display]="!isIntro ? 'flex' : 'none' ">
-        <img class="logo" src="./assets/img/logo.png">
+        <img class="logo" src="assets/img/logo.png">
     </div>
 
     <div class="to-account">
-        <span> Neu bei DABubble?</span>
+        <span>Neu bei DABubble?</span>
         <div (click)="checkIntro()" [routerLink]="'/account'">Konto erstellen</div>
     </div>
 
-
-
-    <div style="position: absolute;">
+    <div class="p-absolute">
         <div style="position: relative; width: 100vw; height: 100vh;">
             <div [style.display]="isIntro ? 'flex' : 'none' " class="intro-cont"> </div>
             <div [style.display]="isIntro ? 'flex' : 'none' " class="animation-cont">
                 <div class="intro-logo-title">
                     <div class="logo-img-cont">
-                        <img src="./assets/img/logo-intro.png">
+                        <img src="assets/img/logo-intro.png">
                         <div class="title">DABubble</div>
                     </div>
                 </div>
@@ -26,16 +22,11 @@
         </div>
     </div>
 
-
     <mat-card>
-
         <div class="mat-card-cont">
-
             <div class="title">Anmeldung</div>
-
             <div class="sub-title">Wir empfehlen dir, die E-Mail-Adresse zu nutzen, die<br>du bei der Arbeit verwendest
             </div>
-
             <form #loginForm="ngForm" (ngSubmit)="login()">
                 <div class="email-cont">
                     <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
@@ -60,10 +51,7 @@
                         * Das Passwort ist ungültig.
                     </div>
                 </div>
-
-
             </form>
-
 
             <div [routerLink]="'/send-link'" class="password-forgot">Passwort vergessen ?</div>
 
@@ -72,25 +60,18 @@
                 <div class="oder-text">ODER</div>
                 <div class="underline"></div>
             </div>
-
             <div class="google-btn-container flex-center">
                 <div id="buttonDiv"></div>
             </div>
-
             <div class="btn-cont">
                 <button (click)="login()" [disabled]="!isEmailExist || !isPasswordExist" type="submit"
-                    class="login-btn">Anmelden</button>
-                <button class="guest-login-btn" (click)="guestLogin()">Gäste-Login</button>
+                    class="btn-primary">Anmelden</button>
+                <button class="btn-secondary" (click)="guestLogin()">Gäste-Login</button>
             </div>
-
         </div>
-
-
     </mat-card>
-
     <footer>
         <span [routerLink]="'/imprint'">Impressum</span>
         <span>Datenschutz</span>
     </footer>
-
 </div>

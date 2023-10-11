@@ -6,13 +6,16 @@
     <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="p-relative">
             <div class="search-container pointer">
-                <div class="search-field d-flex ai-center" [class.search-open]="searchService.isTyping" #searchFieldContainer>
-                    <input [(ngModel)]="searchService.search" name="search-field" (ngModelChange)="searchService.generalSearch()"
-                        placeholder="Code learning durchsuchen" autocomplete="off">
+                <div class="search-field d-flex ai-center"
+                    [class.search-open]="searchService.noSearchResult()" #searchFieldContainer>
+                    <input [(ngModel)]="searchService.search" name="search-field"
+                        (ngModelChange)="searchService.generalSearch()" placeholder="Code learning durchsuchen"
+                        autocomplete="off">
                     <img src="assets/img/icons/loupe.png">
 
                     <div class="result-container">
-                        <div class="result-search d-flex f-column j-start p-absolute pointer" [class.cancel-border]="!searchService.isTyping">
+                        <div class="result-search d-flex f-column j-start p-absolute pointer"
+                            [class.cancel-border]="!searchService.noSearchResult()">
                             <div (click)="searchService.openDirectMessage(user.data)" class="item d-flex ai-center"
                                 *ngFor="let user of searchService.searchResultsName; let i = index">
                                 <div class="item-content d-flex ai-center">

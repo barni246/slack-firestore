@@ -39,12 +39,12 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   allChannels = [];
   allUsers = [];
 
-  @ViewChild('searchFieldContainer') searchFieldContainerMobile: ElementRef;
+  @ViewChild('searchFieldContainerMobile') searchFieldContainerMobile: ElementRef;
   currentSelectedUser_ID: string;
 
   isDropdownOpenChannel: boolean = true;
   isDropdownOpenDm: boolean = true;
-  tabletMode: boolean = false;
+  
   colorBlue: boolean = false;
   colorGreen: boolean = false;
   colorGray: boolean = false;

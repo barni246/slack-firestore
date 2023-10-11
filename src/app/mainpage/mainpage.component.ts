@@ -34,13 +34,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     private screenService: ScreenServiceService,
     private bannerService: BannerServiceService) {
     this.updateSidenavMode();
-    this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
-      bannerMessage => {
-        this.isBannerVisible = bannerMessage.isVisible;
-        this.bannerMsg = bannerMessage.message;
-        this.bannerImg = bannerMessage.src || '';
-      }
-    );
+    this.initializeBanner();
   }
 
 
@@ -66,6 +60,20 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     } else {
       this.sidenavMode = 'side';
     }
+  }
+
+
+  /**
+   * Subscribes to changes for the banner to show them when called.
+   */
+  initializeBanner() {
+    this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
+      bannerMessage => {
+        this.isBannerVisible = bannerMessage.isVisible;
+        this.bannerMsg = bannerMessage.message;
+        this.bannerImg = bannerMessage.src || '';
+      }
+    );
   }
 
 

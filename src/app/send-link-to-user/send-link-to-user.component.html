@@ -1,11 +1,6 @@
 <div class="send-email-cont">
-
   <img class="logo" src="./assets/img/logo.png">
-  <!-- <div class="logo-img-cont-always">
-    <img src="./assets/img/logo-intro.png">
-    <div class="title">DABubble</div>
-  </div> -->
-  
+
   <mat-card [class.send-email-opacity]="isSent">
     <div class="send-link">
 
@@ -16,7 +11,7 @@
           (ngModelChange)="checkUserEmail()">
 
         <img src="./assets/img/mail.png">
-        
+
         <div [style.display]="isEmailExist ? 'none' : 'flex'">
           <div [style.display]="emailInput.touched ? (isEmailValid ? 'none' : 'flex') : 'none'"
             [class.warning-invalid]="isEmailValid && email !=''">*Diese E-Mail-Adresse ist leider ungültig.</div>
@@ -28,7 +23,6 @@
         </div>
       </div>
 
-
       <p>Wir senden Ihnen eine E-Mail, über die <br> Sie
         Ihr Passwort Ändern können.
       </p>
@@ -39,7 +33,6 @@
 
     </div>
 
-
     <mat-card-actions>
       <button (click)="checkIntro()" [routerLink]="'/'" mat-button>
         <mat-icon>arrow_back</mat-icon>
@@ -48,14 +41,11 @@
 
   </mat-card>
 
-
-
-
-  <img [class.email-sent-animation]="isSent" class="email-sent-image" src="./assets/img/email-sent.png">
-
   <footer>
-    <span  [routerLink]="'/imprint'" >Impressum</span>
+    <span [routerLink]="'/imprint'">Impressum</span>
     <span>Datenschutz</span>
   </footer>
-
 </div>
+
+<app-success-banner *ngIf="isBannerVisible" [message]="bannerMsg" [src]="bannerImg">
+</app-success-banner>

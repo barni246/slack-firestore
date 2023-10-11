@@ -39,17 +39,21 @@
     object-fit: contain;
     border-radius: 50%;
     height: 45px;
+    width: 45px;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         height: 40px;
+        width: 40px;
     }
 
     @media (max-width: 700px) {
         height: 45px;
+        width: 45px;
     }
 
     @media (max-width: 450px) {
         height: 40px;
+        width: 40px;
     }
 }
 

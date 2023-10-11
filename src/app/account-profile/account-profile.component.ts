@@ -1,9 +1,11 @@
-import { Component} from '@angular/core';
+import { Component } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Location } from '@angular/common';
 import { User } from 'src/models/user.class';
 import { getDownloadURL, getStorage, ref, uploadBytesResumable } from "firebase/storage";
 import { Router } from '@angular/router';
+import { BannerServiceService } from '../banner-service.service';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -11,28 +13,56 @@ import { Router } from '@angular/router';
   templateUrl: './account-profile.component.html',
   styleUrls: ['./account-profile.component.scss']
 })
-export class AccountProfileComponent  {
+export class AccountProfileComponent {
+  private storage = getStorage();
+
   imageUrl: string | null = null;
   user = new User();
-  private storage = getStorage();
   filePath: any;
-  isCreated = false;
-  isNotChoose = true;
+  isCreated: boolean = false;
+  isNotChoose: boolean = true;
 
-
-  avatars: any = [
-    'avatar_1.png',
-    'avatar_big.png',
-    'avatar_small.png'
+  avatars = [
+    'avatar_standard_(1)',
+    'avatar_standard_(2)',
+    'avatar_standard_(3)',
+    'avatar_standard_(4)',
+    'avatar_standard_(5)',
+    'avatar_standard_(6)'
   ];
-  imagePath = './assets/img/none-profile.png';
-  isIntro = true;
+
+  imagePath = 'assets/img/none-profile.png';
+  isIntro: boolean = true;
   name: string = '';
 
-  constructor(private accountService: AccountServiceService,
-    private location: Location,private router: Router) {
+  bannerSubscription: Subscription;
+
+  isBannerVisible: boolean = false;
+  bannerMsg: string = '';
+  bannerImg: string = '';
+
+  constructor(
+    private accountService: AccountServiceService,
+    private location: Location,
+    private router: Router,
+    public bannerService: BannerServiceService) {
     this.isIntro = accountService.isIntro;
     this.name = this.accountService.currentUser[0].name;
+    this.initializeBanner();
+  }
+
+
+  /**
+   * Subscribes to changes for the banner to show them when called.
+   */
+  initializeBanner() {
+    this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
+      bannerMessage => {
+        this.isBannerVisible = bannerMessage.isVisible;
+        this.bannerMsg = bannerMessage.message;
+        this.bannerImg = bannerMessage.src || '';
+      }
+    );
   }
 
 
@@ -55,7 +85,7 @@ export class AccountProfileComponent  {
   }
 
 
-async chooseAvatar(i: any) {
+  async chooseAvatar(i: any) {
     try {
       const fileName = this.avatars[i];
       const filePath = `${fileName}`;
@@ -74,12 +104,17 @@ async chooseAvatar(i: any) {
   }
 
 
-checkIntro() {
+  checkIntro() {
     this.isCreated = true;
+    this.bannerService.show('Account erstellt', '');
+    // this.bannerService.show('Account created', '');
     setTimeout(() => {
       this.isCreated = false;
-      this.router.navigate(['/']);
-    }, 1500);
+      this.router.navigate(['/']).then(() => {
+        window.location.reload();
+        this.accountService.isIntro = false;
+      });
+    }, 2000);
     this.sendingForm();
     this.accountService.currentUser = [];
     this.accountService.currentBoolean = [];

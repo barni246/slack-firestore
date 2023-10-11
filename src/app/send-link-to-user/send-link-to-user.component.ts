@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { Firestore } from '@angular/fire/firestore';
 import { collection, getDocs } from 'firebase/firestore';
 import { User } from 'src/models/user.class';
+import { BannerServiceService } from '../banner-service.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-send-link-to-user',
@@ -19,10 +21,34 @@ export class SendLinkToUserComponent {
   isEmailValid: boolean = false;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  constructor(public accountService: AccountServiceService, public router: Router,
-    private firestore: Firestore) {
+  bannerSubscription: Subscription;
 
+  isBannerVisible: boolean = false;
+  bannerMsg: string = '';
+  bannerImg: string = '';
+
+  constructor(
+    public accountService: AccountServiceService,
+    public router: Router,
+    private firestore: Firestore,
+    public bannerService: BannerServiceService) {
+      this.initializeBanner();
   }
+
+
+  /**
+   * Subscribes to changes for the banner to show them when called.
+   */
+  initializeBanner() {
+    this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
+      bannerMessage => {
+        this.isBannerVisible = bannerMessage.isVisible;
+        this.bannerMsg = bannerMessage.message;
+        this.bannerImg = bannerMessage.src || '';
+      }
+    );
+  }
+
   checkIntro() {
     this.accountService.isIntro = false;
   }
@@ -31,6 +57,8 @@ export class SendLinkToUserComponent {
   async sendEmail() {
     if (this.isEmailExist) {
       this.isSent = true;
+      this.bannerService.show('Email gesendet', '');
+      // this.bannerService.show('Email sent', '');
       setTimeout(() => {
         this.isSent = false;
         this.router.navigate(['/reset-password']);
@@ -61,13 +89,10 @@ export class SendLinkToUserComponent {
         }
       } catch (error) {
         console.error(error.message);
-        alert(error.message);
+        // alert(error.message);
       }
     }
-
   }
-
-
 
   async checkUserEmail() {
     // if (!this.email.match(this.emailPattern)) {
@@ -89,6 +114,4 @@ export class SendLinkToUserComponent {
       this.isEmailValid = false;
     }
   }
-
-
 }

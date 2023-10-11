@@ -1,14 +1,10 @@
 <div class="profile-cont">
-
-  <img [class.account-created-animation]="isCreated" class="account-created-image"
-    src="./assets/img/account-created.png">
-
-  <div [class.profile-cont-opacity]="isCreated" class="logo-img-cont-always">
-    <img src="./assets/img/logo-intro.png">
+  <div [class.opa-03]="isCreated" class="logo-img-cont-always">
+    <img src="assets/img/logo-intro.png">
     <div class="title">DABubble</div>
   </div>
-
-  <mat-card [class.profile-cont-opacity]="isCreated">
+  
+  <mat-card [class.opa-03]="isCreated">
     <div class="profile-card">
       <div class="title">Wähle deinen Avatar</div>
       <img class="none-profile" [src]="imagePath">
@@ -17,7 +13,7 @@
         <div>Aus der Liste wählen</div>
         <div class="avatars-container">
           <img class="avatar-img" (click)="chooseAvatar(i)" *ngFor="let avatar of avatars; let i = index"
-            src="./assets/img/{{avatar}}">
+          src="assets/img/{{avatar}}.png">
         </div>
       </div>
       <div class="file-input-container">eigenes Bild verwenden
@@ -32,10 +28,13 @@
       </button>
     </mat-card-actions>
   </mat-card>
-
+  
   <footer>
     <span>Impressum</span>
     <span>Datenschutz</span>
   </footer>
-
+  
 </div>
+
+<app-success-banner *ngIf="isBannerVisible" [message]="bannerMsg" [src]="bannerImg">
+</app-success-banner>

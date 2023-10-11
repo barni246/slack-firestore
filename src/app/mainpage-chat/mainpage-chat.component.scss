@@ -68,6 +68,7 @@
 .member-avatar {
     height: 38px;
     width: 38px;
+    object-fit: contain;
     border-radius: 50%;
     border: 2px solid white;
     margin-left: -10px;

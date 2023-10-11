@@ -24,8 +24,6 @@ export class SearchServiceService {
   searchResultsThreads: any = [];
   resultList: any = [];
 
-  isTyping: boolean = false;
-
   constructor(
     private channelService: ChannelServiceService,
     private chatService: ChatServiceService,
@@ -37,7 +35,6 @@ export class SearchServiceService {
    * Fetches data of type 'user', 'channel', and 'thread', then updates search results.
    */
   async generalSearch(): Promise<void> {
-    this.isTyping = this.search !== '';
     this.clearSearchResults();
     this.searchValue = this.search?.toLowerCase();
 
@@ -176,6 +173,16 @@ export class SearchServiceService {
         }
       }
     }
+  }
+
+
+  /**
+   * Is set to true when there is no result found.
+   */
+  noSearchResult() {
+    return this.searchResultsName.length > 0 ||
+      this.searchResultsChannel.length > 0 || this.searchResultsEmail.length > 0 ||
+      this.searchResultsThreads.length > 0;
   }
 
 
