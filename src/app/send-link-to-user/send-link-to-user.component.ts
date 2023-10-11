@@ -53,7 +53,6 @@ export class SendLinkToUserComponent {
     this.accountService.isIntro = false;
   }
 
-
   async sendEmail() {
     if (this.isEmailExist) {
       this.isSent = true;
