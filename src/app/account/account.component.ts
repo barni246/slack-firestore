@@ -7,14 +7,12 @@ import { AccountServiceService } from '../account-service.service';
 import { onSnapshot } from 'firebase/firestore';
 import { Router } from '@angular/router';
 
-
 export interface Task {
   name: string;
   completed: boolean;
   color: ThemePalette;
   subtasks?: Task[];
 }
-
 
 @Component({
   selector: 'app-account',
@@ -41,9 +39,7 @@ export class AccountComponent implements OnInit {
   isEmailNotValid = false;
   showPassword = false;
 
-
   @ViewChild('accountForm', { static: false }) accountForm: NgForm;
-
 
   task: Task = {
     name: 'Indeterminate',
@@ -62,7 +58,7 @@ export class AccountComponent implements OnInit {
   }
 
 
-ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonniert für die Änderung
+  ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonniert für die Änderung
     this.accountService.meinBoolean$.subscribe((value) => {
       if (value === true) {
         this.formAction();
@@ -195,14 +191,14 @@ ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonn
       this.isEmailNotValid = true;
       return;
     }
-  
+
     const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isEmailExist = querySnapshot.docs.some((doc) => {
       const userData = doc.data() as User;
       return userData.email === this.user.email;
     });
-  
+
     if (this.isEmailExist) {
       this.isValidEmail = true;
       this.isEmailNotValid = true;
@@ -211,7 +207,7 @@ ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonn
       this.isEmailNotValid = false;
     }
   }
-  
+
 
 
   async checkUserPassword() {
@@ -221,7 +217,7 @@ ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonn
       this.isPasswordNotValid = true;
       return;
     }
- const collRef = collection(this.firestore, "users");
+    const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
     this.isPasswordExist = querySnapshot.docs.some((doc) => {
       const userData = doc.data() as User;
@@ -237,18 +233,18 @@ ngOnInit(): void {   // damit wird die Variable meinBoolean überwacht und abonn
     }
   }
 
-  
- checkUserName() {
-     this.isName = this.namePattern.test(this.user.name);
-   if (this.user.name === '' || !this.isName) {
-       this.isValidName = true;
-     } else {
-       this.isValidName = false;
-     }
-   }
+
+  checkUserName() {
+    this.isName = this.namePattern.test(this.user.name);
+    if (this.user.name === '' || !this.isName) {
+      this.isValidName = true;
+    } else {
+      this.isValidName = false;
+    }
+  }
 
 
- saveCurrentUser() {
+  saveCurrentUser() {
     let currentUser = {
       name: this.user.name,
       email: this.user.email,

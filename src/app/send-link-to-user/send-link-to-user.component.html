@@ -1,49 +1,37 @@
-<div class="send-email-cont">
-  <img class="logo" src="./assets/img/logo.png">
+<div class="login-dialog-content flex-center p-relative">
+  <img class="logo-and-title p-absolute hide-mobile" src="assets/img/logo.png">
+  <div class="hide-desktop logo-box d-flex ai-center p-absolute">
+    <img class="logo" src="assets/img/logo/logo.png">
+    <span>DABubble</span>
+  </div>
 
-  <mat-card [class.send-email-opacity]="isSent">
-    <div class="send-link">
-
-      <div class="title">Passwort zurücksetzen</div>
-      <div class="info-above">Bitte geben Sie Ihre E-mail Adresse ein.</div>
-      <div class="email-send">
-        <input placeholder="E-mail" type="email" [(ngModel)]="email" #emailInput="ngModel"
-          (ngModelChange)="checkUserEmail()">
-
-        <img src="./assets/img/mail.png">
-
-        <div [style.display]="isEmailExist ? 'none' : 'flex'">
-          <div [style.display]="emailInput.touched ? (isEmailValid ? 'none' : 'flex') : 'none'"
-            [class.warning-invalid]="isEmailValid && email !=''">*Diese E-Mail-Adresse ist leider ungültig.</div>
-        </div>
-
-        <div [style.display]="isEmailExist ? 'none' : 'flex'">
-          <div [style.display]="emailInput.touched ? (!isEmailValid ? 'none' : 'flex') : 'none'"
-            [class.warning-not-exist]="isEmailValid">*Die E-Mail-Adresse ist nicht in der Datenbank vorhanden!</div>
-        </div>
-      </div>
-
-      <p>Wir senden Ihnen eine E-Mail, über die <br> Sie
-        Ihr Passwort Ändern können.
-      </p>
-      <div class="button-cont">
-        <button (click)="sendEmail()" [disabled]="!isEmailExist">E-Mail senden</button>
-
-      </div>
-
+  <mat-card class="login-card d-flex f-column ai-center" [class.opa-03]="isSent">
+    <h1>Passwort zurücksetzen</h1>
+    <span class="dialog-span text-center">Bitte geben Sie Ihre E-mail Adresse ein.</span>
+    <div class="login-input-container d-flex ai-center j-start pointer p-relative">
+      <img class="input-icon" src="assets/img/mail.png">
+      <input [(ngModel)]="email" (ngModelChange)="checkUserEmail()" type="email" name="email" placeholder="E-mail"
+        autocomplete="on" ngModel #emailInput="ngModel">
+      <span *ngIf="!isEmailValid && emailInput.touched && emailInput.value !== ''" class="warn p-absolute">
+        * Diese E-Mail-Adresse ist leider ungültig.
+      </span>
+      <span *ngIf="!isEmailValid && emailInput.touched && emailInput.value !== ''" class="warn p-absolute">
+        *Die E-Mail-Adresse ist nicht in der Datenbank
+        vorhanden!
+      </span>
+    </div>
+    <span class="text-center">Wir senden Ihnen eine E-Mail, über die sie ihr Passwort ändern können.</span>
+    <div class="btn-container j-end w-100">
+      <button class="btn-primary" (click)="sendEmail()" [disabled]="!isEmailExist">E-Mail senden</button>
     </div>
 
-    <mat-card-actions>
-      <button (click)="checkIntro()" [routerLink]="'/'" mat-button>
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-    </mat-card-actions>
-
+    <mat-icon class="go-back-icon p-absolute pointer flex-center" (click)="checkIntro()"
+      [routerLink]="'/'">arrow_back</mat-icon>
   </mat-card>
 
-  <footer>
-    <span [routerLink]="'/imprint'">Impressum</span>
-    <span>Datenschutz</span>
+  <footer class="login-footer d-flex g-40">
+    <span class="dialog-span policy-span pointer" [routerLink]="'/imprint'">Impressum</span>
+    <span class="dialog-span policy-span pointer">Datenschutz</span>
   </footer>
 </div>
 

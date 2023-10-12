@@ -2,10 +2,12 @@
 @import 'assets/styles/material.scss';
 @import 'assets/styles/positioning.scss';
 @import 'assets/styles/buttons.scss';
+@import 'assets/styles/authentification.scss';
 @import 'assets/styles/dialog.scss';
 @import 'assets/styles/chat.scss';
 @import 'assets/styles/message-form.scss';
 @import 'assets/styles/search-bar.scss';
+@import 'assets/styles/animations.scss';
 @import '@ctrl/ngx-emoji-mart/picker';
 
 
@@ -23,6 +25,25 @@ body {
 
     @media (max-width: 1550px) or (max-height: 750px) {
         font-size: 16px;
+    }
+}
+
+h1 {
+    font-family: 'Nunito', sans-serif !important;
+    font-size: 40px !important;
+    font-weight: 700 !important;
+    color: #444DF2;
+    margin: 0 !important;
+    margin-top: 10px !important;
+    text-align: center;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 36px !important;
+        margin: 0 !important;
+    }
+
+    @media (max-width: 450px) {
+        font-size: 30px !important;
     }
 }
 
@@ -123,12 +144,22 @@ textarea {
     cursor: not-allowed;
 }
 
-@keyframes rotate {
-    0% {
-        transform: rotate(0deg);
-    }
+.text-center {
+    text-align: center;
+}
 
-    100% {
-        transform: rotate(360deg);
+.hide-mobile {
+    @media (max-width: 700px) {
+        display: none;
     }
+}
+
+.hide-desktop {
+    @media (min-width: 700px) {
+        display: none;
+    }
+}
+
+.animation-stop {
+    animation: none;
 }

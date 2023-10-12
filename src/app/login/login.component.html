@@ -5,14 +5,14 @@
 
     <div class="create-account-box d-flex f-column ai-end p-absolute">
         <span class="dialog-span hide-mobile">Neu bei DABubble?</span>
-        <span class="dialog-span create-account-span hide-mobile pointer" (click)="checkIntro()"
+        <span class="dialog-span create-account-span policy-span hide-mobile pointer" (click)="checkIntro()"
             [routerLink]="'/account'">Konto erstellen</span>
     </div>
 
     <div class="p-absolute">
-        <div style="position: relative; width: 100vw; height: 100vh;">
+        <div class="p-relative" style="width: 100vw; height: 100vh;">
             <div [style.display]="isIntro ? 'flex' : 'none' " class="intro-cont p-absolute"></div>
-            <div [style.display]="isIntro ? 'flex' : 'none' " class="animation-cont hide-mobile">
+            <div [style.display]="isIntro ? 'flex' : 'none' " class="animation-cont p-absolute hide-mobile">
                 <div class="intro-logo-title hide-mobile">
                     <div class="logo-img-cont p-relative">
                         <img src="assets/img/logo-intro.png">
@@ -22,27 +22,26 @@
             </div>
             <div class="hide-desktop logo-box d-flex ai-center p-absolute" [class.animation-stop]="!isIntro">
                 <img class="logo" src="assets/img/logo/logo.png">
-                <div class="title">DABubble</div>
+                <span>DABubble</span>
             </div>
         </div>
     </div>
 
     <mat-card class="d-flex f-column ai-center">
-        <form #loginForm="ngForm" (ngSubmit)="login()" class="content d-flex f-column ai-center">
+        <form #loginForm="ngForm" (ngSubmit)="login()" class="d-flex f-column ai-center">
             <h1>Anmeldung</h1>
             <span class="dialog-span sub-title">Wir empfehlen dir, die E-Mail-Adresse zu nutzen, die du bei der Arbeit
                 verwendest
             </span>
-            <div class="email-cont d-flex ai-center j-start pointer p-relative">
+            <div class="login-input-container d-flex ai-center j-start pointer p-relative">
                 <img class="input-icon" src="assets/img/mail.png">
                 <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
                     placeholder="E-mail" autocomplete="on" ngModel #emailInput="ngModel">
-                <span [style.display]="emailInput.touched ? (isEmailValid ? 'none' : 'flex') : 'none'"
-                    [class.warn-invalid]="!isEmailValid" class="warn p-absolute">
+                <span *ngIf="!isEmailValid && emailInput.touched && emailInput.value !== ''" class="warn p-absolute">
                     * Diese E-Mail-Adresse ist leider ungültig.
                 </span>
             </div>
-            <div class="password-cont d-flex ai-center j-start pointer p-relative">
+            <div class="login-input-container d-flex ai-center j-start pointer p-relative">
                 <img class="input-icon" src="assets/img/lock.png">
                 <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()"
                     type="{{ showPassword ? 'text' : 'password' }}" name="password" placeholder="Password"
@@ -50,8 +49,7 @@
                 <img class="privacy-icon pointer"
                     [src]="showPassword ? 'assets/img/eye_open.svg' : 'assets/img/eye-slash-regular.svg'"
                     (click)="togglePasswordVisibility()">
-                <span [style.display]="passwordInput.touched ? (isPasswordValid ? 'none' : 'flex') : 'none'"
-                    [class.warn-invalid]="!isPasswordValid" class="warn p-absolute">
+                <span *ngIf="!isPasswordValid && passwordInput.touched && passwordInput.value !== ''" class="warn p-absolute">
                     * Das Passwort ist ungültig.
                 </span>
             </div>

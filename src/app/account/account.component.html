@@ -1,81 +1,70 @@
-<div class="account-cont">
+<div class="login-dialog-content flex-center p-relative">
+    <img class="logo-and-title p-absolute hide-mobile" src="assets/img/logo.png">
+    <div class="hide-desktop logo-box d-flex ai-center p-absolute">
+        <img class="logo" src="assets/img/logo/logo.png">
+        <span>DABubble</span>
+    </div>
 
+    <mat-card class="login-card d-flex f-column ai-center">
+        <form (ngSubmit)="saveUser(accountForm)" #accountForm='ngForm' class="account-form d-flex f-column ai-center">
+            <h1>Konto erstellen</h1>
+            <span class="dialog-span text-center">Gib deinem Namen und deine E-mail-Adresse ein und schon hast du dein
+                neues DABubble-Konto.</span>
 
+            <div class="login-input-container d-flex ai-center j-start pointer p-relative">
+                <img class="input-icon" src="assets/img/person.png">
+                <input [(ngModel)]="user.name" (ngModelChange)="checkUserName()" type="text" name="name"
+                    placeholder="Name und Nachname" autocomplete="on">
+            </div>
 
-    <!-- <div class="logo-img-cont-always">
-        <img src="./assets/img/logo-intro.png">
-        <div class="title">DABubble</div>
-    </div> -->
+            <div class="login-input-container d-flex ai-center j-start pointer p-relative">
+                <img class="input-icon" src="assets/img/mail.png">
+                <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
+                    placeholder="E-mail" autocomplete="on">
+                <span *ngIf="isEmailExist" class="warn p-absolute">
+                    *Diese E-Mail-Adresse existiert bereits.
+                </span>
+                <span *ngIf="isEmailNotValid && user.email != '' && !isEmailExist" class="warn p-absolute">
+                    *beispielname@email.com
+                </span>
+            </div>
 
-    <img class="logo" src="./assets/img/logo.png">
-
-
-    <mat-card>
-
-        <div class="account-card-cont">
-
-
-            <div class="title">Konto erstellen</div>
-            <div class="sub-title">Mit deinem Namen und deiner E-mail-Adresse hast <br> du dein neuesDABubble-Konto.</div>
-
-            <form (ngSubmit)="saveUser(accountForm)" #accountForm='ngForm'>
-                <div class="name-cont">
-                    <input [(ngModel)]="user.name" (ngModelChange)="checkUserName()" type="text" name="name"
-                        placeholder="Name und Nachname" autocomplete="on">
-                        <div style="display: none;" [class.warning]="isValidName && user.name != ''">
-                            Nur Buchstaben erlaubt!</div>
-                    <img src="./assets/img/person.png">
-                </div>
-
-                <div class="email-cont">
-                    <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
-                        placeholder="E-mail" autocomplete="on">
-                    <div style="display: none;" [class.warning]="isEmailExist">Existiert bereits!</div>
-                    <div style="display: none;" [class.warning]="isEmailNotValid  && user.email != '' && !isEmailExist ">beispielname@email.com</div>
-                    <img src="./assets/img/mail.png">
-                </div>
-
-                <div class="password-cont">
-                    <img class="eye" [src]="showPassword ? './assets/img/eye_open.svg' : './assets/img/eye-slash-regular.svg'" (click)="togglePasswordVisibility()">
-                    <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()" type="{{ showPassword ? 'text' : 'password' }}"
-                        name="password" placeholder="Passwort" autocomplete="on">
-                    <div style="display: none;" [class.warning]="isPasswordExist">Passwort kann man nicht mehr wälen!</div>
-                    <div style="display: none;" [class.warning]="isPasswordNotValid && user.password != '' && !isPasswordExist ">
-                        mind. 8 Karakter: a-z-A-Z-0-9</div>
-                    <img src="./assets/img/lock.png">
-                </div>
-
-
-            </form>
-
-            <button class="account-btn" [routerLink]="'/profile'" (click)="saveCurrentUser()"
-                [class.account-btn-active]="!isValidName && !isValidEmail && !isValidPassword"
-                [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
-                [class.account-btn-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked">Weiter</button>
+            <div class="login-input-container d-flex ai-center j-start pointer p-relative">
+                <img class="input-icon" src="assets/img/lock.png">
+                <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()"
+                    type="{{ showPassword ? 'text' : 'password' }}" name="password" placeholder="Passwort"
+                    autocomplete="on">
+                <img class="privacy-icon pointer"
+                    [src]="showPassword ? 'assets/img/eye_open.svg' : 'assets/img/eye-slash-regular.svg'"
+                    (click)="togglePasswordVisibility()">
+                <span *ngIf="isPasswordExist"
+                    class="warn p-absolute">
+                    *Es existiert bereits ein Account mit dieser Email und diesem Passwort.
+                </span>
+                <span *ngIf="isPasswordNotValid && user.password != '' && !isPasswordExist"
+                    class="warn p-absolute">
+                    *mindestens 8 Zeichen: a-z-A-Z-0-9
+                </span>
+            </div>
 
             <mat-checkbox class="custom-checkbox" [color]="task.color" [(ngModel)]="isChecked">
-                     <label>Ich stimme der</label><a href="#"> Datenschutzerklärung </a><label>zu.</label>
+                <label>Ich stimme der<a href="#"> Datenschutzerklärung </a>zu.</label>
             </mat-checkbox>
+            
+            <div class="btn-container j-end w-100">
+                <button class="btn-primary" [routerLink]="'/profile'" (click)="saveCurrentUser()"
+                    [class.account-btn-active]="!isValidName && !isValidEmail && !isValidPassword"
+                    [disabled]="isValidName || isValidEmail || isValidPassword || !isChecked"
+                    [class.account-btn-disabled]="isValidName || isValidEmail || isValidPassword || !isChecked">Weiter</button>
+            </div>
 
-
-        </div>
-
-
-
-      
-
-        <mat-card-actions>
-            <button (click)="checkIntro()" [routerLink]="'/'" mat-button>
-                <mat-icon>arrow_back</mat-icon>
-            </button>
-        </mat-card-actions>
+            <mat-icon class="go-back-icon p-absolute pointer flex-center" (click)="checkIntro()"
+                [routerLink]="'/'">arrow_back</mat-icon>
+        </form>
     </mat-card>
 
-
-    <footer>
-        <span  [routerLink]="'/imprint'" >Impressum</span>
-        <span>Datenschutz</span>
-      </footer>
-
-      
+    <footer class="login-footer d-flex g-40">
+        <span class="dialog-span policy-span pointer" [routerLink]="'/imprint'">Impressum</span>
+        <span class="dialog-span policy-span pointer">Datenschutz</span>
+    </footer>
 </div>

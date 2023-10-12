@@ -14,10 +14,10 @@ import { Subscription } from 'rxjs';
 })
 export class SendLinkToUserComponent {
 
-  isSent = false;
-  email: string;
+  isSent: boolean = false;
+  email: string = '';
   user = new User();
-  isEmailExist = false;
+  isEmailExist: boolean = false;
   isEmailValid: boolean = false;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -94,11 +94,10 @@ export class SendLinkToUserComponent {
   }
 
   async checkUserEmail() {
-    // if (!this.email.match(this.emailPattern)) {
-    //   // Die eingegebene E-Mail-Adresse entspricht nicht dem Muster
-    //   this.isEmailValid = false;
-    //   return;
-    // }
+    if (this.emailPattern.test(this.email)) {
+      this.isEmailValid = true;
+      return;
+    }
 
     const collRef = collection(this.firestore, "users");
     const querySnapshot = await getDocs(collRef);
