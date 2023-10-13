@@ -293,21 +293,17 @@
 
 
 .file-input-container {
-    // margin-bottom: 18px;
     position: relative;
     display: inline-block;
 
     .custom-file-input {
         display: none;
-        // width: 30px;
-        // opacity: 0;
     }
 }
 
 .file-container {
-    img {
-        cursor: pointer;
-    }
+    border-radius: 8px;
+   
 }
 
 

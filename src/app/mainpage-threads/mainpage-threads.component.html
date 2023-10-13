@@ -26,6 +26,13 @@
                     {{ channelService.getFormattedTime(currentThread.date) }}
                 </span>
             </div>
+
+<!-- ********** neu +++++++++++ -->
+            <div *ngIf="currentThread.uploadedFile" class="file-container">
+                <img class="thread-file"[src]="currentThread.uploadedFile">
+            </div>
+
+
             <span class="thread-text"
                 [class.thread-text-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
                 {{ currentThread.content }}
@@ -69,6 +76,14 @@
                     </span>
 
                 </div>
+
+<!-- ********** neu ************ -->
+                <div *ngIf="answer.uploadedFile" class="file-container">
+                    <img class="thread-file"[src]="answer.uploadedFile">
+                </div>
+
+
+
 
                 <span *ngIf="!(inEditMessage === i)" class="thread-text"
                     [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
@@ -207,9 +222,22 @@
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
 
-            <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+            <!-- <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                 add
-            </span>
+            </span> -->
+
+            <div class="file-input-container">   
+                <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input"
+                    aria-label="Datei hochladen">
+                <label  for="fileInput">
+                    <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                        add
+                    </span>
+                </label>
+            </div>
+
+
+
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
             <span (click)="openDialogEmojis($event)"
@@ -218,6 +246,20 @@
             </span>
 
         </div>
+
+        <div *ngIf="uploadedFileUrls.length > 0" class="preview-container-wrapper">
+            <div class="preview-container">
+                <div class="image-container">
+                    <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
+                    <span (click)="deletePreviewImage(uploadedFileUrls)" class="material-symbols-outlined">
+                        delete_forever
+                    </span>
+                </div>
+                {{dateiName}}
+            </div>
+        </div>
+
+
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
             <div *ngIf="loading" class="loading-icon"></div>

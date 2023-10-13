@@ -29,7 +29,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openLeftSidenav = new EventEmitter<void>();
 
   firestore: Firestore = inject(Firestore);
-  private storage = getStorage();
+  
 
   currentChannel = new Channel();
   message = new Thread();
@@ -54,6 +54,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
 
+  private storage = getStorage();
   projectImages: string[] = [];                   // upload image
   currentUploadedFile: string;                   // upload image
   uploadedFileUrls = [];                       // upload image
@@ -72,7 +73,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupChannel();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
-    this.checkImageInLocalStorage();                                // upload image
+   // this.checkImageInLocalStorage();                                // upload image
 
   }
 
