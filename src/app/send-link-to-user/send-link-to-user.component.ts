@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Router } from '@angular/router';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore, query, where } from '@angular/fire/firestore';
 import { collection, getDocs } from 'firebase/firestore';
 import { User } from 'src/models/user.class';
 import { BannerServiceService } from '../banner-service.service';
@@ -16,8 +16,9 @@ export class SendLinkToUserComponent {
 
   isSent: boolean = false;
   email: string = '';
-  user = new User();
-  isEmailExist: boolean = false;
+  user: User = new User();
+
+  emailExists: boolean = false;
   isEmailValid: boolean = false;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,7 +33,7 @@ export class SendLinkToUserComponent {
     public router: Router,
     private firestore: Firestore,
     public bannerService: BannerServiceService) {
-      this.initializeBanner();
+    this.initializeBanner();
   }
 
 
@@ -49,19 +50,15 @@ export class SendLinkToUserComponent {
     );
   }
 
-  checkIntro() {
-    this.accountService.isIntro = false;
-  }
-
   async sendEmail() {
-    if (this.isEmailExist) {
+    if (this.emailExists) {
       this.isSent = true;
       this.bannerService.show('Email gesendet', '');
       // this.bannerService.show('Email sent', '');
       setTimeout(() => {
         this.isSent = false;
         this.router.navigate(['/reset-password']);
-      }, 1500);
+      }, 1800);
       this.accountService.emailResetPassword = this.email;
       console.log('send-link-to-user', this.accountService.emailResetPassword);
 
@@ -88,28 +85,31 @@ export class SendLinkToUserComponent {
         }
       } catch (error) {
         console.error(error.message);
-        // alert(error.message);
       }
     }
   }
 
   async checkUserEmail() {
-    if (this.emailPattern.test(this.email)) {
-      this.isEmailValid = true;
+    this.isEmailValid = false;
+
+    if (this.email === '' || !this.emailPattern.test(this.email)) {
       return;
     }
 
     const collRef = collection(this.firestore, "users");
-    const querySnapshot = await getDocs(collRef);
-    this.isEmailExist = querySnapshot.docs.some((doc) => {
-      const userData = doc.data() as User;
-      return userData.email === this.email;
-    });
+    const q = query(collRef, where("email", "==", this.email));
+    const querySnapshot = await getDocs(q);
+    this.emailExists = !querySnapshot.empty;
 
-    if (!this.isEmailExist) {
+    if (this.emailExists) {
       this.isEmailValid = true;
-    } else {
-      this.isEmailValid = false;
     }
+  }
+
+  /**
+   * Cancels the mainpage intro.
+   */
+  cancelIntro() {
+    this.accountService.playIntro = false;
   }
 }

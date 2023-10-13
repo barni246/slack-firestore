@@ -7,15 +7,19 @@ import { MainpageComponent } from './mainpage/mainpage.component';
 import { SendLinkToUserComponent } from './send-link-to-user/send-link-to-user.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { ImprintComponent } from './imprint/imprint.component';
+import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
+import { LoginGoogleComponent } from './login-google/login-google.component';
 
 const routes: Routes = [
   { path: '', component: LoginComponent },
+  { path: 'google-login', component: LoginGoogleComponent },
   { path: 'account', component: AccountComponent },
   { path: 'profile', component: AccountProfileComponent },
   { path: 'main', component: MainpageComponent },
   { path: 'send-link', component: SendLinkToUserComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
-  { path: 'imprint', component: ImprintComponent }
+  { path: 'imprint', component: ImprintComponent },
+  { path: 'privacy-policy', component: PrivacyPolicyComponent }
 ];
 
 @NgModule({

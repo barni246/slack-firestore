@@ -194,6 +194,7 @@ form {
 
 .google-btn-container {
     height: 64px;
+    object-fit: contain;
     width: calc(100% - 40px);
     border-radius: 30px;
     background-color: #ECEEFE;

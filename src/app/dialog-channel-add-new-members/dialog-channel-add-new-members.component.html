@@ -3,7 +3,7 @@
   <h2>Leute hinzufügen</h2>
   <span class="threads-channel"># {{ currentChannel.name }}</span>
   <input class="dialog-input" placeholder="Name eingeben" matInput [matAutocomplete]="auto" [formControl]="control"
-    [class.change-input-border]="auto.isOpen" required>
+    [class.change-input-border]="auto.isOpen" name="channelMemberName" required>
   <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayUserName" class="autocomplete-container">
     <mat-option class="options" *ngFor="let user of filteredUsers | async" [value]="user">
       {{ user.name }}

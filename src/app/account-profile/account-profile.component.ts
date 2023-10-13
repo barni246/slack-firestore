@@ -1,11 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
-import { Location } from '@angular/common';
-import { User } from 'src/models/user.class';
 import { getDownloadURL, getStorage, ref, uploadBytesResumable } from "firebase/storage";
-import { Router } from '@angular/router';
 import { BannerServiceService } from '../banner-service.service';
 import { Subscription } from 'rxjs';
+import { Firestore, addDoc, collection, doc, updateDoc } from '@angular/fire/firestore';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -14,13 +13,14 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./account-profile.component.scss']
 })
 export class AccountProfileComponent {
+  firestore: Firestore = inject(Firestore);
   private storage = getStorage();
+  userCollection = collection(this.firestore, "users");
 
-  imageUrl: string | null = null;
-  user = new User();
-  filePath: any;
-  isCreated: boolean = false;
-  isNotChoose: boolean = true;
+  bannerSubscription: Subscription;
+  isBannerVisible: boolean = false;
+  bannerMsg: string = '';
+  bannerImg: string = '';
 
   avatars = [
     'avatar_standard_(1)',
@@ -31,23 +31,14 @@ export class AccountProfileComponent {
     'avatar_standard_(6)'
   ];
 
-  imagePath = 'assets/img/none-profile.png';
-  isIntro: boolean = true;
-  name: string = '';
-
-  bannerSubscription: Subscription;
-
-  isBannerVisible: boolean = false;
-  bannerMsg: string = '';
-  bannerImg: string = '';
+  avatarSet: boolean = false;
+  loading: boolean = false;
 
   constructor(
-    private accountService: AccountServiceService,
-    private location: Location,
-    private router: Router,
-    public bannerService: BannerServiceService) {
-    this.isIntro = accountService.isIntro;
-    this.name = this.accountService.currentUser[0].name;
+    public accountService: AccountServiceService,
+    public bannerService: BannerServiceService,
+    public router: Router) {
+
     this.initializeBanner();
   }
 
@@ -68,74 +59,51 @@ export class AccountProfileComponent {
 
   async uploadImage(event: any) {
     try {
+      this.loading = true;
       const file = event.target.files[0];
       const filePath = `${file.name}`;
       const fileRef = ref(this.storage, filePath);
       const uploadTask = uploadBytesResumable(fileRef, file);
       const snapshot = await uploadTask;
-      this.imagePath = await getDownloadURL(snapshot.ref);
-      this.accountService.imagePathService = this.imagePath;
-      console.log('Bild-URL:', this.imagePath);
-      console.log('Bild-URL als profile in Firestore:', this.user.avatarSrc);
-      this.isNotChoose = false;
+      let imgSrc = await getDownloadURL(snapshot.ref);
+      this.accountService.newUser.avatarSrc = imgSrc;
+      this.avatarSet = true;
+      this.loading = false;
     } catch (error) {
-      console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
+      console.error('Fehler beim Hochladen des Bildes:', error);
     }
-
   }
 
 
   async chooseAvatar(i: any) {
-    try {
-      const fileName = this.avatars[i];
-      const filePath = `${fileName}`;
-      const fileRef = ref(this.storage, filePath);
-      const imageBlob = await fetch(`./assets/img/${fileName}`).then((response) => response.blob());
-      const uploadTask = uploadBytesResumable(fileRef, imageBlob);
-      await uploadTask;
-      this.imagePath = await getDownloadURL(fileRef);
-      this.accountService.imagePathService = this.imagePath;
-      this.isNotChoose = false;
-      console.log('Bild-URL:', this.imagePath);
-      console.log('Bild-URL als profile in Firestore:', this.user.avatarSrc);
-    } catch (error) {
-      console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
-    }
+    let fileName = this.avatars[i];
+    let imgSrc = `assets/img/${fileName}.png`
+    this.accountService.newUser.avatarSrc = imgSrc;
+    this.avatarSet = true;
   }
 
 
-  checkIntro() {
-    this.isCreated = true;
+  async createAccount() {
+    this.loading = true;
+    const newUser = await addDoc(this.userCollection, this.accountService.newUser.toJSON());
+    const newUserDoc = doc(this.userCollection, newUser.id);
+    await updateDoc(newUserDoc, { id: newUser.id });
+
     this.bannerService.show('Account erstellt', '');
     // this.bannerService.show('Account created', '');
     setTimeout(() => {
-      this.isCreated = false;
       this.router.navigate(['/']).then(() => {
-        window.location.reload();
-        this.accountService.isIntro = false;
+        this.accountService.playIntro = false;
+        this.loading = false;
       });
-    }, 2000);
-    this.sendingForm();
-    this.accountService.currentUser = [];
-    this.accountService.currentBoolean = [];
-    this.accountService.isIntro = false;
+    }, 1800);
   }
 
 
-  goBack() {  // test
-    this.location.back();
+  /**
+   * Cancels the mainpage intro.
+   */
+  cancelIntro() {
+    this.accountService.playIntro = false;
   }
-
-  goForward() {   // test
-    this.location.forward();
-  }
-
-  sendingForm() {
-    // hier wird   boolean Variable auf true gesetzt
-    this.accountService.setMeinBoolean(true);
-  }
-
-
-
-
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, doc, getDocs, query, where } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
@@ -121,12 +121,6 @@ export class ResetPasswordComponent {
     }
   }
 
-
-  checkIntro() {
-    this.accountService.isIntro = false;
-  }
-
-
   async resetPassword() {
 
 
@@ -185,7 +179,7 @@ export class ResetPasswordComponent {
 
     this.isPasswordValid = true;
     if (this.isPasswordValid) {
-      this.checkIntro();
+      this.cancelIntro();
       this.isValid = true;
       this.bannerService.show('Passwort geändert', '');
       // this.bannerService.show('Password changed', '');
@@ -193,7 +187,7 @@ export class ResetPasswordComponent {
         this.isValid = false;
         this.router.navigate(['/']).then(() => {
           window.location.reload();
-          this.accountService.isIntro = false;
+          this.accountService.playIntro = false;
         });
       }, 2000);
     }
@@ -202,5 +196,13 @@ export class ResetPasswordComponent {
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
+  }
+
+
+  /**
+   * Cancels the mainpage intro.
+   */
+  cancelIntro() {
+    this.accountService.playIntro = false;
   }
 }

@@ -46,6 +46,8 @@ import { MatListModule } from '@angular/material/list';
 import { HttpClientModule } from '@angular/common/http';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { ReactionCountPipe } from './reaction-count.pipe';
+import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
+import { LoginGoogleComponent } from './login-google/login-google.component';
 
 
 @NgModule({
@@ -71,6 +73,8 @@ import { ReactionCountPipe } from './reaction-count.pipe';
     DialogChannelAddNewMembersComponent,
     ImprintComponent,
     ReactionCountPipe,
+    PrivacyPolicyComponent,
+    LoginGoogleComponent,
   ],
   imports: [
     BrowserModule,

@@ -274,7 +274,7 @@ export class MainpageHeaderComponent {
    * Checks if the introduction is shown and sets its status to false.
    */
   checkIntro(): void {
-    this.accountService.isIntro = false;
+    this.accountService.playIntro = false;
   }
 
 
