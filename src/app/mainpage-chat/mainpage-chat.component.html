@@ -59,12 +59,11 @@
 
 
                 <div *ngIf="thread.uploadedFile" class="file-container">
-                    <img (click)="openTrash(thread.id,thread.uploadedFile,thread)" class="thread-file"
-                        [src]="thread.uploadedFile">
-                    <div class="delete-container" *ngIf="showTrashMap[thread.id]">
+                    <img class="thread-file"[src]="thread.uploadedFile">
+                    <!-- <div class="delete-container" *ngIf="showTrashMap[thread.id]">
                         <span (click)="deleteImage(thread)" class="material-symbols-outlined">delete</span>
                         <span>{{ uploadedFileName }}</span>
-                    </div>
+                    </div> -->
                 </div>
 
 
@@ -232,7 +231,7 @@
             <!-- /// CSS Update  -->
 
             <div class="file-input-container">   
-                <input type="file" (change)="uploadedImage($event)" id="fileInput" class="custom-file-input"
+                <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input"
                     aria-label="Datei hochladen">
                 <label for="fileInput">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">

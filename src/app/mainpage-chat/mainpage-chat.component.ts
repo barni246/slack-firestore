@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -37,10 +37,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannelMembers = [];
   user: User;
   loadedMessageContent: string;
-  uploadedFileUrls = [];
-  dateiName = '';
-  uploadedFileName = '';
-  showTrashMap: { [id: string]: boolean } = {};
+  
+  //showTrashMap: { [id: string]: boolean } = {};
 
   userCollection = collection(this.firestore, 'users');
   channelCollection = collection(this.firestore, 'channels');
@@ -56,6 +54,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
 
+  projectImages: string[] = [];                   // upload image
+  currentUploadedFile: string;                   // upload image
+  uploadedFileUrls = [];                       // upload image
+  dateiName = '';                               // upload image
+  uploadedFileName = '';                        // upload image
+
   constructor(
     public dialog: MatDialog,
     public channelService: ChannelServiceService,
@@ -68,6 +72,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupChannel();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
+    this.checkImageInLocalStorage();                                // upload image
+
   }
 
 
@@ -155,14 +161,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    */
   async sendMessage(form: NgForm): Promise<void> {
     if (!form.valid) return;
-    this.loading = true;
-
-    this.setMessageProperties();
-    await this.addAndUpdateThread();
-
-    this.userIsActive();
-    this.resetFormAndVariables(form);
-  }
+      this.loading = true;
+      this.setMessageProperties();
+      await this.addAndUpdateThread();
+      this.userIsActive();
+      this.resetFormAndVariables(form);
+   }
 
 
   /**
@@ -252,6 +256,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   async deleteMessage(threadId: string): Promise<void> {
     const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
+    await this.deleteImage(threadId);
     await deleteDoc(threadDocRef);
   }
 
@@ -377,6 +382,37 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
+  /**
+   * Unsubscribes from all active subscriptions.
+   */
+  ngOnDestroy(): void {
+    this.unsubscribeChannels();
+    this.unsubscribeThreads();
+  }
+
+
+  /**
+   * Unsubscribes from channel subscription if active.
+   */
+  private unsubscribeChannels(): void {
+    if (this.channelSubscription) {
+      this.channelSubscription.unsubscribe();
+    }
+  }
+
+
+  /**
+   * Unsubscribes from all threads if active.
+   */
+  private unsubscribeThreads(): void {
+    if (this.unsubThreads) {
+      this.unsubThreads();
+    }
+  }
+
+
+// ******************************  active status ***********************************
+  
   async userIsActive() {
     const userCollection = collection(this.firestore, 'users');
     const localStorageKeyLoggedIn = 'loggedInUser';
@@ -434,10 +470,15 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-  async uploadedImage(event: any) {
+// ***********************************  upload and delete images  *******************************
+
+
+  async uploadImage(event: any) {
+
     try {
       const file = event.target.files[0];
       const filePath = `${file.name}`;
+      localStorage.setItem('currentImage', JSON.stringify(filePath));
       const fileRef = ref(this.storage, filePath);
       const uploadTask = uploadBytesResumable(fileRef, file);
       const snapshot = await uploadTask;
@@ -445,8 +486,21 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
       this.accountService.imagePathService = downloadURL;
       this.uploadedFileUrls.push(downloadURL);
       this.dateiName = filePath;
+      let fileInput = document.getElementById('fileInput') as HTMLInputElement;
+      if (fileInput) {
+        fileInput.value = '';
+      }
     } catch (error) {
       console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
+    }
+  }
+
+
+  checkImageInLocalStorage() {
+    const storedImage = localStorage.getItem('currentImage');
+    if (storedImage) {
+      const fileName = JSON.parse(storedImage);
+      this.deletePreviewImage(fileName);
     }
   }
 
@@ -454,39 +508,57 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   async deletePreviewImage(fileName) {
     try {
       const fileRef = ref(this.storage, fileName);
-      await deleteObject(fileRef);
-      this.uploadedFileUrls = [];
-      this.dateiName = '';
+      this.projectImages = [];
+      await this.getProjectImages();
+      this.getNumberOfImage(fileRef['name']);
+      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      if (numberOfImageDatei === 0) {
+        this.uploadedFileUrls = [];
+        this.dateiName = '';
+        await deleteObject(fileRef);
+      } else {
+        this.uploadedFileUrls = [];
+        this.dateiName = '';
+      }
+
     } catch (error) {
       console.error(`Fehler beim Löschen der Datei ${fileName}:`, error);
     }
   }
-  
- 
+
+
+  getNumberOfImage(currentImage: string): number {
+    const count = this.projectImages.filter(image => image === currentImage).length;
+    return count;
+  }
+
+
   splitUrltoFileName(url) {
     const urlParts = url.split('/');
     const fileNameWithQueryParams = urlParts[urlParts.length - 1];
     const fileName = fileNameWithQueryParams.split('?')[0];
     this.uploadedFileName = fileName;
   }
-  
-
-  openTrash(id: string, url, thread) {
-    if (thread.ownerEmail === this.accountService.getLoggedInUser().email) {
-      this.splitUrltoFileName(url);
-      this.showTrashMap[id] = !this.showTrashMap[id];
-    }
-
-  }
 
 
-  async deleteImage(thread) {
+  async deleteImage(threadId: string) {
     try {
       const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
-      const threadDocRef = doc(channelDocRef, 'threads', thread.id);
-      await updateDoc(threadDocRef, { uploadedFile: '' });
+      const threadDocRef = doc(channelDocRef, 'threads', threadId);
+      const threadData = (await getDoc(threadDocRef)).data();
+      const threadUrl = threadData['uploadedFile'];
+      this.splitUrltoFileName(threadUrl);
       const fileRef = ref(this.storage, this.uploadedFileName);
-      await deleteObject(fileRef);
+      this.projectImages = [];
+      await this.getProjectImages();
+      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      if (numberOfImageDatei === 1) {
+        await updateDoc(threadDocRef, { uploadedFile: '' });
+        await deleteObject(fileRef);
+      } else {
+        await updateDoc(threadDocRef, { uploadedFile: '' });
+      }
+
     } catch (error) {
       console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
     }
@@ -494,31 +566,63 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
 
-  /**
-   * Unsubscribes from all active subscriptions.
-   */
-  ngOnDestroy(): void {
-    this.unsubscribeChannels();
-    this.unsubscribeThreads();
-  }
+  async getProjectImages() {
+    const usersCollection = collection(this.firestore, 'users');
+    const usersQuerySnapshot = await getDocs(query(usersCollection));
 
+    usersQuerySnapshot.forEach((userDoc) => {
+      const userData: DocumentData = userDoc.data();
 
-  /**
-   * Unsubscribes from channel subscription if active.
-   */
-  private unsubscribeChannels(): void {
-    if (this.channelSubscription) {
-      this.channelSubscription.unsubscribe();
+      if (userData['avatarSrc']) {
+        const urlParts = userData['avatarSrc'].split('/');
+        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+        const parts = fileNameWithQueryParams.split('?');
+        const fileName = parts[0];
+
+        this.projectImages.push(fileName);
+      }
+    });
+    const channelsCollection = collection(this.firestore, 'channels');
+    const channelsQuerySnapshot = await getDocs(query(channelsCollection));
+
+    for (const channelsDoc of channelsQuerySnapshot.docs) {
+      const threadsCollection = collection(channelsDoc.ref, 'threads');
+      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+
+      threadsQuerySnapshot.forEach(async (threadDoc) => {
+        const threadData: DocumentData = threadDoc.data();
+
+        if (threadData['uploadedFile']) {
+          const urlParts = threadData['uploadedFile'].split('/');
+          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+          const parts = fileNameWithQueryParams.split('?');
+          const fileName = parts[0];
+
+          this.projectImages.push(fileName);
+        }
+        const answersCollection = collection(threadDoc.ref, 'answers');
+        const answersQuerySnapshot = await getDocs(query(answersCollection));
+
+        answersQuerySnapshot.forEach((answerDoc) => {
+          const answerData: DocumentData = answerDoc.data();
+
+          if (answerData['uploadedFile']) {
+            const urlParts = answerData['uploadedFile'].split('/');
+            const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+            const parts = fileNameWithQueryParams.split('?');
+            const fileName = parts[0];
+            this.projectImages.push(fileName);
+          }
+        });
+      });
     }
+    console.log('this.projectImages', this.projectImages);
   }
 
 
-  /**
-   * Unsubscribes from all threads if active.
-   */
-  private unsubscribeThreads(): void {
-    if (this.unsubThreads) {
-      this.unsubThreads();
-    }
-  }
+
+
+  
+
+
 }
