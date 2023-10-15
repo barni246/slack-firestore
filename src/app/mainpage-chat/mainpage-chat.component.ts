@@ -73,7 +73,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupChannel();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
-    this.checkImageInLocalStorage();                                // upload image
+    //this.checkImageInLocalStorage(); 
+   // this.getProjectImages();                               // upload image
 
   }
 
@@ -479,7 +480,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     try {
       const file = event.target.files[0];
       const filePath = `${file.name}`;
-      localStorage.setItem('currentImage', JSON.stringify(filePath));
+      //localStorage.setItem('currentImage', JSON.stringify(filePath));
       const fileRef = ref(this.storage, filePath);
       const uploadTask = uploadBytesResumable(fileRef, file);
       const snapshot = await uploadTask;
@@ -564,47 +565,101 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-
   async getProjectImages() {
-    const usersCollection = collection(this.firestore, 'users');
-    const usersQuerySnapshot = await getDocs(query(usersCollection));
+    await this.getDMThreadsImages();
+    await this.getUsersImages();
+    await this.getChannelsImages();
+    console.log('this.projectImages', this.projectImages);
+  }
+  
 
-    usersQuerySnapshot.forEach((userDoc) => {
-      const userData: DocumentData = userDoc.data();
-
-      if (userData['avatarSrc']) {
-        const urlParts = userData['avatarSrc'].split('/');
-        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-        const parts = fileNameWithQueryParams.split('?');
-        const fileName = parts[0];
-
-        this.projectImages.push(fileName);
-      }
-    });
-    const channelsCollection = collection(this.firestore, 'channels');
-    const channelsQuerySnapshot = await getDocs(query(channelsCollection));
-
-    for (const channelsDoc of channelsQuerySnapshot.docs) {
-      const threadsCollection = collection(channelsDoc.ref, 'threads');
+  async getDMThreadsImages() {
+    const dMCollection = collection(this.firestore, 'direct-messages')
+    const dMQuerySnapshot = await getDocs(query(dMCollection));
+  
+    for (const dMDoc of dMQuerySnapshot.docs) {
+      const threadsCollection = collection(dMDoc.ref, 'threads');
       const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-
+  
       threadsQuerySnapshot.forEach(async (threadDoc) => {
         const threadData: DocumentData = threadDoc.data();
-
+  
         if (threadData['uploadedFile']) {
           const urlParts = threadData['uploadedFile'].split('/');
           const fileNameWithQueryParams = urlParts[urlParts.length - 1];
           const parts = fileNameWithQueryParams.split('?');
           const fileName = parts[0];
+  
+          this.projectImages.push(fileName);
+        }
+      });
+    }
+  }
 
+  
+  
+  async getUsersImages() {
+    const usersCollection = collection(this.firestore, 'users');
+    const usersQuerySnapshot = await getDocs(query(usersCollection));
+  
+    usersQuerySnapshot.forEach((userDoc) => {
+      const userData: DocumentData = userDoc.data();
+  
+      if (userData['avatarSrc']) {
+        const urlParts = userData['avatarSrc'].split('/');
+        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+        const parts = fileNameWithQueryParams.split('?');
+        const fileName = parts[0];
+  
+        this.projectImages.push(fileName);
+      }
+    });
+  
+    for (const channelsDoc of usersQuerySnapshot.docs) {
+      const threadsCollection = collection(channelsDoc.ref, 'self-messages');
+      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+  
+      threadsQuerySnapshot.forEach(async (threadDoc) => {
+        const threadData: DocumentData = threadDoc.data();
+  
+        if (threadData['uploadedFile']) {
+          const urlParts = threadData['uploadedFile'].split('/');
+          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+          const parts = fileNameWithQueryParams.split('?');
+          const fileName = parts[0];
+  
+          this.projectImages.push(fileName);
+        }
+      });
+    }
+  }
+  
+
+  async getChannelsImages() {
+    const channelsCollection = collection(this.firestore, 'channels');
+    const channelsQuerySnapshot = await getDocs(query(channelsCollection));
+  
+    for (const channelsDoc of channelsQuerySnapshot.docs) {
+      const threadsCollection = collection(channelsDoc.ref, 'threads');
+      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+  
+      threadsQuerySnapshot.forEach(async (threadDoc) => {
+        const threadData: DocumentData = threadDoc.data();
+  
+        if (threadData['uploadedFile']) {
+          const urlParts = threadData['uploadedFile'].split('/');
+          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+          const parts = fileNameWithQueryParams.split('?');
+          const fileName = parts[0];
+  
           this.projectImages.push(fileName);
         }
         const answersCollection = collection(threadDoc.ref, 'answers');
         const answersQuerySnapshot = await getDocs(query(answersCollection));
-
+  
         answersQuerySnapshot.forEach((answerDoc) => {
           const answerData: DocumentData = answerDoc.data();
-
+  
           if (answerData['uploadedFile']) {
             const urlParts = answerData['uploadedFile'].split('/');
             const fileNameWithQueryParams = urlParts[urlParts.length - 1];
@@ -615,13 +670,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
         });
       });
     }
-    console.log('this.projectImages', this.projectImages);
   }
-
-
-
-
-
-
+  
+ 
 
 }
