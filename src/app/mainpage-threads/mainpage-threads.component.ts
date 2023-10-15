@@ -65,7 +65,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.setupChannel();
     this.setupThread();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
-    //this.checkImageInLocalStorage();                                // upload image
+    this.checkImageInLocalStorage();                                // upload image
   }
 
 
@@ -578,24 +578,22 @@ checkImageInLocalStorage() {
 
 
 async deletePreviewImage(fileName) {
-  try {
+  
     const fileRef = ref(this.storage, fileName);
     this.projectImages = [];
     await this.getProjectImages();
-    this.getNumberOfImage(fileRef['name']);
-    const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
-    if (numberOfImageDatei === 0) {
-      this.uploadedFileUrls = [];
-      this.dateiName = '';
-      await deleteObject(fileRef);
-    } else {
-      this.uploadedFileUrls = [];
-      this.dateiName = '';
+    if (fileRef['name']) {
+      this.getNumberOfImage(fileRef['name']);
+      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      if (numberOfImageDatei === 0) {
+        this.uploadedFileUrls = [];
+        this.dateiName = '';
+        await deleteObject(fileRef);
+      } else {
+        this.uploadedFileUrls = [];
+        this.dateiName = '';
+      }
     }
-
-  } catch (error) {
-    console.error(`Fehler beim Löschen der Datei ${fileName}:`, error);
-  }
 }
 
 

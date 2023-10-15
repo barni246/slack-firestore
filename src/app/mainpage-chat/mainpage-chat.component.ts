@@ -29,7 +29,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openLeftSidenav = new EventEmitter<void>();
 
   firestore: Firestore = inject(Firestore);
-  
+
 
   currentChannel = new Channel();
   message = new Thread();
@@ -37,7 +37,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannelMembers = [];
   user: User;
   loadedMessageContent: string;
-  
+
   //showTrashMap: { [id: string]: boolean } = {};
 
   userCollection = collection(this.firestore, 'users');
@@ -73,7 +73,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupChannel();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
-   // this.checkImageInLocalStorage();                                // upload image
+    this.checkImageInLocalStorage();                                // upload image
 
   }
 
@@ -162,12 +162,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    */
   async sendMessage(form: NgForm): Promise<void> {
     if (!form.valid) return;
-      this.loading = true;
-      this.setMessageProperties();
-      await this.addAndUpdateThread();
-      this.userIsActive();
-      this.resetFormAndVariables(form);
-   }
+    this.loading = true;
+    this.setMessageProperties();
+    await this.addAndUpdateThread();
+    this.userIsActive();
+    this.resetFormAndVariables(form);
+  }
 
 
   /**
@@ -412,8 +412,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-// ******************************  active status ***********************************
-  
+  // ******************************  active status ***********************************
+
   async userIsActive() {
     const userCollection = collection(this.firestore, 'users');
     const localStorageKeyLoggedIn = 'loggedInUser';
@@ -471,7 +471,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   }
 
 
-// ***********************************  upload and delete images  *******************************
+  // ***********************************  upload and delete images  *******************************
 
 
   async uploadImage(event: any) {
@@ -507,24 +507,22 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
   async deletePreviewImage(fileName) {
-    try {
+    
       const fileRef = ref(this.storage, fileName);
       this.projectImages = [];
       await this.getProjectImages();
-      this.getNumberOfImage(fileRef['name']);
-      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
-      if (numberOfImageDatei === 0) {
-        this.uploadedFileUrls = [];
-        this.dateiName = '';
-        await deleteObject(fileRef);
-      } else {
-        this.uploadedFileUrls = [];
-        this.dateiName = '';
+      if (fileRef['name']) {
+        this.getNumberOfImage(fileRef['name']);
+        const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+        if (numberOfImageDatei === 0) {
+          this.uploadedFileUrls = [];
+          this.dateiName = '';
+          await deleteObject(fileRef);
+        } else {
+          this.uploadedFileUrls = [];
+          this.dateiName = '';
+        }
       }
-
-    } catch (error) {
-      console.error(`Fehler beim Löschen der Datei ${fileName}:`, error);
-    }
   }
 
 
@@ -623,7 +621,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
 
 
 
-  
+
 
 
 }
