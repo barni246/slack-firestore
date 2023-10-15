@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { User } from 'src/models/user.class';
 import { AccountServiceService } from '../account-service.service';
-import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
 import { updateDoc, doc, getDoc } from 'firebase/firestore';
 import { Router } from '@angular/router';
 
@@ -12,13 +12,10 @@ import { Router } from '@angular/router';
 })
 export class LoginComponent {
   firestore: Firestore = inject(Firestore);
-
-  playIntro: boolean = true;
+  userCollection = collection(this.firestore, "users");
   user: User = new User();
-  emailExists: boolean = false;
   isEmailValid: boolean = false;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
   showPassword: boolean = false;
   passwordExists: boolean = false;
   isPasswordValid: boolean = false;
@@ -26,46 +23,40 @@ export class LoginComponent {
   constructor(
     public accountService: AccountServiceService,
     private router: Router) {
-    this.playIntro = accountService.playIntro;
-  }
-
-  cancelIntro() {
-    this.playIntro = false;
   }
 
 
-  togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
-  }
-
-
-  async checkUserEmail() {
+  /**
+   * Validates a user's email.
+   */
+  async checkUserEmail(): Promise<void> {
     this.isEmailValid = false;
 
     if (this.user.email === '' || !this.emailPattern.test(this.user.email)) {
       return;
     }
 
-    const collRef = collection(this.firestore, "users");
-    const q = query(collRef, where("email", "==", this.user.email));
+    const q = query(this.userCollection, where("email", "==", this.user.email));
     const querySnapshot = await getDocs(q);
-    this.emailExists = !querySnapshot.empty;
 
-    if (this.emailExists) {
+    if (!querySnapshot.empty) {
       this.isEmailValid = true;
     }
   }
 
 
-  async checkUserPassword() {
+  /**
+   * Validates a user's password by checking the entered password against the stored password.
+   * It first validates the user email and then if the user exists, it validates the password.
+   */
+  async checkUserPassword(): Promise<void> {
     this.isPasswordValid = false;
 
     if (this.user.password === '' || this.user.email === '' || !this.emailPattern.test(this.user.email)) {
       return;
     }
 
-    const collRef = collection(this.firestore, "users");
-    const q = query(collRef, where("email", "==", this.user.email));
+    const q = query(this.userCollection, where("email", "==", this.user.email));
     const querySnapshot = await getDocs(q);
 
     if (!querySnapshot.empty) {
@@ -78,54 +69,105 @@ export class LoginComponent {
   }
 
 
-  async login() {
-    const email = this.user.email;
-    const password = this.user.password;
+  /**
+   * Authenticate and log in a user.
+   */
+  async login(): Promise<void> {
+    const { email, password } = this.user;
 
     if (email && password) {
-      const collRef = collection(this.firestore, "users");
-      const querySnapshot = await getDocs(collRef);
+      try {
+        const userDoc = await this.findUserByEmail(email);
 
-      querySnapshot.forEach(async (queryDocSnapshot) => {
-        const userData = queryDocSnapshot.data() as User;
-
-        if (userData.email === email) {
-          if (userData.password === password) {
-            console.log('Erfolgreich angemeldet');
-            const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
-            await updateDoc(userDocRef, {
-              loggedIn: true,
-              isActive: true
-            });
-            const userDoc = await getDoc(userDocRef);
-            const updatedUserData = userDoc.data() as User;
-            this.accountService.setLoggedInUser(updatedUserData);
-            this.router.navigate(['/main']);
-          }
+        if (!userDoc) {
+          console.error("No user found with provided email");
+          return;
         }
-      });
+
+        const userData = userDoc.data() as User;
+        await this.verifyPasswordAndLoginUser(userData, password, userDoc.ref);
+
+      } catch (error) {
+        console.error("Error logging in:", error);
+      }
     }
   }
 
 
-  goToGoogleLogin() {
-    window.location.href = '/google-login';
+  /**
+   * Find a user document by email.
+   * @param {string} email - The email of the user.
+   */
+  private async findUserByEmail(email: string) {
+    const userQuery = query(this.userCollection, where('email', '==', email));
+    const querySnapshot = await getDocs(userQuery);
+    return querySnapshot.empty ? null : querySnapshot.docs[0];
+  }
+
+
+  /**
+   * Verify the provided password and log the user in if it's correct.
+   * @param {User} userData - The data of the user.
+   * @param {string} password - The password to be verified.
+   * @param {DocumentReference<DocumentData>} userDocRef - Reference to the user document.
+   */
+  private async verifyPasswordAndLoginUser(userData: User, password: string, userDocRef: DocumentReference<DocumentData>): Promise<void> {
+    if (userData.password !== password) {
+      throw new Error("Incorrect password");
+    }
+
+    await this.updateLoginStatus(userDocRef);
+    this.accountService.setLoggedInUser(userData);
+    this.router.navigate(['/main']);
+  }
+
+
+  /**
+   * Update the login status of a user.
+   * @param {DocumentReference<DocumentData>} userDocRef - Reference to the user document.
+   */
+  private async updateLoginStatus(userDocRef: DocumentReference<DocumentData>): Promise<void> {
+    await updateDoc(userDocRef, {
+      loggedIn: true,
+      isActive: true
+    });
   }
 
 
   /**
    * Executes the login as guest with a special id and navigates to the mainpage
    */
-  async guestLogin() {
+  async guestLogin(): Promise<void> {
     const guestID = 'ENbhuJkGlQAtqOEKeWw3';
-    const userDocRef = doc(this.firestore, 'users', guestID);
-    await updateDoc(userDocRef, {
-      loggedIn: true,
-      isActive: true
-    });
+    const userDocRef = doc(this.userCollection, guestID);
+    await this.updateLoginStatus(userDocRef);
     const userDoc = await getDoc(userDocRef);
     const updatedUserData = userDoc.data() as User;
     this.accountService.setLoggedInUser(updatedUserData);
     this.router.navigate(['/main']);
+  }
+
+
+  /**
+   * Changes the path to google-login.
+   */
+  goToGoogleLogin(): void {
+    window.location.href = '/google-login';
+  }
+
+
+  /**
+   * Toggles the password visibility.
+   */
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+
+  /**
+   * Cancels the mainpage intro.
+   */
+  cancelIntro(): void {
+    this.accountService.playIntro = false;
   }
 }

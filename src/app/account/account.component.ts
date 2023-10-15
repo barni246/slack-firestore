@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
   templateUrl: './account.component.html',
   styleUrls: ['./account.component.scss']
 })
-export class AccountComponent  {
+export class AccountComponent {
 
   showPassword: boolean = false;
 
@@ -16,7 +16,10 @@ export class AccountComponent  {
     public router: Router) { }
 
 
-  saveNewUser() {
+  /**
+   * Saves the input information in the account service and navigates to the select avatar page.
+   */
+  saveNewUser(): void {
     this.router.navigate(['/profile']);
   }
 
@@ -32,7 +35,7 @@ export class AccountComponent  {
   /**
    * Cancels the mainpage intro.
    */
-  cancelIntro() {
+  cancelIntro(): void {
     this.accountService.playIntro = false;
   }
 }

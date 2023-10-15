@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Router } from '@angular/router';
-import { Firestore, query, where } from '@angular/fire/firestore';
+import { Firestore, addDoc, query, where } from '@angular/fire/firestore';
 import { collection, getDocs } from 'firebase/firestore';
-import { User } from 'src/models/user.class';
 import { BannerServiceService } from '../banner-service.service';
 import { Subscription } from 'rxjs';
+import { FormBuilder } from '@angular/forms';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'app-send-link-to-user',
@@ -13,26 +14,31 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./send-link-to-user.component.scss']
 })
 export class SendLinkToUserComponent {
-
-  isSent: boolean = false;
-  email: string = '';
-  user: User = new User();
-
-  emailExists: boolean = false;
-  isEmailValid: boolean = false;
-  emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  firestore: Firestore = inject(Firestore);
+  userCollection = collection(this.firestore, "users");
 
   bannerSubscription: Subscription;
-
+  
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
   bannerImg: string = '';
+  
+  email: string = '';
+  token: string = '';
+  resetPasswordMessage: string = `Vergib dein neues Passwort auf dieser Seite: dabubble.timvoigt.ch/reset-password`;
+  secretKey: string = "xaygapnd";
+
+  sending: boolean = false;
+  isEmailValid: boolean = false;
+  emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 
   constructor(
     public accountService: AccountServiceService,
     public router: Router,
-    private firestore: Firestore,
-    public bannerService: BannerServiceService) {
+    public bannerService: BannerServiceService,
+    private fb: FormBuilder,
+    private httpClient: HttpClient) {
     this.initializeBanner();
   }
 
@@ -40,7 +46,7 @@ export class SendLinkToUserComponent {
   /**
    * Subscribes to changes for the banner to show them when called.
    */
-  initializeBanner() {
+  initializeBanner(): void {
     this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
@@ -50,66 +56,87 @@ export class SendLinkToUserComponent {
     );
   }
 
-  async sendEmail() {
-    if (this.emailExists) {
-      this.isSent = true;
-      this.bannerService.show('Email gesendet', '');
-      // this.bannerService.show('Email sent', '');
-      setTimeout(() => {
-        this.isSent = false;
-        this.router.navigate(['/reset-password']);
-      }, 1800);
-      this.accountService.emailResetPassword = this.email;
-      console.log('send-link-to-user', this.accountService.emailResetPassword);
 
-      const form = document.createElement('form');
-      form.setAttribute('method', 'POST');
-      form.setAttribute('action', 'https://barnabas-gonda.de/message/send_link.php');
-
-      const input = document.createElement('input');
-      input.setAttribute('type', 'hidden');
-      input.setAttribute('name', 'email');
-      input.setAttribute('value', this.email);
-
-      form.appendChild(input);
-      document.body.appendChild(form);
-
-      try {
-        const response = await fetch('https://barnabas-gonda.de/message/send_link.php', {
-          method: 'POST',
-          body: new FormData(form)
-        });
-        this.email = '';
-        if (!response.ok) {
-          throw new Error('Beim Senden der E-Mail ist ein Fehler aufgetreten.');
-        }
-      } catch (error) {
-        console.error(error.message);
-      }
-    }
-  }
-
-  async checkUserEmail() {
+  /**
+   * Validates a user's email.
+   */
+  async checkUserEmail(): Promise<void> {
     this.isEmailValid = false;
 
     if (this.email === '' || !this.emailPattern.test(this.email)) {
       return;
     }
 
-    const collRef = collection(this.firestore, "users");
-    const q = query(collRef, where("email", "==", this.email));
+    const q = query(this.userCollection, where("email", "==", this.email));
     const querySnapshot = await getDocs(q);
-    this.emailExists = !querySnapshot.empty;
 
-    if (this.emailExists) {
+    if (!querySnapshot.empty) {
       this.isEmailValid = true;
     }
   }
 
+
+  // /**
+  //  * Generate a secure, random token for password reset functionality.
+  //  * @returns {Promise<string>} A secure, random token.
+  //  */
+  // async generatePasswordResetToken(): Promise<string> {
+  //   try {
+  //     const array = new Uint8Array(20);
+  //     crypto.getRandomValues(array);
+  //     return Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
+  //   } catch (error) {
+  //     console.error('Failed to generate token', error);
+  //     throw error;
+  //   }
+  // }
+
+
+  // async generateToken(event: any) {
+  //   try {
+  //     this.token = await this.generatePasswordResetToken();
+  //     await this.saveToken();
+  //     await this.sendMail(event);
+  //   } catch (error) {
+  //     console.error('Error generating token:', error);
+  //   }
+  // }
+
+
+  // async saveToken() {
+  //   const tokenCache = collection(this.firestore, 'password-reset-tokens');
+  //   const tokenData = {
+  //     id: this.token,
+  //     email: this.email,
+  //     date: new Date(),
+  //   };
+  //   await addDoc(tokenCache, tokenData);
+  // }
+
+  sendMail(event: any) {
+    this.sending = true;
+    event.preventDefault();
+    const data = new FormData(event.target);
+
+    fetch(`https://formspree.io/f/${this.secretKey}`, {
+      method: "POST",
+      body: data,
+      headers: {
+        'Accept': 'application/json'
+      }
+    }).then(() => {
+      this.sending = false;
+      this.router.navigate(['/send-link-success']);
+    }).catch((error) => {
+      console.log(error);
+    });
+  }
+
+
   /**
    * Cancels the mainpage intro.
    */
-  cancelIntro() {
+  cancelIntro(): void {
     this.accountService.playIntro = false;
   }
 }

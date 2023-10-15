@@ -1,25 +1,29 @@
 <div class="login-dialog-content flex-center p-relative">
   <img class="logo-and-title p-absolute hide-mobile pointer" src="assets/img/logo.png" [routerLink]="'/'">
   <div class="hide-desktop logo-box d-flex ai-center p-absolute animation-stop pointer" [routerLink]="'/'">
-      <img class="logo" src="assets/img/logo/logo.png">
-      <span>DABubble</span>
+    <img class="logo" src="assets/img/logo/logo.png">
+    <span>DABubble</span>
   </div>
 
-  <mat-card class="login-card d-flex f-column ai-center" [class.opa-03]="isSent">
-    <h1>Passwort zurücksetzen</h1>
-    <span class="dialog-span text-center">Bitte geben Sie Ihre E-mail Adresse ein.</span>
-    <div class="login-input-container d-flex ai-center j-start pointer p-relative">
-      <img class="input-icon" src="assets/img/mail.png">
-      <input [(ngModel)]="email" (ngModelChange)="checkUserEmail()" type="email" name="email" placeholder="E-mail"
-        autocomplete="on" ngModel #emailInput="ngModel">
-      <span *ngIf="!isEmailValid && emailInput.touched && emailInput.value !== ''" class="warn p-absolute">
-        * Diese E-Mail-Adresse ist leider ungültig.
-      </span>
-    </div>
-    <span class="dialog-span text-center">Wir senden Ihnen eine E-Mail, über die sie ihr Passwort ändern können.</span>
-    <div class="btn-container j-end w-100">
-      <button class="btn-primary" (click)="sendEmail()" [disabled]="!emailExists">E-Mail senden</button>
-    </div>
+  <mat-card class="login-card d-flex f-column ai-center" [class.opa-03]="sending">
+    <form (submit)="sendMail($event)" class="d-flex f-column ai-center">
+      <h1>Passwort zurücksetzen</h1>
+      <span class="dialog-span text-center">Bitte geben Sie Ihre E-mail Adresse ein.</span>
+      <div class="login-input-container d-flex ai-center j-start pointer p-relative">
+        <img class="input-icon" src="assets/img/mail.png">
+        <input [(ngModel)]="email" (ngModelChange)="checkUserEmail()" type="email" name="email" placeholder="E-mail"
+          autocomplete="on" #emailInput="ngModel" required>
+        <span *ngIf="!isEmailValid && emailInput.touched && emailInput.value !== ''" class="warn p-absolute">
+          *Diese E-Mail-Adresse ist leider ungültig.
+        </span>
+      </div>
+      <textarea name="message" [(ngModel)]="resetPasswordMessage" class="d-none"></textarea>
+      <span class="dialog-span text-center">Wir senden Ihnen eine E-Mail, über die sie ihr Passwort ändern
+        können.</span>
+      <div class="btn-container j-end w-100">
+        <button class="btn-primary" type="submit" [disabled]="!isEmailValid">E-Mail senden</button>
+      </div>
+    </form>
 
     <mat-icon class="go-back-icon p-absolute pointer flex-center" (click)="cancelIntro()"
       [routerLink]="'/'">arrow_back</mat-icon>

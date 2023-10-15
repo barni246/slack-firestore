@@ -1,11 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
-import { Firestore, collection, doc, getDocs, query, where } from '@angular/fire/firestore';
-import { User } from 'src/models/user.class';
-import { updateDoc } from 'firebase/firestore';
-import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Firestore, collection, getDocs, query, updateDoc, where } from '@angular/fire/firestore';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription, debounceTime } from 'rxjs';
 import { BannerServiceService } from '../banner-service.service';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-reset-password',
@@ -13,18 +12,19 @@ import { BannerServiceService } from '../banner-service.service';
   styleUrls: ['./reset-password.component.scss']
 })
 export class ResetPasswordComponent implements OnInit {
+  firestore: Firestore = inject(Firestore);
+
+  token: string | null = null;
+  // tokenValid: boolean = false;
   newPassword: string = '';
   confirmPassword: string = '';
-  passwordForm: any;
-  isValid = false;
-  isPasswordValid = true;
-  isNewPasswordNotValid = false;
-  isConfirmPasswordNotValid = false;
-  isPatternValid = false;
-  showPassword = false;
-  newPasswordExists = false;
-  isEmailExist = true;
+  resetEmail: string = '';
+
+  showPassword: boolean = false;
+  isPasswordValid: boolean = false;
+  isPasswordEmpty: boolean = false;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
+  passwordsMatch: boolean = false;
 
   bannerSubscription: Subscription;
 
@@ -32,20 +32,70 @@ export class ResetPasswordComponent implements OnInit {
   bannerMsg: string = '';
   bannerImg: string = '';
 
+  private checkPasswordSubject = new Subject<void>();
+
   constructor(
+    // private route: ActivatedRoute,
     public accountService: AccountServiceService,
-    private firestore: Firestore,
     private router: Router,
     public bannerService: BannerServiceService) {
-    this.initializeBanner();
+      this.checkPasswordSubject.pipe(
+        debounceTime(20)
+      ).subscribe(() => {
+        this.passwordCheck();
+      });
   }
 
 
   ngOnInit(): void {
-    if (this.accountService.emailResetPassword) {
-      this.isEmailExist = false;
-    } else {
-      this.isEmailExist = true;
+    // this.token = this.route.snapshot.paramMap.get('token');
+    // this.verifyToken();
+    this.initializeBanner();
+  }
+
+
+  onPasswordChange() {
+    this.checkPasswordSubject.next();
+  }
+
+
+  // async verifyToken() {
+  //   try {
+  //     const tokenCache = collection(this.firestore, 'password-reset-tokens');
+  //     const q = query(tokenCache, where('id', '==', this.token));
+  //     const querySnapshot = await getDocs(q);
+
+  //     if (querySnapshot.empty) {
+  //       console.error('Token not found');
+  //       return;
+  //     }
+  //     const tokenData = querySnapshot.docs[0].data();
+
+  //     const now = new Date();
+  //     const tokenDate = tokenData['date'].toDate();
+  //     const diffInMs = now.getTime() - tokenDate.getTime();
+  //     const diffInMinutes = diffInMs / (1000 * 60);
+
+  //     if (diffInMinutes > 10) {
+  //       this.tokenValid = false;
+  //       return;
+  //     }
+  //     this.resetEmail = tokenData['email'];
+  //     console.log(`Token is valid for ${this.resetEmail}`);
+  //     this.tokenValid = true;
+  //   } catch (error) {
+  //     console.error('Error verifying token:', error);
+  //   }
+  // }
+
+
+  async resetPassword() {
+    const collRef = collection(this.firestore, "users");
+    const q = query(collRef, where("email", "==", this.resetEmail));
+    const querySnapshot = await getDocs(q);
+    if (!querySnapshot.empty) {
+      const userDoc = querySnapshot.docs[0];
+      await updateDoc(userDoc.ref, { password: this.confirmPassword });
     }
   }
 
@@ -64,137 +114,18 @@ export class ResetPasswordComponent implements OnInit {
   }
 
 
-  async passwordCheck() {
-
-
-    const collRef = collection(this.firestore, "users");
-    const querySnapshot = await getDocs(collRef);
-
-    let oldPassword: string | undefined;
-
-    querySnapshot.forEach((queryDocSnapshot) => {
-      const userData = queryDocSnapshot.data() as User;
-      if (userData.email === this.accountService.emailResetPassword) {
-        oldPassword = userData.password;
-        this.isEmailExist = true;
-      } else {
-        this.isEmailExist = false;
-      }
-      if (userData.password === this.newPassword) {
-        this.newPasswordExists = true;
-        this.confirmPassword = '';
-      } else {
-        this.newPasswordExists = false;
-
-      }
-    });
-
-    if (oldPassword === undefined && this.newPassword === this.confirmPassword) {
-
-      this.isPasswordValid = false;
-      this.isNewPasswordNotValid = false;
-      this.isConfirmPasswordNotValid = false;
-
-    } else {
-      this.isNewPasswordNotValid = true;
-      this.isConfirmPasswordNotValid = true;
-      this.isPasswordValid = true;
-    }
-
-    if (this.newPassword === this.confirmPassword) {
-      if (this.newPassword != '' && this.confirmPassword != '' && this.passwordPattern.test(this.newPassword)) {
-        this.isPasswordValid = false
-      } else {
-        this.isPasswordValid = true
-      }
-    }
-
-    this.checkPattern();
-
+  validatePassword() {
+    this.isPasswordValid = this.passwordPattern.test(this.newPassword);
+    this.isPasswordEmpty = this.newPassword === '';
   }
 
 
-  checkPattern() {
-    if (this.passwordPattern.test(this.newPassword)) {
-      console.log('pattern-test: ', this.passwordPattern.test(this.newPassword));
-
-      this.isPatternValid = true;
-    } else {
-      this.isPatternValid = false;
-      this.confirmPassword = '';
-    }
-  }
-
-  async resetPassword() {
-
-
-    if (this.newPassword !== this.confirmPassword) {
-      console.log('Die Passwörter sind nicht gleich!');
-      return;
-    }
-
-    const collRef = collection(this.firestore, "users");
-    const querySnapshot = await getDocs(collRef);
-    let oldPassword: string | undefined;
-    this.newPasswordExists = false;
-
-    querySnapshot.forEach((queryDocSnapshot) => {
-      const userData = queryDocSnapshot.data() as User;
-      if (userData.email === this.accountService.emailResetPassword) {
-        oldPassword = userData.password;
-        this.isEmailExist = true;
-      } else {
-        this.isEmailExist = false;
-      }
-      if (userData.password === this.newPassword) {
-        this.newPasswordExists = true;
-        this.confirmPassword = '';
-
-
-      } else {
-        this.newPasswordExists = false;
-      }
-    });
-
-    // if (oldPassword === undefined) {
-    //   console.log('Benutzer mit dieser E-Mail-Adresse wurde nicht gefunden.');
-    //   return;
-    // }
-
-    // if (this.newPasswordExists) {
-    //   console.log('Das neue Passwort existiert bereits in der Datenbank.');
-    //   return;
-    // }
-
-    // if (this.newPassword === oldPassword) {
-    //   console.log('Das Passwort kann nicht gleich dem alten Passwort sein.');
-    //   return;
-    // }
-
-    const userQuery = query(collection(this.firestore, "users"), where("email", "==", this.accountService.emailResetPassword));
-    const userQuerySnapshot = await getDocs(userQuery);
-
-    userQuerySnapshot.forEach(async (queryDocSnapshot) => {
-      const userDocRef = doc(this.firestore, 'users', queryDocSnapshot.id);
-      await updateDoc(userDocRef, {
-        password: this.newPassword
-      });
-    });
-
-    this.isPasswordValid = true;
-    if (this.isPasswordValid) {
-      this.cancelIntro();
-      this.isValid = true;
-      this.bannerService.show('Passwort geändert', '');
-      // this.bannerService.show('Password changed', '');
-      setTimeout(() => {
-        this.isValid = false;
-        this.router.navigate(['/']).then(() => {
-          window.location.reload();
-          this.accountService.playIntro = false;
-        });
-      }, 2000);
-    }
+  /**
+   * Checks if the new password and the confirm password fields have identical values.
+   * Updates the `passwordsMatch` boolean accordingly.
+   */
+  passwordCheck() {
+    this.passwordsMatch = this.newPassword === this.confirmPassword;
   }
 
 
@@ -206,7 +137,7 @@ export class ResetPasswordComponent implements OnInit {
   /**
    * Cancels the mainpage intro.
    */
-  cancelIntro() {
+  cancelIntro(): void {
     this.accountService.playIntro = false;
   }
 }

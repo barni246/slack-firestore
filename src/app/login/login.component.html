@@ -1,5 +1,5 @@
 <div class="login-cont flex-center p-relative">
-    <div class="hide-mobile" [style.display]="!playIntro ? 'flex' : 'none' ">
+    <div class="hide-mobile" [style.display]="!accountService.playIntro ? 'flex' : 'none' ">
         <img class="logo-after-intro p-absolute hide-mobile" src="assets/img/logo.png">
     </div>
 
@@ -11,8 +11,8 @@
 
     <div class="p-absolute">
         <div class="p-relative" style="width: 100vw; height: 100vh;">
-            <div [style.display]="playIntro ? 'flex' : 'none' " class="intro-cont p-absolute"></div>
-            <div [style.display]="playIntro ? 'flex' : 'none' " class="animation-cont p-absolute hide-mobile">
+            <div [style.display]="accountService.playIntro ? 'flex' : 'none' " class="intro-cont p-absolute"></div>
+            <div [style.display]="accountService.playIntro ? 'flex' : 'none' " class="animation-cont p-absolute hide-mobile">
                 <div class="intro-logo-title hide-mobile">
                     <div class="logo-img-cont p-relative">
                         <img src="assets/img/logo-intro.png">
@@ -20,7 +20,7 @@
                     </div>
                 </div>
             </div>
-            <div class="hide-desktop logo-box d-flex ai-center p-absolute" [class.animation-stop]="!playIntro">
+            <div class="hide-desktop logo-box d-flex ai-center p-absolute" [class.animation-stop]="!accountService.playIntro">
                 <img class="logo" src="assets/img/logo/logo.png">
                 <span>DABubble</span>
             </div>

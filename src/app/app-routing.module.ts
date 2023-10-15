@@ -9,6 +9,7 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
 import { ImprintComponent } from './imprint/imprint.component';
 import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
 import { LoginGoogleComponent } from './login-google/login-google.component';
+import { SendLinkSuccessComponent } from './send-link-success/send-link-success.component';
 
 const routes: Routes = [
   { path: '', component: LoginComponent },
@@ -17,9 +18,10 @@ const routes: Routes = [
   { path: 'profile', component: AccountProfileComponent },
   { path: 'main', component: MainpageComponent },
   { path: 'send-link', component: SendLinkToUserComponent },
-  { path: 'reset-password', component: ResetPasswordComponent },
+  { path: 'send-link-success', component: SendLinkSuccessComponent },
   { path: 'imprint', component: ImprintComponent },
-  { path: 'privacy-policy', component: PrivacyPolicyComponent }
+  { path: 'privacy-policy', component: PrivacyPolicyComponent },
+  { path: 'reset-password', component: ResetPasswordComponent }
 ];
 
 @NgModule({

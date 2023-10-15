@@ -48,6 +48,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { ReactionCountPipe } from './reaction-count.pipe';
 import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
 import { LoginGoogleComponent } from './login-google/login-google.component';
+import { SendLinkSuccessComponent } from './send-link-success/send-link-success.component';
 
 
 @NgModule({
@@ -75,6 +76,7 @@ import { LoginGoogleComponent } from './login-google/login-google.component';
     ReactionCountPipe,
     PrivacyPolicyComponent,
     LoginGoogleComponent,
+    SendLinkSuccessComponent,
   ],
   imports: [
     BrowserModule,

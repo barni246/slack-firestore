@@ -38,7 +38,6 @@ export class AccountProfileComponent {
     public accountService: AccountServiceService,
     public bannerService: BannerServiceService,
     public router: Router) {
-
     this.initializeBanner();
   }
 
@@ -46,7 +45,7 @@ export class AccountProfileComponent {
   /**
    * Subscribes to changes for the banner to show them when called.
    */
-  initializeBanner() {
+  initializeBanner(): void {
     this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
@@ -57,7 +56,11 @@ export class AccountProfileComponent {
   }
 
 
-  async uploadImage(event: any) {
+  /**
+   * Uploads an image to a storage reference and updates the user avatar source.
+   * @param {Event} event - The event object that contains the file input.
+   */
+  async uploadImage(event: any): Promise<void> {
     try {
       this.loading = true;
       const file = event.target.files[0];
@@ -70,12 +73,16 @@ export class AccountProfileComponent {
       this.avatarSet = true;
       this.loading = false;
     } catch (error) {
-      console.error('Fehler beim Hochladen des Bildes:', error);
+      console.error('Error uploading image', error);
     }
   }
 
 
-  async chooseAvatar(i: any) {
+  /**
+   * Sets a chosen avatar to the new user and updates the avatarSet flag.
+   * @param {any} i - The index to select the avatar.
+   */
+  chooseAvatar(i: any): void {
     let fileName = this.avatars[i];
     let imgSrc = `assets/img/${fileName}.png`
     this.accountService.newUser.avatarSrc = imgSrc;
@@ -83,7 +90,11 @@ export class AccountProfileComponent {
   }
 
 
-  async createAccount() {
+  /**
+   * Creates a new user account, updates the document to include the new user's ID,
+   * shows a success banner, and navigates to the home route after a delay.
+   */
+  async createAccount(): Promise<void> {
     this.loading = true;
     const newUser = await addDoc(this.userCollection, this.accountService.newUser.toJSON());
     const newUserDoc = doc(this.userCollection, newUser.id);
@@ -103,7 +114,7 @@ export class AccountProfileComponent {
   /**
    * Cancels the mainpage intro.
    */
-  cancelIntro() {
+  cancelIntro(): void {
     this.accountService.playIntro = false;
   }
 }

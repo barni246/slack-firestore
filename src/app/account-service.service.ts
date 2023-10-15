@@ -12,12 +12,11 @@ export class AccountServiceService {
   localStorageKey: string = 'loggedInUser';
   localStorageKeyActive: string = 'userActivity';
 
-  // currentUser: any = [];
   imagePathService: any = '';
   emailResetPassword: any = '';
 
   playIntro: boolean = true;
-  
+
   newUser: User = new User();
   policyAccepted: boolean = false;
 
@@ -41,6 +40,9 @@ export class AccountServiceService {
   }
 
 
+  /**
+   * Parse and set the logged-in user from local storage.
+   */
   parseLoggedInUser() {
     const storedUser = localStorage.getItem(this.localStorageKey);
     if (storedUser) {
@@ -51,17 +53,27 @@ export class AccountServiceService {
   }
 
 
+  /**
+   * Store the logged-in user data into local storage.
+   * @param {User} user - The user object to be set as the logged-in user.
+   */
   setLoggedInUser(user: User) {
     this.loggedInUser = user;
     localStorage.setItem(this.localStorageKey, JSON.stringify(user));
   }
 
 
+  /**
+   * Retrieve the currently logged-in user data.
+   */
   getLoggedInUser() {
     return this.loggedInUser || new User();
   }
 
 
+  /**
+   * Clear the logged-in user data from local storage and the application state.
+   */
   clearLoggedInUser() {
     this.loggedInUser = null;
     localStorage.removeItem(this.localStorageKey);
@@ -69,6 +81,11 @@ export class AccountServiceService {
   }
 
 
+  /**
+   * Handle image loading errors by setting a fallback image URL.
+   * @param {Event} event - The event object from the error event.
+   * @param {string} fallbackUrl - The URL of the fallback image.
+   */
   handleImageError(event: Event, fallbackUrl: string) {
     const image = event.target as HTMLImageElement;
     image.onerror = null;  // Remove the error handler to prevent looping in case the fallback also fails.
@@ -76,6 +93,9 @@ export class AccountServiceService {
   }
 
 
+  /**
+   * Check if the email entered during account creation is valid and not already in use.
+   */
   async checkUserEmail() {
     this.isEmailValid = false;
     this.isExistingEmail = false;
@@ -96,6 +116,9 @@ export class AccountServiceService {
   }
 
 
+  /**
+   * Validate the user's password based on predefined patterns.
+   */
   checkUserPassword() {
     this.isPasswordValid = false;
     this.isPasswordEmpty = false;
@@ -108,6 +131,9 @@ export class AccountServiceService {
   }
 
 
+  /**
+   * Validate the username based on predefined patterns.
+   */
   checkUserName() {
     this.isNameValid = false;
     this.isNameEmpty = false;
@@ -119,6 +145,10 @@ export class AccountServiceService {
     }
   }
 
+
+  /**
+   * Reset the new user object and policy acceptance flag.
+   */
   resetNewUser() {
     this.newUser = new User();
     this.policyAccepted = false;
