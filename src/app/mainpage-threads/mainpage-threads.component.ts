@@ -65,7 +65,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.setupChannel();
     this.setupThread();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
-    this.checkImageInLocalStorage();                                // upload image
+   // this.checkImageInLocalStorage();                                // upload image
   }
 
 
@@ -550,7 +550,7 @@ async uploadImage(event: any) {
   try {
     const file = event.target.files[0];
     const filePath = `${file.name}`;
-    localStorage.setItem('currentImage', JSON.stringify(filePath));
+    //localStorage.setItem('currentImage', JSON.stringify(filePath));
     const fileRef = ref(this.storage, filePath);
     const uploadTask = uploadBytesResumable(fileRef, file);
     const snapshot = await uploadTask;
