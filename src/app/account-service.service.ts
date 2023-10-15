@@ -14,7 +14,7 @@ export class AccountServiceService {
 
   // currentUser: any = [];
   imagePathService: any = '';
-  emailResetPassword: any = '';
+  emailResetPassword: any = 'info@reiner.com';
 
   playIntro: boolean = true;
   

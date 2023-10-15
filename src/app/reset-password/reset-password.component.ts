@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, doc, getDocs, query, where } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
@@ -12,7 +12,7 @@ import { BannerServiceService } from '../banner-service.service';
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss']
 })
-export class ResetPasswordComponent {
+export class ResetPasswordComponent implements OnInit {
   newPassword: string = '';
   confirmPassword: string = '';
   passwordForm: any;
@@ -23,7 +23,7 @@ export class ResetPasswordComponent {
   isPatternValid = false;
   showPassword = false;
   newPasswordExists = false;
-  isEmailExist = false;
+  isEmailExist = true;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
 
   bannerSubscription: Subscription;
@@ -37,12 +37,16 @@ export class ResetPasswordComponent {
     private firestore: Firestore,
     private router: Router,
     public bannerService: BannerServiceService) {
-    if (this.accountService.emailResetPassword) {
-      this.isEmailExist = true;
-    } else {
-      this.isEmailExist = false;
-    }
     this.initializeBanner();
+  }
+
+
+  ngOnInit(): void {
+    if (this.accountService.emailResetPassword) {
+      this.isEmailExist = false;
+    } else {
+      this.isEmailExist = true;
+    }
   }
 
 
