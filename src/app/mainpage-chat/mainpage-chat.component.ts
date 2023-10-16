@@ -54,12 +54,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
 
-  private storage = getStorage();
-  projectImages: string[] = [];                   // upload image
-  currentUploadedFile: string;                   // upload image
-  uploadedFileUrls = [];                       // upload image
-  dateiName = '';                               // upload image
-  uploadedFileName = '';                        // upload image
+  // private storage = getStorage();
+  // projectImages: string[] = [];                   // upload image
+  // currentUploadedFile: string;                   // upload image
+  // uploadedFileUrls = [];                       // upload image
+  // dateiName = '';                               // upload image
+  // uploadedFileName = '';                        // upload image
 
   constructor(
     public dialog: MatDialog,
@@ -74,7 +74,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.setupChannel();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
     //this.checkImageInLocalStorage(); 
-   // this.getProjectImages();                               // upload image
+    // this.getProjectImages();                               // upload image
 
   }
 
@@ -102,7 +102,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   setupThreads(): void {
     const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadCollection = collection(channelDocRef, 'threads');
-
+    this.chatService.currentChannel = this.currentChannel;
     this.unsubThreads = onSnapshot(threadCollection, async (threadSnapshot) => {
       this.threads = [];
       threadSnapshot.forEach(element => {
@@ -200,8 +200,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    * Resets the form and message related variables
    */
   resetFormAndVariables(form: NgForm): void {
-    this.dateiName = '';
-    this.uploadedFileUrls = [];
+    this.chatService.dateiName = '';
+    this.chatService.uploadedFileUrls = [];
     form.resetForm();
     this.message.content = '';
     this.loading = false;
@@ -258,7 +258,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   async deleteMessage(threadId: string): Promise<void> {
     const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
-    await this.deleteImage(threadId);
+    await this.chatService.deleteImage(threadId);
     await deleteDoc(threadDocRef);
   }
 
@@ -475,203 +475,203 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   // ***********************************  upload and delete images  *******************************
 
 
-  async uploadImage(event: any) {
+  // async uploadImage(event: any) {
 
-    try {
-      const file = event.target.files[0];
-      const filePath = `${file.name}`;
-      //localStorage.setItem('currentImage', JSON.stringify(filePath));
-      const fileRef = ref(this.storage, filePath);
-      const uploadTask = uploadBytesResumable(fileRef, file);
-      const snapshot = await uploadTask;
-      const downloadURL = await getDownloadURL(snapshot.ref);
-      this.accountService.imagePathService = downloadURL;
-      this.uploadedFileUrls.push(downloadURL);
-      this.dateiName = filePath;
-      let fileInput = document.getElementById('fileInput') as HTMLInputElement;
-      if (fileInput) {
-        fileInput.value = '';
-      }
-    } catch (error) {
-      console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
-    }
-  }
-
-
-  checkImageInLocalStorage() {
-    const storedImage = localStorage.getItem('currentImage');
-    if (storedImage) {
-      const fileName = JSON.parse(storedImage);
-      this.deletePreviewImage(fileName);
-    }
-  }
+  //   try {
+  //     const file = event.target.files[0];
+  //     const filePath = `${file.name}`;
+  //     //localStorage.setItem('currentImage', JSON.stringify(filePath));
+  //     const fileRef = ref(this.storage, filePath);
+  //     const uploadTask = uploadBytesResumable(fileRef, file);
+  //     const snapshot = await uploadTask;
+  //     const downloadURL = await getDownloadURL(snapshot.ref);
+  //     this.accountService.imagePathService = downloadURL;
+  //     this.uploadedFileUrls.push(downloadURL);
+  //     this.dateiName = filePath;
+  //     let fileInput = document.getElementById('fileInput') as HTMLInputElement;
+  //     if (fileInput) {
+  //       fileInput.value = '';
+  //     }
+  //   } catch (error) {
+  //     console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
+  //   }
+  // }
 
 
-  async deletePreviewImage(fileName) {
-    
-      const fileRef = ref(this.storage, fileName);
-      this.projectImages = [];
-      await this.getProjectImages();
-      if (fileRef['name']) {
-        this.getNumberOfImage(fileRef['name']);
-        const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
-        if (numberOfImageDatei === 0) {
-          this.uploadedFileUrls = [];
-          this.dateiName = '';
-          await deleteObject(fileRef);
-        } else {
-          this.uploadedFileUrls = [];
-          this.dateiName = '';
-        }
-      }
-  }
+  // checkImageInLocalStorage() {
+  //   const storedImage = localStorage.getItem('currentImage');
+  //   if (storedImage) {
+  //     const fileName = JSON.parse(storedImage);
+  //     this.deletePreviewImage(fileName);
+  //   }
+  // }
 
 
-  getNumberOfImage(currentImage: string): number {
-    const count = this.projectImages.filter(image => image === currentImage).length;
-    return count;
-  }
+  // async deletePreviewImage(fileName) {
+
+  //     const fileRef = ref(this.storage, fileName);
+  //     this.projectImages = [];
+  //     await this.getProjectImages();
+  //     if (fileRef['name']) {
+  //       this.getNumberOfImage(fileRef['name']);
+  //       const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+  //       if (numberOfImageDatei === 0) {
+  //         this.uploadedFileUrls = [];
+  //         this.dateiName = '';
+  //         await deleteObject(fileRef);
+  //       } else {
+  //         this.uploadedFileUrls = [];
+  //         this.dateiName = '';
+  //       }
+  //     }
+  // }
 
 
-  splitUrltoFileName(url) {
-    const urlParts = url.split('/');
-    const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-    const fileName = fileNameWithQueryParams.split('?')[0];
-    this.uploadedFileName = fileName;
-  }
+  // getNumberOfImage(currentImage: string): number {
+  //   const count = this.projectImages.filter(image => image === currentImage).length;
+  //   return count;
+  // }
 
 
-  async deleteImage(threadId: string) {
-    try {
-      const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
-      const threadDocRef = doc(channelDocRef, 'threads', threadId);
-      const threadData = (await getDoc(threadDocRef)).data();
-      const threadUrl = threadData['uploadedFile'];
-      this.splitUrltoFileName(threadUrl);
-      const fileRef = ref(this.storage, this.uploadedFileName);
-      this.projectImages = [];
-      await this.getProjectImages();
-      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
-      if (numberOfImageDatei === 1) {
-        await updateDoc(threadDocRef, { uploadedFile: '' });
-        await deleteObject(fileRef);
-      } else {
-        await updateDoc(threadDocRef, { uploadedFile: '' });
-      }
-
-    } catch (error) {
-      console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
-    }
-  }
+  // splitUrltoFileName(url) {
+  //   const urlParts = url.split('/');
+  //   const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //   const fileName = fileNameWithQueryParams.split('?')[0];
+  //   this.uploadedFileName = fileName;
+  // }
 
 
-  async getProjectImages() {
-    await this.getDMThreadsImages();
-    await this.getUsersImages();
-    await this.getChannelsImages();
-    console.log('this.projectImages', this.projectImages);
-  }
-  
+  // async deleteImage(threadId: string) {
+  //   try {
+  //     const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+  //     const threadDocRef = doc(channelDocRef, 'threads', threadId);
+  //     const threadData = (await getDoc(threadDocRef)).data();
+  //     const threadUrl = threadData['uploadedFile'];
+  //     this.splitUrltoFileName(threadUrl);
+  //     const fileRef = ref(this.storage, this.uploadedFileName);
+  //     this.projectImages = [];
+  //     await this.getProjectImages();
+  //     const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+  //     if (numberOfImageDatei === 1) {
+  //       await updateDoc(threadDocRef, { uploadedFile: '' });
+  //       await deleteObject(fileRef);
+  //     } else {
+  //       await updateDoc(threadDocRef, { uploadedFile: '' });
+  //     }
 
-  async getDMThreadsImages() {
-    const dMCollection = collection(this.firestore, 'direct-messages')
-    const dMQuerySnapshot = await getDocs(query(dMCollection));
-  
-    for (const dMDoc of dMQuerySnapshot.docs) {
-      const threadsCollection = collection(dMDoc.ref, 'threads');
-      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-  
-      threadsQuerySnapshot.forEach(async (threadDoc) => {
-        const threadData: DocumentData = threadDoc.data();
-  
-        if (threadData['uploadedFile']) {
-          const urlParts = threadData['uploadedFile'].split('/');
-          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-          const parts = fileNameWithQueryParams.split('?');
-          const fileName = parts[0];
-  
-          this.projectImages.push(fileName);
-        }
-      });
-    }
-  }
+  //   } catch (error) {
+  //     console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
+  //   }
+  // }
 
-  
-  
-  async getUsersImages() {
-    const usersCollection = collection(this.firestore, 'users');
-    const usersQuerySnapshot = await getDocs(query(usersCollection));
-  
-    usersQuerySnapshot.forEach((userDoc) => {
-      const userData: DocumentData = userDoc.data();
-  
-      if (userData['avatarSrc']) {
-        const urlParts = userData['avatarSrc'].split('/');
-        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-        const parts = fileNameWithQueryParams.split('?');
-        const fileName = parts[0];
-  
-        this.projectImages.push(fileName);
-      }
-    });
-  
-    for (const channelsDoc of usersQuerySnapshot.docs) {
-      const threadsCollection = collection(channelsDoc.ref, 'self-messages');
-      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-  
-      threadsQuerySnapshot.forEach(async (threadDoc) => {
-        const threadData: DocumentData = threadDoc.data();
-  
-        if (threadData['uploadedFile']) {
-          const urlParts = threadData['uploadedFile'].split('/');
-          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-          const parts = fileNameWithQueryParams.split('?');
-          const fileName = parts[0];
-  
-          this.projectImages.push(fileName);
-        }
-      });
-    }
-  }
-  
 
-  async getChannelsImages() {
-    const channelsCollection = collection(this.firestore, 'channels');
-    const channelsQuerySnapshot = await getDocs(query(channelsCollection));
-  
-    for (const channelsDoc of channelsQuerySnapshot.docs) {
-      const threadsCollection = collection(channelsDoc.ref, 'threads');
-      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-  
-      threadsQuerySnapshot.forEach(async (threadDoc) => {
-        const threadData: DocumentData = threadDoc.data();
-  
-        if (threadData['uploadedFile']) {
-          const urlParts = threadData['uploadedFile'].split('/');
-          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-          const parts = fileNameWithQueryParams.split('?');
-          const fileName = parts[0];
-  
-          this.projectImages.push(fileName);
-        }
-        const answersCollection = collection(threadDoc.ref, 'answers');
-        const answersQuerySnapshot = await getDocs(query(answersCollection));
-  
-        answersQuerySnapshot.forEach((answerDoc) => {
-          const answerData: DocumentData = answerDoc.data();
-  
-          if (answerData['uploadedFile']) {
-            const urlParts = answerData['uploadedFile'].split('/');
-            const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-            const parts = fileNameWithQueryParams.split('?');
-            const fileName = parts[0];
-            this.projectImages.push(fileName);
-          }
-        });
-      });
-    }
-  }
-  
- 
+  // async getProjectImages() {
+  //   await this.getDMThreadsImages();
+  //   await this.getUsersImages();
+  //   await this.getChannelsImages();
+  //   console.log('this.projectImages', this.projectImages);
+  // }
+
+
+  // async getDMThreadsImages() {
+  //   const dMCollection = collection(this.firestore, 'direct-messages')
+  //   const dMQuerySnapshot = await getDocs(query(dMCollection));
+
+  //   for (const dMDoc of dMQuerySnapshot.docs) {
+  //     const threadsCollection = collection(dMDoc.ref, 'threads');
+  //     const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+
+  //     threadsQuerySnapshot.forEach(async (threadDoc) => {
+  //       const threadData: DocumentData = threadDoc.data();
+
+  //       if (threadData['uploadedFile']) {
+  //         const urlParts = threadData['uploadedFile'].split('/');
+  //         const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //         const parts = fileNameWithQueryParams.split('?');
+  //         const fileName = parts[0];
+
+  //         this.projectImages.push(fileName);
+  //       }
+  //     });
+  //   }
+  // }
+
+
+
+  // async getUsersImages() {
+  //   const usersCollection = collection(this.firestore, 'users');
+  //   const usersQuerySnapshot = await getDocs(query(usersCollection));
+
+  //   usersQuerySnapshot.forEach((userDoc) => {
+  //     const userData: DocumentData = userDoc.data();
+
+  //     if (userData['avatarSrc']) {
+  //       const urlParts = userData['avatarSrc'].split('/');
+  //       const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //       const parts = fileNameWithQueryParams.split('?');
+  //       const fileName = parts[0];
+
+  //       this.projectImages.push(fileName);
+  //     }
+  //   });
+
+  //   for (const channelsDoc of usersQuerySnapshot.docs) {
+  //     const threadsCollection = collection(channelsDoc.ref, 'self-messages');
+  //     const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+
+  //     threadsQuerySnapshot.forEach(async (threadDoc) => {
+  //       const threadData: DocumentData = threadDoc.data();
+
+  //       if (threadData['uploadedFile']) {
+  //         const urlParts = threadData['uploadedFile'].split('/');
+  //         const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //         const parts = fileNameWithQueryParams.split('?');
+  //         const fileName = parts[0];
+
+  //         this.projectImages.push(fileName);
+  //       }
+  //     });
+  //   }
+  // }
+
+
+  // async getChannelsImages() {
+  //   const channelsCollection = collection(this.firestore, 'channels');
+  //   const channelsQuerySnapshot = await getDocs(query(channelsCollection));
+
+  //   for (const channelsDoc of channelsQuerySnapshot.docs) {
+  //     const threadsCollection = collection(channelsDoc.ref, 'threads');
+  //     const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+
+  //     threadsQuerySnapshot.forEach(async (threadDoc) => {
+  //       const threadData: DocumentData = threadDoc.data();
+
+  //       if (threadData['uploadedFile']) {
+  //         const urlParts = threadData['uploadedFile'].split('/');
+  //         const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //         const parts = fileNameWithQueryParams.split('?');
+  //         const fileName = parts[0];
+
+  //         this.projectImages.push(fileName);
+  //       }
+  //       const answersCollection = collection(threadDoc.ref, 'answers');
+  //       const answersQuerySnapshot = await getDocs(query(answersCollection));
+
+  //       answersQuerySnapshot.forEach((answerDoc) => {
+  //         const answerData: DocumentData = answerDoc.data();
+
+  //         if (answerData['uploadedFile']) {
+  //           const urlParts = answerData['uploadedFile'].split('/');
+  //           const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //           const parts = fileNameWithQueryParams.split('?');
+  //           const fileName = parts[0];
+  //           this.projectImages.push(fileName);
+  //         }
+  //       });
+  //     });
+  //   }
+  // }
+
+
 
 }

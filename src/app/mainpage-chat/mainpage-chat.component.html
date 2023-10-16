@@ -57,13 +57,9 @@
                         channelService.getFormattedTime(thread.date) }}</span>
                 </div>
 
-
+<!-- ########### neu ############# -->
                 <div *ngIf="thread.uploadedFile" class="file-container">
                     <img class="thread-file"[src]="thread.uploadedFile">
-                    <!-- <div class="delete-container" *ngIf="showTrashMap[thread.id]">
-                        <span (click)="deleteImage(thread)" class="material-symbols-outlined">delete</span>
-                        <span>{{ uploadedFileName }}</span>
-                    </div> -->
                 </div>
 
 
@@ -231,16 +227,16 @@
             <!-- /// CSS Update  -->
 
             <div class="file-input-container">   
-                <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input"
+                <input type="file" (change)="this.chatService.uploadImage($event)" id="fileInputChat" class="custom-file-input"
                     aria-label="Datei hochladen">
-                <label for="fileInput">
+                <label for="fileInputChat">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
                     </span>
                 </label>
             </div>
 
-            <div [class.d-none]="uploadedFileUrls.length > 0" class="message-hover-icon" class="icon-divider-line"></div>
+            <div  class="message-hover-icon" class="icon-divider-line"></div>
 
             <span (click)="openDialogEmojis($event)"
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
@@ -249,15 +245,15 @@
 
         </div>
 
-        <div *ngIf="uploadedFileUrls.length > 0" class="preview-container-wrapper">
+        <div *ngIf="this.chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
             <div class="preview-container">
                 <div class="image-container">
-                    <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
-                    <span (click)="deletePreviewImage(uploadedFileUrls)" class="material-symbols-outlined">
+                    <img class="preview-image" [src]="image" *ngFor="let image of this.chatService.uploadedFileUrls">
+                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileUrls)" class="material-symbols-outlined">
                         delete_forever
                     </span>
                 </div>
-                {{dateiName}}
+                {{this.chatService.dateiName}}
 
 
             </div>

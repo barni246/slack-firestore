@@ -2,7 +2,10 @@ import { ElementRef, Injectable, ViewChild, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { EmojiEvent, Emoji, EmojiData } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { Thread } from 'src/models/thread.class';
-import { Firestore, collection, getDocs } from '@angular/fire/firestore';
+import { Channel } from 'src/models/channel.class';
+import { DocumentData, Firestore, collection, doc, getDoc, getDocs, query, updateDoc } from '@angular/fire/firestore';
+import { deleteObject, getDownloadURL, getStorage, ref, uploadBytesResumable } from '@angular/fire/storage';
+import { AccountServiceService } from './account-service.service';
 
 @Injectable({
   providedIn: 'root'
@@ -21,9 +24,24 @@ export class ChatServiceService {
   userList$ = this.userListSubject.asObservable();
   channelList$ = this.channelListSubject.asObservable();
 
-  constructor() {
+
+  private storage = getStorage();
+  projectImages: string[] = [];                   // upload image
+  currentUploadedFile: string;                   // upload image
+  uploadedFileUrls = [];                       // upload image
+  dateiName = '';                               // upload image
+  uploadedFileName = '';                        // upload image
+  userCollection = collection(this.firestore, 'users');
+  channelCollection = collection(this.firestore, 'channels');
+  currentChannel = new Channel();
+
+
+
+  constructor(public accountService: AccountServiceService) {
     this.loadUsers();
     this.loadChannels();
+    console.log(' currentChannel', this.currentChannel);
+    
   }
 
   private async loadUsers() {
@@ -38,43 +56,268 @@ export class ChatServiceService {
     this.channelListSubject.next(channels);
   }
 
-  //  insertEmoji(event: EmojiEvent) {  // thread antwort braucht es
-   
-  //    const emojiNative: string = event.emoji.native;
-  //   this.serviceThread.content += emojiNative; // Fügt das Emoji-Id dem Text hinzu
-  //  }
 
-  //@ViewChild('myTextarea') textarea: ElementRef;
-
-  //  insertEmoji(emoji: string) {
-  //      if (!this.currentTextarea) {
-  //        console.error('Textarea-Element nicht gefunden.');
-  //        return;
-  //      }
-  //      const startPos = this.currentTextarea.selectionStart;
-  //      const endPos = this.currentTextarea.selectionEnd;
-  //      const text = this.currentTextarea.value;
-  //      const newText = text.substring(0, startPos) +  emoji +  text.substring(endPos, text.length);
-  //      this.currentTextarea.value = newText;
-  //      this.currentTextarea.setSelectionRange(startPos + emoji.length + 12, startPos + emoji.length + 12); // Berücksichtige die Nicht-Brechungsraumzeichen
-  //      this.currentTextarea.focus();
-  //    }
+  // ***********************************  upload and delete images  *******************************
 
 
+  async uploadImage(event: any) {
 
-//  insertEmoji(emoji: string) {
-//      if (!this.currentTextarea) {
-//        console.error('Textarea-Element nicht gefunden.');
-//        return;
-//      }
-//      const startPos = this.currentTextarea.selectionStart;
-//      const endPos = this.currentTextarea.selectionEnd;
-//      const text = this.currentTextarea.value;
-//      const newText = text.substring(0, startPos) + emoji + text.substring(endPos, text.length);
-//      this.currentTextarea.value = newText;
-//      const emojiPos = startPos + emoji.length;
-//      this.currentTextarea.setSelectionRange(emojiPos, emojiPos);
-//      this.currentTextarea.focus();
-//  }
+    try {
+      const file = event.target.files[0];
+      const filePath = `${file.name}`;
+      //localStorage.setItem('currentImage', JSON.stringify(filePath));
+      const fileRef = ref(this.storage, filePath);
+      const uploadTask = uploadBytesResumable(fileRef, file);
+      const snapshot = await uploadTask;
+      const downloadURL = await getDownloadURL(snapshot.ref);
+      this.accountService.imagePathService = downloadURL;
+      this.uploadedFileUrls.push(downloadURL);
+      this.dateiName = filePath;
+      let fileInputChat = document.getElementById('fileInputChat') as HTMLInputElement;
+      if (fileInputChat) {
+        fileInputChat.value = '';
+      }
+      let fileInputThread = document.getElementById('fileInputThread') as HTMLInputElement;
+      if (fileInputThread) {
+        fileInputThread.value = '';
+      }
+    } catch (error) {
+      console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
+    }
+  }
+
+
+  checkImageInLocalStorage() {
+    const storedImage = localStorage.getItem('currentImage');
+    if (storedImage) {
+      const fileName = JSON.parse(storedImage);
+      this.deletePreviewImage(fileName);
+    }
+  }
+
+
+  async deletePreviewImage(fileName) {
+    
+      const fileRef = ref(this.storage, fileName);
+      this.projectImages = [];
+      await this.getProjectImages();
+      if (fileRef['name']) {
+        this.getNumberOfImage(fileRef['name']);
+        const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+        if (numberOfImageDatei === 0) {
+          this.uploadedFileUrls = [];
+          this.dateiName = '';
+          await deleteObject(fileRef);
+        } else {
+          this.uploadedFileUrls = [];
+          this.dateiName = '';
+        }
+      }
+  }
+
+
+  getNumberOfImage(currentImage: string): number {
+    const count = this.projectImages.filter(image => image === currentImage).length;
+    return count;
+  }
+
+
+  // splitUrltoFileName(url) {
+  //   const urlParts = url.split('/');
+  //   const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+  //   const fileName = fileNameWithQueryParams.split('?')[0];
+  //   this.uploadedFileName = fileName;
+  // }
+
+
+  splitUrltoFileName(url) {
+    if (url) {  
+        const urlParts = url.split('/');
+        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+        const parts = fileNameWithQueryParams.split('?');
+        const fileName = parts[0];
+        this.uploadedFileName = fileName;
+    }
+}
+
+
+
+  async deleteImage(threadId: string) {
+    try {
+      const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+      const threadDocRef = doc(channelDocRef, 'threads', threadId);
+      console.log('1');
+      
+      const threadData = (await getDoc(threadDocRef)).data();
+
+      console.log('2');
+      const threadUrl = threadData['uploadedFile'];
+      console.log(threadUrl);
+      
+      console.log('3');
+      this.splitUrltoFileName(threadUrl);
+      const fileRef = ref(this.storage, this.uploadedFileName);
+      this.projectImages = [];
+      await this.getProjectImages();
+      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      if (numberOfImageDatei === 1) {
+        await updateDoc(threadDocRef, { uploadedFile: '' });
+        await deleteObject(fileRef);
+      } else {
+        await updateDoc(threadDocRef, { uploadedFile: '' });
+      }
+
+    } catch (error) {
+      console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
+    }
+  }
+
+
+
+  async deleteImageAnswer(threadId: string,answerId:string) {
+    try {
+      const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+      const threadDocRef = doc(channelDocRef, 'threads', threadId);
+      const answersCollection = collection(threadDocRef, 'answers'); 
+      
+      console.log('1', threadId);
+      
+      const answerDocRef = doc(answersCollection, answerId); 
+      const answerData = (await getDoc(answerDocRef)).data(); 
+      
+      console.log('2',answerId);
+      const threadUrl = answerDocRef['uploadedFile']; 
+     console.log(threadUrl);
+      
+      console.log('3');
+      this.splitUrltoFileName(threadUrl);
+      const fileRef = ref(this.storage, this.uploadedFileName);
+      this.projectImages = [];
+      await this.getProjectImages();
+      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      if (numberOfImageDatei === 1) {
+        await updateDoc(threadDocRef, { uploadedFile: '' });
+        await deleteObject(fileRef);
+      } else {
+        await updateDoc(threadDocRef, { uploadedFile: '' });
+      }
+
+    } catch (error) {
+      console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
+    }
+  }
+
+
+
+  async getProjectImages() {
+    await this.getDMThreadsImages();
+    await this.getUsersImages();
+    await this.getChannelsImages();
+    //console.log('this.projectImages', this.projectImages);
+  }
   
+
+  async getDMThreadsImages() {
+    const dMCollection = collection(this.firestore, 'direct-messages')
+    const dMQuerySnapshot = await getDocs(query(dMCollection));
+  
+    for (const dMDoc of dMQuerySnapshot.docs) {
+      const threadsCollection = collection(dMDoc.ref, 'threads');
+      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+  
+      threadsQuerySnapshot.forEach(async (threadDoc) => {
+        const threadData: DocumentData = threadDoc.data();
+  
+        if (threadData['uploadedFile']) {
+          const urlParts = threadData['uploadedFile'].split('/');
+          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+          const parts = fileNameWithQueryParams.split('?');
+          const fileName = parts[0];
+  
+          this.projectImages.push(fileName);
+        }
+      });
+    }
+  }
+
+  
+  
+  async getUsersImages() {
+    const usersCollection = collection(this.firestore, 'users');
+    const usersQuerySnapshot = await getDocs(query(usersCollection));
+  
+    usersQuerySnapshot.forEach((userDoc) => {
+      const userData: DocumentData = userDoc.data();
+  
+      if (userData['avatarSrc']) {
+        const urlParts = userData['avatarSrc'].split('/');
+        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+        const parts = fileNameWithQueryParams.split('?');
+        const fileName = parts[0];
+  
+        this.projectImages.push(fileName);
+      }
+    });
+  
+    for (const channelsDoc of usersQuerySnapshot.docs) {
+      const threadsCollection = collection(channelsDoc.ref, 'self-messages');
+      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+  
+      threadsQuerySnapshot.forEach(async (threadDoc) => {
+        const threadData: DocumentData = threadDoc.data();
+  
+        if (threadData['uploadedFile']) {
+          const urlParts = threadData['uploadedFile'].split('/');
+          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+          const parts = fileNameWithQueryParams.split('?');
+          const fileName = parts[0];
+  
+          this.projectImages.push(fileName);
+        }
+      });
+    }
+  }
+  
+
+  async getChannelsImages() {
+    const channelsCollection = collection(this.firestore, 'channels');
+    const channelsQuerySnapshot = await getDocs(query(channelsCollection));
+  
+    for (const channelsDoc of channelsQuerySnapshot.docs) {
+      const threadsCollection = collection(channelsDoc.ref, 'threads');
+      const threadsQuerySnapshot = await getDocs(query(threadsCollection));
+  
+      threadsQuerySnapshot.forEach(async (threadDoc) => {
+        const threadData: DocumentData = threadDoc.data();
+  
+        if (threadData['uploadedFile']) {
+          const urlParts = threadData['uploadedFile'].split('/');
+          const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+          const parts = fileNameWithQueryParams.split('?');
+          const fileName = parts[0];
+  
+          this.projectImages.push(fileName);
+        }
+        const answersCollection = collection(threadDoc.ref, 'answers');
+        const answersQuerySnapshot = await getDocs(query(answersCollection));
+  
+        answersQuerySnapshot.forEach((answerDoc) => {
+          const answerData: DocumentData = answerDoc.data();
+  
+          if (answerData['uploadedFile']) {
+            const urlParts = answerData['uploadedFile'].split('/');
+            const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+            const parts = fileNameWithQueryParams.split('?');
+            const fileName = parts[0];
+            this.projectImages.push(fileName);
+          }
+        });
+      });
+    }
+  }
+  
+ 
+
+
+ 
 }

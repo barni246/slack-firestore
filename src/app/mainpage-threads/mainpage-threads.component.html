@@ -227,9 +227,9 @@
             </span> -->
 
             <div class="file-input-container">   
-                <input type="file" (change)="uploadImage($event)" id="fileInput" class="custom-file-input"
+                <input type="file" (change)="this.chatService.uploadImage($event)" id="fileInputThread" class="custom-file-input"
                     aria-label="Datei hochladen">
-                <label  for="fileInput">
+                <label  for="fileInputThread">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
                     </span>
@@ -247,15 +247,15 @@
 
         </div>
 
-        <div *ngIf="uploadedFileUrls.length > 0" class="preview-container-wrapper">
+        <div *ngIf="this.chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
             <div class="preview-container">
                 <div class="image-container">
-                    <img class="preview-image" [src]="image" *ngFor="let image of uploadedFileUrls">
-                    <span (click)="deletePreviewImage(uploadedFileUrls)" class="material-symbols-outlined">
+                    <img class="preview-image" [src]="image" *ngFor="let image of this.chatService.uploadedFileUrls">
+                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileUrls)" class="material-symbols-outlined">
                         delete_forever
                     </span>
                 </div>
-                {{dateiName}}
+                {{this.chatService.dateiName}}
             </div>
         </div>
 
