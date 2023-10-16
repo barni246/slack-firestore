@@ -14,10 +14,9 @@ export class BannerServiceService {
   bannerContent$ = this._bannerContent.asObservable();
   durationMs: number = 1800;
 
-
   /**
-   * 
-   * @param message 
+   * Updates the banner and shows it in the executed component.
+   * @param message - The message to be displayed in the banner.
    */
   show(message: string): void {
     this._bannerContent.next({ isVisible: true, message });
@@ -26,6 +25,10 @@ export class BannerServiceService {
     ).subscribe();
   }
 
+
+  /**
+   * Hides the banner.
+   */
   hide(): void {
     this._bannerContent.next({ isVisible: false, message: '' });
   }

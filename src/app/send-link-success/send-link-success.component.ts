@@ -8,11 +8,15 @@ import { AccountServiceService } from '../account-service.service';
   styleUrls: ['./send-link-success.component.scss']
 })
 export class SendLinkSuccessComponent {
-  
+
   constructor(
     private router: Router,
     public accountService: AccountServiceService) { }
 
+
+  /**
+   * Navigates to the main page.
+   */
   locateToMainpage() {
     this.router.navigate(['/']);
     this.accountService.playIntro = false;

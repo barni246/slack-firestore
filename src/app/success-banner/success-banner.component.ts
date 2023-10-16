@@ -22,10 +22,18 @@ export class SuccessBannerComponent implements OnInit, OnDestroy {
   @HostBinding('@slideFade') animate = true;
   private timeoutId: any;
 
+
+  /**
+   * Sets a timer for the banner to be shown.
+   */
   ngOnInit(): void {
     this.timeoutId = setTimeout(() => this.animate = false, 2500);
   }
 
+
+  /**
+   * Clears the timeout.
+   */
   ngOnDestroy(): void {
     clearTimeout(this.timeoutId);
   }

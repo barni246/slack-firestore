@@ -40,7 +40,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   /**
    * Detects changes and subscribes to window resize events, updating the sidenav mode accordingly.
    */
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.cdRef.detectChanges();
 
     this.resizeSubscription = fromEvent(window, 'resize').pipe(
@@ -53,7 +53,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
    * Updates the sidenav mode based on screen size.
    * Sets the sidenav mode to 'over' when in tablet mode and 'side' otherwise.
    */
-  updateSidenavMode() {
+  updateSidenavMode(): void {
     if (this.screenService.tabletMode) {
       this.sidenavMode = 'over';
     } else {
@@ -65,7 +65,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   /**
    * Subscribes to changes for the banner to show them when called.
    */
-  initializeBanner() {
+  initializeBanner(): void {
     this.bannerSubscription = this.bannerService.bannerContent$.subscribe(
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
@@ -96,7 +96,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   /**
    * Toggles the visibility of the channels sidenav
   */
-  toggleLeftSidenav() {
+  toggleLeftSidenav(): void {
     this.leftSidenav.toggle();
     this.isLeftSidenavOpen = !this.isLeftSidenavOpen;
 
@@ -113,7 +113,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   /**
    * Toggles the chat visibility for mobiles to true.
    */
-  toggleChatInMobile() {
+  toggleChatInMobile(): void {
     this.showChat = true;
   }
 
@@ -121,7 +121,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   /**
    * Unsubscribes from the resizeSubscription upon component destruction to prevent memory leaks.
    */
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     if (this.resizeSubscription) {
       this.resizeSubscription.unsubscribe();
     }

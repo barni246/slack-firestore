@@ -7,7 +7,6 @@ import { User } from 'src/models/user.class';
   providedIn: 'root'
 })
 export class UsersCollectionService {
-
   colorBlue = false;
   colorGreen = false;
   colorGray = false;

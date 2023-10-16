@@ -6,7 +6,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { BannerServiceService } from '../banner-service.service';
 import { Subscription } from 'rxjs';
 import { FormBuilder } from '@angular/forms';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-send-link-to-user',
@@ -18,10 +18,10 @@ export class SendLinkToUserComponent {
   userCollection = collection(this.firestore, "users");
 
   bannerSubscription: Subscription;
-  
+
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
-  
+
   email: string = '';
   token: string = '';
   resetPasswordMessage: string = `Vergib dein neues Passwort auf dieser Seite: dabubble.timvoigt.ch/reset-password`;
@@ -74,6 +74,44 @@ export class SendLinkToUserComponent {
   }
 
 
+  /**
+   * Sends a mail to the user with a link to reset his password.
+   */
+  async sendMail(event: any) {
+    await this.saveToken();
+    this.sending = true;
+    event.preventDefault();
+    const data = new FormData(event.target);
+
+    fetch(`https://formspree.io/f/${this.secretKey}`, {
+      method: "POST",
+      body: data,
+      headers: {
+        'Accept': 'application/json'
+      }
+    }).then(() => {
+      this.sending = false;
+      this.router.navigate(['/send-link-success']);
+    }).catch((error) => {
+      console.log(error);
+    });
+  }
+
+
+  /**
+   * Saves the email of the user that wants to reset the pw to firestore (normally with token)
+   */
+  async saveToken() {
+    const tokenCache = collection(this.firestore, 'password-reset-tokens');
+    const tokenData = {
+      // id: this.token,
+      email: this.email,
+      date: new Date(),
+    };
+    await addDoc(tokenCache, tokenData);
+  }
+
+
   // /**
   //  * Generate a secure, random token for password reset functionality.
   //  * @returns {Promise<string>} A secure, random token.
@@ -99,36 +137,6 @@ export class SendLinkToUserComponent {
   //     console.error('Error generating token:', error);
   //   }
   // }
-
-
-  // async saveToken() {
-  //   const tokenCache = collection(this.firestore, 'password-reset-tokens');
-  //   const tokenData = {
-  //     id: this.token,
-  //     email: this.email,
-  //     date: new Date(),
-  //   };
-  //   await addDoc(tokenCache, tokenData);
-  // }
-
-  sendMail(event: any) {
-    this.sending = true;
-    event.preventDefault();
-    const data = new FormData(event.target);
-
-    fetch(`https://formspree.io/f/${this.secretKey}`, {
-      method: "POST",
-      body: data,
-      headers: {
-        'Accept': 'application/json'
-      }
-    }).then(() => {
-      this.sending = false;
-      this.router.navigate(['/send-link-success']);
-    }).catch((error) => {
-      console.log(error);
-    });
-  }
 
 
   /**

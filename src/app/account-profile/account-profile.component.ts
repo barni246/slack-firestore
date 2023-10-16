@@ -6,7 +6,6 @@ import { Subscription } from 'rxjs';
 import { Firestore, addDoc, collection, doc, updateDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 
-
 @Component({
   selector: 'app-account-profile',
   templateUrl: './account-profile.component.html',

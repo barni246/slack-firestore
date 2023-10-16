@@ -171,9 +171,6 @@ export class ChatServiceService {
       console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
     }
   }
-
-
-
   async deleteImageAnswer(threadId: string,answerId:string) {
     try {
       const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
@@ -186,7 +183,7 @@ export class ChatServiceService {
       const answerData = (await getDoc(answerDocRef)).data(); 
       
       console.log('2',answerId);
-      const threadUrl = answerDocRef['uploadedFile']; 
+      const threadUrl = answerData['uploadedFile']; 
      console.log(threadUrl);
       
       console.log('3');
