@@ -21,7 +21,6 @@ export class SendLinkToUserComponent {
   
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
-  bannerImg: string = '';
   
   email: string = '';
   token: string = '';
@@ -51,7 +50,6 @@ export class SendLinkToUserComponent {
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
         this.bannerMsg = bannerMessage.message;
-        this.bannerImg = bannerMessage.src || '';
       }
     );
   }

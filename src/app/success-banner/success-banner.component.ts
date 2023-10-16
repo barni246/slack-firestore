@@ -19,10 +19,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
 })
 export class SuccessBannerComponent implements OnInit, OnDestroy {
   @Input() message: string;
-  @Input() src: string;
-
   @HostBinding('@slideFade') animate = true;
-
   private timeoutId: any;
 
   ngOnInit(): void {

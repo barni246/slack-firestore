@@ -164,9 +164,11 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
     const isInChannel = channelData.members.includes(this.accountService.getLoggedInUser().id);
 
     if (isInChannel && !wasInChannel) {
-      this.bannerService.show(`Added to Channel: ${channelData.name}`, '');
+      this.bannerService.show(`Eingeladen in Channel: ${channelData.name}`);
+      // this.bannerService.show(`Added to Channel: ${channelData.name}`);
     } else if (!isInChannel && wasInChannel) {
-      this.bannerService.show(`Removed from Channel: ${channelData.name}`, '');
+      this.bannerService.show(`Entfernt aus Channel: ${channelData.name}`);
+      // this.bannerService.show(`Removed from Channel: ${channelData.name}`);
       this.handleRemovedFromChannel();
     }
   }

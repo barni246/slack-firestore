@@ -148,7 +148,8 @@ export class DialogEditChannelComponent implements OnDestroy {
       await updateDoc(channelDocRef, {
         members: arrayRemove(loggedInUserId)
       });
-      this.bannerService.show('Channel left', '');
+      this.bannerService.show('Channel verlassen');
+      // this.bannerService.show('Channel left');
     } catch (error) {
       console.error('Error leaving channel:', error);
     }
@@ -169,7 +170,8 @@ export class DialogEditChannelComponent implements OnDestroy {
         owner: newOwnerId,
         members: membersWithoutOwner
       });
-      this.bannerService.show('Channel left, ownership passed', '');
+      this.bannerService.show('Channel verlassen, Adminstatus vererbt');
+      // this.bannerService.show('Channel left, ownership passed');
     } catch (error) {
       console.error('Error transferring ownership and leaving channel:', error);
     }
@@ -203,7 +205,8 @@ export class DialogEditChannelComponent implements OnDestroy {
     await deleteDoc(channelDocRef);
     this.channelService.noCurrentChannel = true;
     this.dialogRef.close();
-    this.bannerService.show('Channel deleted', '');
+    this.bannerService.show('Channel gelöscht');
+    // this.bannerService.show('Channel deleted');
   }
 
 

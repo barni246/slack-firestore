@@ -20,7 +20,6 @@ export class AccountProfileComponent {
   bannerSubscription: Subscription;
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
-  bannerImg: string = '';
 
   avatars = [
     'avatar_standard_(1)',
@@ -50,7 +49,6 @@ export class AccountProfileComponent {
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
         this.bannerMsg = bannerMessage.message;
-        this.bannerImg = bannerMessage.src || '';
       }
     );
   }
@@ -100,8 +98,8 @@ export class AccountProfileComponent {
     const newUserDoc = doc(this.userCollection, newUser.id);
     await updateDoc(newUserDoc, { id: newUser.id });
 
-    this.bannerService.show('Account erstellt', '');
-    // this.bannerService.show('Account created', '');
+    this.bannerService.show('Account erstellt');
+    // this.bannerService.show('Account created');
     setTimeout(() => {
       this.router.navigate(['/']).then(() => {
         this.accountService.playIntro = false;

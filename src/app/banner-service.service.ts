@@ -4,7 +4,6 @@ import { BehaviorSubject, tap, timer } from 'rxjs';
 interface BannerContent {
   isVisible: boolean;
   message: string;
-  src?: string;
 }
 
 @Injectable({
@@ -13,11 +12,15 @@ interface BannerContent {
 export class BannerServiceService {
   private _bannerContent = new BehaviorSubject<BannerContent>({ isVisible: false, message: '' });
   bannerContent$ = this._bannerContent.asObservable();
-  durationMs: number = 2500;
+  durationMs: number = 1800;
 
-  show(message: string, src?: string): void {
-    this._bannerContent.next({ isVisible: true, message, src });
-    // timer(this.durationMs).subscribe(() => this.hide());
+
+  /**
+   * 
+   * @param message 
+   */
+  show(message: string): void {
+    this._bannerContent.next({ isVisible: true, message });
     timer(this.durationMs).pipe(
       tap(() => this.hide())
     ).subscribe();

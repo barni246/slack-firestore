@@ -49,7 +49,8 @@ export class DialogAddChannelComponent {
 
     this.dialogRef.close();
     this.loading = false;
-    this.bannerService.show('Channel created', '');
+    this.bannerService.show('Channel erstellt');
+    // this.bannerService.show('Channel created');
   }
 
 

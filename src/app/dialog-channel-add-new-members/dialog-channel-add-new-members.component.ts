@@ -176,7 +176,8 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     if (this.isValidUser(this.selectedUser)) {
       await this.updateChannelMembers(this.selectedUser.id);
       this.dialogRef.close();
-      this.bannerService.show('User added', '');
+      this.bannerService.show('Mitglied hinzugefügt');
+      // this.bannerService.show('User added');
       this.openChannelMembers();
     } else {
       console.error("User or User ID is invalid");

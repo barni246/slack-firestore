@@ -30,7 +30,6 @@ export class ResetPasswordComponent implements OnInit {
 
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
-  bannerImg: string = '';
 
   private checkPasswordSubject = new Subject<void>();
 
@@ -108,7 +107,6 @@ export class ResetPasswordComponent implements OnInit {
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
         this.bannerMsg = bannerMessage.message;
-        this.bannerImg = bannerMessage.src || '';
       }
     );
   }

@@ -26,7 +26,6 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
   showChat: boolean = true;
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
-  bannerImg: string = '';
 
   constructor(
     public channelService: ChannelServiceService,
@@ -71,7 +70,6 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
         this.bannerMsg = bannerMessage.message;
-        this.bannerImg = bannerMessage.src || '';
       }
     );
   }

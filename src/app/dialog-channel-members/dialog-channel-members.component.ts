@@ -46,7 +46,7 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
   /**
    * Subscribes to the updates of the current channel.
    */
-  private subscribeCurrentChannel(): void {
+  subscribeCurrentChannel(): void {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
@@ -60,7 +60,7 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
   /**
    * Sets up the list of members for the current channel.
    */
-  private async setupMembers(): Promise<void> {
+  async setupMembers(): Promise<void> {
     const loggedInUserId = this.accountService.getLoggedInUser().id;
     const querySnapshot = await getDocs(this.userCollectionRef);
     this.populateChannelMembers(querySnapshot, loggedInUserId);
@@ -72,7 +72,8 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
    * @param {any} querySnapshot - The snapshot of user data.
    * @param {string} loggedInUserId - The ID of the currently logged-in user.
    */
-  private populateChannelMembers(querySnapshot: any, loggedInUserId: string): void {
+  populateChannelMembers(querySnapshot: any, loggedInUserId: string): void {
+    this.channelMembers = [];
     querySnapshot.forEach((userDoc) => {
       const userData = userDoc.data() as User;
       if (this.currentChannel.members.includes(userData.id) && userData.id !== loggedInUserId) {
@@ -117,7 +118,7 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
    */
   extractUserInformation(user: User) {
     let content = new Thread;
-      content.ownerName = user.name,
+    content.ownerName = user.name,
       content.ownerAvatarSrc = user.avatarSrc,
       content.ownerEmail = user.email,
       content.ownerID = user.id
@@ -144,7 +145,8 @@ export class DialogChannelMembersComponent implements OnInit, OnDestroy {
       await updateDoc(channelDocRef, {
         members: arrayRemove(memberID)
       });
-      this.bannerService.show('User removed', '');
+      this.bannerService.show('Mitglied entfernt');
+      // this.bannerService.show('User removed');
     } catch (error) {
       console.error('Error removing user:', error);
     }

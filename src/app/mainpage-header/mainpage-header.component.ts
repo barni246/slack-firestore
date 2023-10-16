@@ -49,15 +49,15 @@ export class MainpageHeaderComponent {
   channelList: any[] = [];
   status: string;
 
-  search: string = '';
-  searchValue: string;
-  searchResultsName: any = [];
-  searchResultsEmail: any = [];
-  searchResultsChannel: any = [];
-  searchResultsThreads: any = [];
-  resultList: any = [];
+  // search: string = '';
+  // searchValue: string;
+  // searchResultsName: any = [];
+  // searchResultsEmail: any = [];
+  // searchResultsChannel: any = [];
+  // searchResultsThreads: any = [];
+  // resultList: any = [];
 
-  isTyping: boolean = false;
+  // isTyping: boolean = false;
 
   colorBlue = false;
   colorGreen = false;
@@ -191,7 +191,8 @@ export class MainpageHeaderComponent {
     const userData = updatedUser.data() as User;
     this.accountService.setLoggedInUser(userData);
     this.toggleEditProfile();
-    this.bannerService.show('Profile update complete', '');
+    this.bannerService.show('Profil aktualisiert');
+    // this.bannerService.show('Profile update complete');
   }
 
 
