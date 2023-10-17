@@ -65,9 +65,9 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.setupChannel();
     this.setupThread();
     this.checkUserAktivity(this.accountService.getLoggedInUser());
-   // this.checkImageInLocalStorage();      
-  
-                             // upload image
+    // this.checkImageInLocalStorage();      
+
+    // upload image
   }
 
 
@@ -110,7 +110,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
       answerSnapshot.forEach(element => {
         const threadData = element.data();
         this.threadAnswers.push(threadData);
-        console.log('this.threadAnswers',this.threadAnswers);
+        console.log('this.threadAnswers', this.threadAnswers);
       });
       this.sortAnswers();
     });
@@ -261,11 +261,11 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
    * @param {string} answerId - The ID of the answer/message to be deleted.
    */
   async deleteMessage(answerId: string): Promise<void> {
-   const answerDocRef = this.getAnswerDocRef(answerId);
+    await this.chatService.deleteImageAnswer(this.currentThread.id, answerId);
+    const answerDocRef = this.getAnswerDocRef(answerId);
     await deleteDoc(answerDocRef);
-    await this.updateAnswerCount();
-   // await this.chatService.deleteImageAnswer(this.currentThread.id,answerId);
-   }
+    this.updateAnswerCount();
+  }
 
 
   /**
@@ -478,7 +478,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
 
 
 
-// ************************************* active status **********************************
+  // ************************************* active status **********************************
 
 
 

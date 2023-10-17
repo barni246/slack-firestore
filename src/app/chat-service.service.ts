@@ -12,11 +12,11 @@ import { AccountServiceService } from './account-service.service';
 })
 export class ChatServiceService {
 
-  serviceThread:any;
-  ownerData:any;
+  serviceThread: any;
+  ownerData: any;
   isContent = false;
   isEditMessageContent = false;
- 
+
   firestore: Firestore = inject(Firestore);
   private userListSubject = new BehaviorSubject<any[]>([]);
   private channelListSubject = new BehaviorSubject<any[]>([]);
@@ -40,8 +40,7 @@ export class ChatServiceService {
   constructor(public accountService: AccountServiceService) {
     this.loadUsers();
     this.loadChannels();
-    console.log(' currentChannel', this.currentChannel);
-    
+
   }
 
   private async loadUsers() {
@@ -97,48 +96,45 @@ export class ChatServiceService {
 
 
   async deletePreviewImage(fileName) {
-    
-      const fileRef = ref(this.storage, fileName);
-      this.projectImages = [];
-      await this.getProjectImages();
-      if (fileRef['name']) {
-        this.getNumberOfImage(fileRef['name']);
-        const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
-        if (numberOfImageDatei === 0) {
-          this.uploadedFileUrls = [];
-          this.dateiName = '';
-          await deleteObject(fileRef);
-        } else {
-          this.uploadedFileUrls = [];
-          this.dateiName = '';
-        }
+
+    const fileRef = ref(this.storage, fileName);
+    this.projectImages = [];
+    await this.getProjectImages();
+    if (fileRef['name']) {
+      this.getNumberOfImage(fileRef['name']);
+      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      if (numberOfImageDatei === 0) {
+        this.uploadedFileUrls = [];
+        this.dateiName = '';
+        await deleteObject(fileRef);
+      } else {
+        this.uploadedFileUrls = [];
+        this.dateiName = '';
       }
+    }
   }
 
 
   getNumberOfImage(currentImage: string): number {
+    console.log('currentImage', currentImage);
     const count = this.projectImages.filter(image => image === currentImage).length;
+    console.log('count', count);
     return count;
   }
 
 
-  // splitUrltoFileName(url) {
-  //   const urlParts = url.split('/');
-  //   const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-  //   const fileName = fileNameWithQueryParams.split('?')[0];
-  //   this.uploadedFileName = fileName;
-  // }
 
+  
 
-  splitUrltoFileName(url) {
-    if (url) {  
-        const urlParts = url.split('/');
-        const fileNameWithQueryParams = urlParts[urlParts.length - 1];
-        const parts = fileNameWithQueryParams.split('?');
-        const fileName = parts[0];
-        this.uploadedFileName = fileName;
+  async splitUrltoFileName(url) {
+    if (url) {
+      const urlParts = url.split('/');
+      const fileNameWithQueryParams = urlParts[urlParts.length - 1];
+      const parts = fileNameWithQueryParams.split('?');
+      const fileName = parts[0];
+      this.uploadedFileName = fileName;
     }
-}
+  }
 
 
 
@@ -147,24 +143,22 @@ export class ChatServiceService {
       const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
       const threadDocRef = doc(channelDocRef, 'threads', threadId);
       console.log('1');
-      
+
       const threadData = (await getDoc(threadDocRef)).data();
 
       console.log('2');
       const threadUrl = threadData['uploadedFile'];
       console.log(threadUrl);
-      
+
       console.log('3');
       this.splitUrltoFileName(threadUrl);
       const fileRef = ref(this.storage, this.uploadedFileName);
       this.projectImages = [];
       await this.getProjectImages();
       const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      console.log('4 :  numberOfImageDatei', numberOfImageDatei);
       if (numberOfImageDatei === 1) {
-        await updateDoc(threadDocRef, { uploadedFile: '' });
         await deleteObject(fileRef);
-      } else {
-        await updateDoc(threadDocRef, { uploadedFile: '' });
       }
 
     } catch (error) {
@@ -174,33 +168,35 @@ export class ChatServiceService {
 
 
 
-  async deleteImageAnswer(threadId: string,answerId:string) {
+  async deleteImageAnswer(threadId: string, answerId: string) {
     try {
       const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
+      console.log('0 : this.currentChannel.id', this.currentChannel.id);
       const threadDocRef = doc(channelDocRef, 'threads', threadId);
-      const answersCollection = collection(threadDocRef, 'answers'); 
-      
-      console.log('1', threadId);
-      
-      const answerDocRef = doc(answersCollection, answerId); 
-      const answerData = (await getDoc(answerDocRef)).data(); 
-      
-      console.log('2',answerId);
-      const threadUrl = answerDocRef['uploadedFile']; 
-     console.log(threadUrl);
-      
-      console.log('3');
+      console.log('1 : threadId', threadId);
+      const answersCollection = collection(threadDocRef, 'answers');
+      const answerDocRef = doc(answersCollection, answerId);
+      console.log('2 : answerId', answerId);
+      const answerData = (await getDoc(answerDocRef)).data();
+      console.log('3 : answerData', answerData);
+      const threadUrl = answerData['uploadedFile'];
+      console.log('4 : threadUrl', threadUrl);
       this.splitUrltoFileName(threadUrl);
+      console.log('5 : this.splitUrltoFileName(threadUrl)', this.splitUrltoFileName(threadUrl));
       const fileRef = ref(this.storage, this.uploadedFileName);
+      console.log('6 : this.uploadedFileName', this.uploadedFileName);
+      console.log('7 :fileRef', fileRef);
       this.projectImages = [];
+      console.log('8 : this.projectImages', this.projectImages);
       await this.getProjectImages();
+      console.log('9 : this.projectImages', this.projectImages);
       const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+      console.log('10 : numberOfImageDatei', numberOfImageDatei);
       if (numberOfImageDatei === 1) {
-        await updateDoc(threadDocRef, { uploadedFile: '' });
-        await deleteObject(fileRef);
-      } else {
-        await updateDoc(threadDocRef, { uploadedFile: '' });
+        console.log('11 : fileRef', fileRef);
+       await deleteObject(fileRef);
       }
+
 
     } catch (error) {
       console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
@@ -215,95 +211,95 @@ export class ChatServiceService {
     await this.getChannelsImages();
     //console.log('this.projectImages', this.projectImages);
   }
-  
+
 
   async getDMThreadsImages() {
     const dMCollection = collection(this.firestore, 'direct-messages')
     const dMQuerySnapshot = await getDocs(query(dMCollection));
-  
+
     for (const dMDoc of dMQuerySnapshot.docs) {
       const threadsCollection = collection(dMDoc.ref, 'threads');
       const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-  
+
       threadsQuerySnapshot.forEach(async (threadDoc) => {
         const threadData: DocumentData = threadDoc.data();
-  
+
         if (threadData['uploadedFile']) {
           const urlParts = threadData['uploadedFile'].split('/');
           const fileNameWithQueryParams = urlParts[urlParts.length - 1];
           const parts = fileNameWithQueryParams.split('?');
           const fileName = parts[0];
-  
+
           this.projectImages.push(fileName);
         }
       });
     }
   }
 
-  
-  
+
+
   async getUsersImages() {
     const usersCollection = collection(this.firestore, 'users');
     const usersQuerySnapshot = await getDocs(query(usersCollection));
-  
+
     usersQuerySnapshot.forEach((userDoc) => {
       const userData: DocumentData = userDoc.data();
-  
+
       if (userData['avatarSrc']) {
         const urlParts = userData['avatarSrc'].split('/');
         const fileNameWithQueryParams = urlParts[urlParts.length - 1];
         const parts = fileNameWithQueryParams.split('?');
         const fileName = parts[0];
-  
+
         this.projectImages.push(fileName);
       }
     });
-  
+
     for (const channelsDoc of usersQuerySnapshot.docs) {
       const threadsCollection = collection(channelsDoc.ref, 'self-messages');
       const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-  
+
       threadsQuerySnapshot.forEach(async (threadDoc) => {
         const threadData: DocumentData = threadDoc.data();
-  
+
         if (threadData['uploadedFile']) {
           const urlParts = threadData['uploadedFile'].split('/');
           const fileNameWithQueryParams = urlParts[urlParts.length - 1];
           const parts = fileNameWithQueryParams.split('?');
           const fileName = parts[0];
-  
+
           this.projectImages.push(fileName);
         }
       });
     }
   }
-  
+
 
   async getChannelsImages() {
     const channelsCollection = collection(this.firestore, 'channels');
     const channelsQuerySnapshot = await getDocs(query(channelsCollection));
-  
+
     for (const channelsDoc of channelsQuerySnapshot.docs) {
       const threadsCollection = collection(channelsDoc.ref, 'threads');
       const threadsQuerySnapshot = await getDocs(query(threadsCollection));
-  
+
       threadsQuerySnapshot.forEach(async (threadDoc) => {
         const threadData: DocumentData = threadDoc.data();
-  
+
         if (threadData['uploadedFile']) {
           const urlParts = threadData['uploadedFile'].split('/');
           const fileNameWithQueryParams = urlParts[urlParts.length - 1];
           const parts = fileNameWithQueryParams.split('?');
           const fileName = parts[0];
-  
+
           this.projectImages.push(fileName);
         }
         const answersCollection = collection(threadDoc.ref, 'answers');
         const answersQuerySnapshot = await getDocs(query(answersCollection));
-  
+
         answersQuerySnapshot.forEach((answerDoc) => {
           const answerData: DocumentData = answerDoc.data();
-  
+
           if (answerData['uploadedFile']) {
             const urlParts = answerData['uploadedFile'].split('/');
             const fileNameWithQueryParams = urlParts[urlParts.length - 1];
@@ -315,9 +311,9 @@ export class ChatServiceService {
       });
     }
   }
-  
- 
 
 
- 
+
+
+
 }
