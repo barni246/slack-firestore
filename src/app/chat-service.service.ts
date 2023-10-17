@@ -376,6 +376,10 @@ export class ChatServiceService {
     this.extractAndPushImage(data['uploadedFile']);
   }
 
+  private async getAvatarImagesFromDocument(data: DocumentData): Promise<void> {
+    this.extractAndPushImage(data['avatarSrc']);
+  }
+
   private extractAndPushImage(uploadedFile: string): void {
     if (uploadedFile) {
       const fileName = this.splitUrltoFileName(uploadedFile);
@@ -409,7 +413,7 @@ export class ChatServiceService {
     const usersQuerySnapshot = await getDocs(query(usersCollection));
 
     for (const userDoc of usersQuerySnapshot.docs) {
-      this.getImagesFromDocument(userDoc.data());
+      this.getAvatarImagesFromDocument(userDoc.data());
       await this.traverseSubCollection(userDoc.ref, 'self-messages');
     }
   }

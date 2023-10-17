@@ -197,7 +197,6 @@ export class AccountServiceService {
   }
 
 
-
   setStatusActive(user) {
     const userDocRef = doc(collection(this.firestore, 'users'), user.id);
     const localStoragekey = 'userActivity';
