@@ -24,7 +24,7 @@ export class SendLinkToUserComponent {
 
   email: string = '';
   token: string = '';
-  resetPasswordMessage: string = `Vergib dein neues Passwort auf dieser Seite: dabubble.timvoigt.ch/reset-password`;
+  resetPasswordMessage: string = `Vergib dein neues Passwort auf dieser Seite: dabubble.timvoigt.ch/reset-password${this.token}`;
   secretKey: string = "xaygapnd";
 
   sending: boolean = false;
@@ -78,38 +78,47 @@ export class SendLinkToUserComponent {
    * Sends a mail to the user with a link to reset his password.
    */
   async sendMail(event: any) {
-    await this.saveToken();
-    this.sending = true;
-    event.preventDefault();
-    const data = new FormData(event.target);
+    // await this.saveToken();
+    // this.sending = true;
+    // event.preventDefault();
+    // const data = new FormData(event.target);
 
-    fetch(`https://formspree.io/f/${this.secretKey}`, {
-      method: "POST",
-      body: data,
-      headers: {
-        'Accept': 'application/json'
-      }
-    }).then(() => {
+    // fetch(`https://formspree.io/f/${this.secretKey}`, {
+    //   method: "POST",
+    //   body: data,
+    //   headers: {
+    //     'Accept': 'application/json'
+    //   }
+    // }).then(() => {
+    //   this.sending = false;
+    //   this.router.navigate(['/send-link-success']);
+    // }).catch((error) => {
+    //   console.log(error);
+    // });
+
+    this.bannerService.show('Email versendet');
+    this.sending = true;
+    // this.bannerService.show('Email sent');
+    setTimeout(() => {
+      this.accountService.resetEmail = this.email;
       this.sending = false;
-      this.router.navigate(['/send-link-success']);
-    }).catch((error) => {
-      console.log(error);
-    });
+      this.router.navigate(['/reset-password']);
+    }, 1800);
   }
 
 
   /**
    * Saves the email of the user that wants to reset the pw to firestore (normally with token)
    */
-  async saveToken() {
-    const tokenCache = collection(this.firestore, 'password-reset-tokens');
-    const tokenData = {
-      // id: this.token,
-      email: this.email,
-      date: new Date(),
-    };
-    await addDoc(tokenCache, tokenData);
-  }
+  // async saveToken() {
+  //   const tokenCache = collection(this.firestore, 'password-reset-tokens');
+  //   const tokenData = {
+  //     // id: this.token,
+  //     email: this.email,
+  //     date: new Date(),
+  //   };
+  //   await addDoc(tokenCache, tokenData);
+  // }
 
 
   // /**

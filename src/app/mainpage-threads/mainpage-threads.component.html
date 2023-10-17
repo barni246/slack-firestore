@@ -16,7 +16,8 @@
             [src]="currentThread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
             (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
         <div class="d-flex f-column g-10"
-            [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
+            [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id"
+            [class.text-alignment-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
             <div class="d-flex ai-baseline"
                 [class.thread-message-box-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
                 <span (click)="openDialogProfile(currentThread)" class="thread-creator pointer">{{
@@ -27,16 +28,16 @@
                 </span>
             </div>
 
-<!-- ********** neu +++++++++++ -->
             <div *ngIf="currentThread.uploadedFile" class="file-container">
-                <img class="thread-file"[src]="currentThread.uploadedFile">
+                <img class="thread-file" [src]="currentThread.uploadedFile"
+                    [class.thread-file-reverse]="currentThread.ownerID  === accountService.getLoggedInUser().id">
             </div>
 
-
             <span class="thread-text"
-                [class.thread-text-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
-                {{ currentThread.content }}
-            </span>
+                [class.thread-text-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id"
+                [class.change-text-border]="currentThread.uploadedFile"
+                [class.change-text-border-reverse]="currentThread.uploadedFile && currentThread.ownerID === accountService.getLoggedInUser().id">{{
+                currentThread.content }}</span>
         </div>
     </div>
 
@@ -64,12 +65,14 @@
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
+                [class.text-alignment-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
 
                 <div class="d-flex ai-baseline"
                     [class.thread-message-box-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
 
-                    <span (click)="openDialogProfile(answer)" class="thread-creator pointer">{{ answer.ownerName }}</span>
+                    <span (click)="openDialogProfile(answer)" class="thread-creator pointer">{{ answer.ownerName
+                        }}</span>
                     <span class="thread-time"
                         [class.thread-time-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                         {{ channelService.getFormattedTime(answer.date) }}
@@ -77,21 +80,19 @@
 
                 </div>
 
-<!-- ********** neu ************ -->
                 <div *ngIf="answer.uploadedFile" class="file-container">
-                    <img class="thread-file"[src]="answer.uploadedFile">
+                    <img class="thread-file" [src]="answer.uploadedFile"
+                        [class.thread-file-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
                 </div>
 
-
-
-
                 <span *ngIf="!(inEditMessage === i)" class="thread-text"
-                    [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
-                    {{ answer.content }}
-                </span>
+                    [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
+                    [class.change-text-border]="answer.uploadedFile"
+                    [class.change-text-border-reverse]="answer.uploadedFile && answer.ownerID === accountService.getLoggedInUser().id">{{
+                    answer.content }}</span>
 
                 <form *ngIf="inEditMessage === i" #answerForm="ngForm" name="editAnswerContent_{{i}}"
-                    class="d-flex j-between f-column edit-msg-input-box thread-input-small">
+                    class="d-flex j-between f-column edit-msg-input-box thread-input-small p-relative">
 
                     <textarea [(ngModel)]="answer.editMessageContent" name="editAnswerContent_{{i}}"
                         class="edit-msg-input"
@@ -100,19 +101,27 @@
                         {{ loadedMessageContent }}
                     </textarea>
 
-                    <div class="btn-container btn-container-extra">
-                        <span (click)="openDialogEmojisInEdit($event, answer)"
-                            class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
-                            sentiment_satisfied
-                        </span>
+                    <span (click)="openDialogEmojisInEdit($event, answer)"
+                        class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust in-edit-emoji-icon">
+                        sentiment_satisfied
+                    </span>
 
-                        <button class="btn-secondary btn-secondary-small thread-edit-close-btn"
-                            (click)="closeEdit()">Abbrechen</button>
-                        <!-- <mat-icon class="close-icon thread-edit-close-icon pointer"
-                            (click)="closeEdit()">close</mat-icon> -->
-                        <button class="btn-primary btn-primary-small" (click)="editMessage(answer.id, i)"
-                            [disabled]="!answer.editMessageContent?.trim() || !answerForm.valid">Speichern</button>
-            
+                    <div class="btn-container btn-container-extra">
+                        <button class="btn-secondary btn-secondary-small thread-edit-close-btn edit-btn-extra"
+                            (click)="closeEdit()">
+                            <span class="material-symbols-outlined in-edit-icon hide-under-1300">
+                                block
+                            </span>
+                            <span class="hide-over-1300">Abbrechen</span>
+                        </button>
+                        <button (click)="editMessage(answer.id, i)"
+                            [disabled]="!answer.editMessageContent?.trim() || !answerForm.valid"
+                            class="btn-primary btn-primary-small edit-btn-extra">
+                            <span class="material-symbols-outlined in-edit-icon hide-under-1300">
+                                save
+                            </span>
+                            <span class="hide-over-1300">Speichern</span>
+                        </button>
                     </div>
 
                 </form>
@@ -222,23 +231,17 @@
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
 
-            <!-- <span class="material-symbols-outlined message-hover-icon flex-center pointer">
-                add
-            </span> -->
-
-            <div class="file-input-container">   
-                <input type="file" (change)="this.chatService.uploadImage($event)" id="fileInputThread" class="custom-file-input"
-                    aria-label="Datei hochladen">
-                <label  for="fileInputThread">
+            <div class="file-input-container">
+                <input type="file" (change)="chatService.uploadImage($event)" id="fileInputThread"
+                    class="custom-file-input" aria-label="Datei hochladen">
+                <label for="fileInputThread">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
                     </span>
                 </label>
             </div>
 
-
-
-            <div class="message-hover-icon" class="icon-divider-line"></div>
+            <div class="icon-divider-line"></div>
 
             <span (click)="openDialogEmojis($event)"
                 class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
@@ -247,18 +250,18 @@
 
         </div>
 
-        <div *ngIf="this.chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
+        <div *ngIf="chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
             <div class="preview-container">
                 <div class="image-container">
-                    <img class="preview-image" [src]="image" *ngFor="let image of this.chatService.uploadedFileUrls">
-                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileUrls)" class="material-symbols-outlined">
+                    <img class="preview-image" [src]="image" *ngFor="let image of chatService.uploadedFileUrls">
+                    <span (click)="chatService.deletePreviewImage(chatService.uploadedFileUrls)"
+                        class="material-symbols-outlined">
                         delete_forever
                     </span>
                 </div>
-                {{this.chatService.dateiName}}
+                {{ chatService.dateiName }}
             </div>
         </div>
-
 
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">

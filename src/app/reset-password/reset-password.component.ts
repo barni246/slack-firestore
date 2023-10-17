@@ -31,6 +31,7 @@ export class ResetPasswordComponent implements OnInit {
   bannerMsg: string = '';
 
   private checkPasswordSubject = new Subject<void>();
+  loading: boolean = false;
 
   constructor(
     // private route: ActivatedRoute,
@@ -47,7 +48,7 @@ export class ResetPasswordComponent implements OnInit {
 
   ngOnInit(): void {
     // this.token = this.route.snapshot.paramMap.get('token');
-    this.getEmailOfResetter();
+    // this.getEmailOfResetter();
     this.initializeBanner();
   }
 
@@ -86,37 +87,54 @@ export class ResetPasswordComponent implements OnInit {
   //   }
   // }
 
-  async getEmailOfResetter() {
-    const currentTime = new Date();
-    const tenMinutesAgo = new Date(currentTime.getTime() - 10 * 60 * 1000);
+  // async getEmailOfResetter() {
+  //   const currentTime = new Date();
+  //   const tenMinutesAgo = new Date(currentTime.getTime() - 10 * 60 * 1000);
 
-    const tokenCache = collection(this.firestore, 'password-reset-tokens');
-    const q = query(
-      tokenCache,
-      where('id', '==', this.token),
-      where('createdAt', '>', tenMinutesAgo)
-    );
-    const querySnapshot = await getDocs(q);
-    const tokenData = querySnapshot.docs[0].data();
+  //   const tokenCache = collection(this.firestore, 'password-reset-tokens');
+  //   const q = query(
+  //     tokenCache,
+  //     where('id', '==', this.token),
+  //     where('createdAt', '>', tenMinutesAgo)
+  //   );
+  //   const querySnapshot = await getDocs(q);
+  //   const tokenData = querySnapshot.docs[0].data();
 
-    if (querySnapshot.empty) {
-      this.tokenValid = false;
-      return;
-    }
+  //   if (querySnapshot.empty) {
+  //     this.tokenValid = false;
+  //     return;
+  //   }
 
-    this.resetEmail = tokenData['email'];
-    console.log(`Token is valid for ${this.resetEmail}`);
-    this.tokenValid = true;
-  }
+  //   this.resetEmail = tokenData['email'];
+  //   console.log(`Token is valid for ${this.resetEmail}`);
+  //   this.tokenValid = true;
+  // }
 
 
   async resetPassword() {
+    // const collRef = collection(this.firestore, "users");
+    // const q = query(collRef, where("email", "==", this.resetEmail));
+    // const querySnapshot = await getDocs(q);
+    // if (!querySnapshot.empty) {
+    //   const userDoc = querySnapshot.docs[0];
+    //   await updateDoc(userDoc.ref, { password: this.confirmPassword });
+    // }
+
+    this.loading = true;
+
     const collRef = collection(this.firestore, "users");
-    const q = query(collRef, where("email", "==", this.resetEmail));
+    const q = query(collRef, where("email", "==", this.accountService.resetEmail));
     const querySnapshot = await getDocs(q);
     if (!querySnapshot.empty) {
       const userDoc = querySnapshot.docs[0];
       await updateDoc(userDoc.ref, { password: this.confirmPassword });
+
+      this.bannerService.show('Passwort geändert');
+      // this.bannerService.show('Password changed');
+      setTimeout(() => {
+        this.loading = false;
+        this.router.navigate(['/']);
+      }, 1800);
     }
   }
 

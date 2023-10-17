@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { collection, Firestore, getDocs, query, where } from '@angular/fire/firestore';
+import { collection, doc, Firestore, getDocs, query, updateDoc, where } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class'
 
 @Injectable({
@@ -33,6 +33,8 @@ export class AccountServiceService {
   namePattern: RegExp = /^[a-zA-Z\süöäßÜÖÄ]*$/;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   passwordPattern: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
+
+  resetEmail: string = '';
 
   constructor() {
     this.parseLoggedInUser();
@@ -152,5 +154,63 @@ export class AccountServiceService {
   resetNewUser() {
     this.newUser = new User();
     this.policyAccepted = false;
+  }
+
+
+
+  async userIsActive() {
+    const userCollection = collection(this.firestore, 'users');
+    const localStorageKeyLoggedIn = 'loggedInUser';
+    const querySnapshot = await getDocs(userCollection);
+    querySnapshot.forEach(async (docSnapshot) => {
+      const userData = docSnapshot.data() as User;
+      if (userData.email === this.getLoggedInUser().email) {
+        const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+        await updateDoc(userDocRef, { isActive: true });
+        const localStoragekey = 'userActivity';
+        userData.isActive = true;
+        const userDataString = JSON.stringify(userData);
+        localStorage.setItem(localStoragekey, userDataString);
+        const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+        if (userDataStringLoggedIn) {
+          const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+          userDataLoggedIn.isActive = true;
+          localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+        }
+        this.setStatusActive(userData);
+      }
+    });
+  }
+
+
+  checkUserAktivity(user) {
+    const localStorageKey = 'userActivity';
+    const userActivityData = localStorage.getItem(localStorageKey);
+    if (userActivityData) {
+      const localStorageEmail = JSON.parse(userActivityData).email;
+      if (user.email === localStorageEmail) {
+        const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+        updateDoc(userDocRef, { isActive: true });
+        this.setStatusActive(user);
+      }
+    }
+  }
+
+
+
+  setStatusActive(user) {
+    const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+    const localStoragekey = 'userActivity';
+    setTimeout(() => {
+      updateDoc(userDocRef, { isActive: false });
+      const localStorageKeyLoggedIn = 'loggedInUser';
+      const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+      if (userDataStringLoggedIn) {
+        const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+        userDataLoggedIn.isActive = false;
+        localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+      }
+      localStorage.removeItem(localStoragekey);
+    }, 600000);
   }
 }

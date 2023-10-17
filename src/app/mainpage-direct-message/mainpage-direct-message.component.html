@@ -34,6 +34,7 @@
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                [class.text-alignment-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                 [class.w-100]="inEditMessage === i">
 
                 <div class="d-flex ai-baseline"
@@ -45,13 +46,18 @@
                     </span>
                 </div>
 
-                <span *ngIf="!(inEditMessage === i)" class="thread-text"
-                    [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
-                    {{ thread.content }}
-                </span>
+                <div *ngIf="thread.uploadedFile" class="file-container">
+                    <img class="thread-file" [src]="thread.uploadedFile"
+                        [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                </div>
+                <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
+                    [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                    [class.change-text-border]="thread.uploadedFile"
+                    [class.change-text-border-reverse]="thread.uploadedFile && thread.ownerID === accountService.getLoggedInUser().id">{{
+                    thread.content }}</span>
 
                 <form *ngIf="inEditMessage === i" #dmForm="ngForm" name="editDmContent_{{i}}"
-                    class="d-flex j-between f-column edit-msg-input-box">
+                    class="d-flex j-between f-column edit-msg-input-box p-relative">
 
                     <textarea [(ngModel)]="thread.editMessageContent" name="editDmContent_{{i}}" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -59,11 +65,11 @@
                         {{ loadedMessageContent }}
                     </textarea>
 
+                    <span (click)="openDialogEmojisInEdit($event, thread)"
+                        class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust in-edit-emoji-icon">
+                        sentiment_satisfied
+                    </span>
                     <div class="btn-container btn-container-extra">
-                        <span (click)="openDialogEmojisInEdit($event, thread)"
-                            class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust">
-                            sentiment_satisfied
-                        </span>
                         <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
                         <button class="btn-primary btn-primary-medium" (click)="editMessage(thread.id, i)"
                             [disabled]="!thread.editMessageContent?.trim() || !dmForm.valid">Speichern</button>
@@ -121,7 +127,7 @@
                                 {{ thread.userReactions | reactionCount: '-' }}
                             </span>
 
-                            <div *ngIf="hoveredThumbUp === i" class="reacted-users-box flex-center"
+                            <div *ngIf="hoveredThumbDown === i" class="reacted-users-box flex-center"
                                 [class.reacted-users-box-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                                 <span class="reacted-user-span"
                                     [class.reacted-user-span-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
@@ -181,9 +187,16 @@
     <div class="d-flex message-icons">
         <div class="d-flex ai-center">
 
-            <span class="material-symbols-outlined message-hover-icon flex-center pointer">
-                add
-            </span>
+            <div class="file-input-container">
+                <input type="file" (change)="this.chatService.uploadImage($event)" id="fileInputDm"
+                    class="custom-file-input" aria-label="Datei hochladen">
+                <label for="fileInputChat">
+                    <span class="material-symbols-outlined message-hover-icon flex-center pointer">
+                        add
+                    </span>
+                </label>
+            </div>
+
             <div class="message-hover-icon" class="icon-divider-line"></div>
 
             <span (click)="openDialogEmojis($event)"
@@ -192,6 +205,20 @@
             </span>
 
         </div>
+
+        <div *ngIf="this.chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
+            <div class="preview-container">
+                <div class="image-container">
+                    <img class="preview-image" [src]="image" *ngFor="let image of this.chatService.uploadedFileUrls">
+                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileUrls)"
+                        class="material-symbols-outlined">
+                        delete_forever
+                    </span>
+                </div>
+                {{this.chatService.dateiName}}
+            </div>
+        </div>
+
         <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
             <div *ngIf="loading" class="loading-icon"></div>

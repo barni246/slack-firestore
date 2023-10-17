@@ -43,6 +43,16 @@
     flex-direction: column !important;
 }
 
+.thread-file {
+    max-width: 260px;
+    max-height: 180px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        max-width: 170px;
+        max-height: 130px;
+    }
+}
+
 .thread-divider {
     width: 100%;
     margin-top: 15px;
@@ -86,76 +96,52 @@
     }
 }
 
-.thread-edit-close-btn {
-    @media (max-width: 1550px) or (max-height: 750px) {
-        display: none !important;
-    }
+.no-hover {
+    &:hover {
+        background-color: unset !important;
 
-    @media (max-width: 1300px) {
-        display: flex !important;
+        .thread-text {
+            background-color: #ECEEFE !important;
+        }
     }
 }
 
-.thread-edit-close-icon {
+.edit-btn-extra {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+
+    @media (max-width: 1300px) {
+        width: unset;
+        height: unset;
+    }
+}
+
+.in-edit-icon {
+    font-size: 21px;
+}
+
+.in-edit-emoji-icon {
     @media (max-width: 1550px) or (max-height: 750px) {
+        bottom: 10px;
+        left: 10px;
+    }
+}
+
+.hide-over-1300 {
+    display: none;
+
+    @media (max-width: 1300px) {
         display: flex;
     }
+}
+
+.hide-under-1300 {
+    display: flex;
 
     @media (max-width: 1300px) {
         display: none;
     }
-}
-
-.no-hover {
-    &:hover {
-        background-color: unset !important;
-    }
-}
-
-
-
-.file-input-container {
-    position: relative;
-    display: inline-block;
-
-    .custom-file-input {
-       //display: none;
-       
-    }
-}
-
-
-
-
-
-.preview-container-wrapper {
-
-    .preview-container {
-        position: absolute;
-        left: 100px;
-        bottom: 5px;
-        display: flex;
-        flex-direction: column;
-        margin-top: 16px;
-        font-size: 9px;
-        color: #797EF3;
-        .image-container {
-            width: 55px;
-            display: flex;
-            align-items: flex-end;
-        }
-
-        .preview-image {
-            width: 55px;
-            height: auto;
-            object-fit: contain;
-            border-radius: 8px;
-        }
-        span {
-            color: red;
-            font-size: 22px;
-            cursor: pointer;
-            margin-left: 5px;
-            }
-        }
 }

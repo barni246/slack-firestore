@@ -102,6 +102,10 @@
     }
 }
 
+.text-alignment-reverse {
+    align-items: end;
+}
+
 .thread-text {
     font-size: 18px;
     font-weight: 400;
@@ -109,6 +113,8 @@
     border-radius: 50px;
     border-top-left-radius: 0;
     background-color: #ECEEFE;
+    min-width: 20px;
+    max-width: fit-content;
 
     @media (max-width: 1550px) or (max-height: 750px) {
         font-size: 15px;
@@ -137,7 +143,13 @@
     height: auto;
     object-fit: contain;
     object-position: right;
-    border-radius: 16px;
+    border-radius: 30px;
+    border-bottom-left-radius: 0;
+}
+
+.thread-file-reverse {
+    border-radius: 30px !important;
+    border-bottom-right-radius: 0 !important;
 }
 
 .reaction-section {
@@ -461,4 +473,14 @@
     flex: 1;
     height: 1px;
     background-color: #ADB0D9;
+}
+
+.change-text-border {
+    border-top-left-radius: 0 !important;
+    margin-top: -10px;
+}
+
+.change-text-border-reverse {
+    border-radius: 30px !important;
+    border-top-right-radius: 0 !important;
 }

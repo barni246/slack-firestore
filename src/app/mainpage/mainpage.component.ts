@@ -5,6 +5,7 @@ import { ViewEncapsulation } from '@angular/core';
 import { Subscription, debounceTime, fromEvent } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
 import { BannerServiceService } from '../banner-service.service';
+import { AccountServiceService } from '../account-service.service';
 
 @Component({
   selector: 'app-mainpage',
@@ -31,9 +32,11 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     public channelService: ChannelServiceService,
     private cdRef: ChangeDetectorRef,
     private screenService: ScreenServiceService,
-    private bannerService: BannerServiceService) {
+    private bannerService: BannerServiceService,
+    private accountService: AccountServiceService) {
     this.updateSidenavMode();
     this.initializeBanner();
+    this.accountService.checkUserAktivity(this.accountService.getLoggedInUser());
   }
 
 

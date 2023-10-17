@@ -5,7 +5,7 @@ import { ChannelServiceService } from '../channel-service.service';
 import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
-import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Unsubscribe } from '@angular/fire/auth';
 import { Thread } from 'src/models/thread.class';
@@ -135,11 +135,11 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.setMessageProperties();
     await this.addAndUpdateThread();
 
-    form.resetForm();
-    this.loading = false;
+    this.accountService.userIsActive();
+    this.resetFormAndVariables(form);
   }
-  
-  
+
+
   /**
    * Sets the properties for the direct message before sending.
    */
@@ -160,6 +160,19 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     const threadData = this.directMessage.toJSON();
     const newThread = await addDoc(threadCollection, threadData);
     await updateDoc(doc(threadCollection, newThread.id), { id: newThread.id });
+  }
+
+
+  /**
+   * Resets the form and message related variables
+   */
+  resetFormAndVariables(form: NgForm): void {
+    this.chatService.dateiName = '';
+    this.chatService.uploadedFileUrls = [];
+    form.resetForm();
+    this.directMessage.content = '';
+    this.loading = false;
+    this.chatService.isContent = false;
   }
 
 
@@ -312,7 +325,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
    */
   extractUserInformation(user: User) {
     let content = new Thread;
-      content.ownerName = user.name,
+    content.ownerName = user.name,
       content.ownerAvatarSrc = user.avatarSrc,
       content.ownerEmail = user.email,
       content.ownerID = user.id
