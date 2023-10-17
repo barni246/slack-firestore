@@ -1,10 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
 import { Firestore, collection, getDocs, query, updateDoc, where } from '@angular/fire/firestore';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { BannerServiceService } from '../banner-service.service';
-import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-reset-password',
@@ -15,7 +14,7 @@ export class ResetPasswordComponent implements OnInit {
   firestore: Firestore = inject(Firestore);
 
   token: string | null = null;
-  // tokenValid: boolean = false;
+  tokenValid: boolean = false;
   newPassword: string = '';
   confirmPassword: string = '';
   resetEmail: string = '';
@@ -30,7 +29,6 @@ export class ResetPasswordComponent implements OnInit {
 
   isBannerVisible: boolean = false;
   bannerMsg: string = '';
-  bannerImg: string = '';
 
   private checkPasswordSubject = new Subject<void>();
 
@@ -39,17 +37,17 @@ export class ResetPasswordComponent implements OnInit {
     public accountService: AccountServiceService,
     private router: Router,
     public bannerService: BannerServiceService) {
-      this.checkPasswordSubject.pipe(
-        debounceTime(20)
-      ).subscribe(() => {
-        this.passwordCheck();
-      });
+    this.checkPasswordSubject.pipe(
+      debounceTime(20)
+    ).subscribe(() => {
+      this.passwordCheck();
+    });
   }
 
 
   ngOnInit(): void {
     // this.token = this.route.snapshot.paramMap.get('token');
-    // this.verifyToken();
+    this.getEmailOfResetter();
     this.initializeBanner();
   }
 
@@ -88,6 +86,29 @@ export class ResetPasswordComponent implements OnInit {
   //   }
   // }
 
+  async getEmailOfResetter() {
+    const currentTime = new Date();
+    const tenMinutesAgo = new Date(currentTime.getTime() - 10 * 60 * 1000);
+
+    const tokenCache = collection(this.firestore, 'password-reset-tokens');
+    const q = query(
+      tokenCache,
+      where('id', '==', this.token),
+      where('createdAt', '>', tenMinutesAgo)
+    );
+    const querySnapshot = await getDocs(q);
+    const tokenData = querySnapshot.docs[0].data();
+
+    if (querySnapshot.empty) {
+      this.tokenValid = false;
+      return;
+    }
+
+    this.resetEmail = tokenData['email'];
+    console.log(`Token is valid for ${this.resetEmail}`);
+    this.tokenValid = true;
+  }
+
 
   async resetPassword() {
     const collRef = collection(this.firestore, "users");
@@ -108,12 +129,14 @@ export class ResetPasswordComponent implements OnInit {
       bannerMessage => {
         this.isBannerVisible = bannerMessage.isVisible;
         this.bannerMsg = bannerMessage.message;
-        this.bannerImg = bannerMessage.src || '';
       }
     );
   }
 
 
+  /**
+   * Executes the password validation test.
+   */
   validatePassword() {
     this.isPasswordValid = this.passwordPattern.test(this.newPassword);
     this.isPasswordEmpty = this.newPassword === '';
@@ -129,6 +152,9 @@ export class ResetPasswordComponent implements OnInit {
   }
 
 
+  /**
+   * Toggles the password visibility.
+   */
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }

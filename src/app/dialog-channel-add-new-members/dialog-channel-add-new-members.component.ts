@@ -1,7 +1,7 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
-import { Observable, Subscription, map, startWith } from 'rxjs';
+import { Observable, Subscription, map, startWith, tap } from 'rxjs';
 import { FormControl } from '@angular/forms';
 import { Firestore, arrayUnion, collection, doc, getDocs, updateDoc } from '@angular/fire/firestore';
 import { Channel } from 'src/models/channel.class';
@@ -25,6 +25,9 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
 
   allUsers: any[] = [];
   filteredUsers: Observable<any[]>;
+
+  hasSuggestions: boolean = false;
+  @ViewChild('addMemberField') addMemberField: ElementRef;
 
   constructor(
     public dialog: MatDialog,
@@ -69,7 +72,10 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
   private initializeFilteredUsers(): void {
     this.filteredUsers = this.control.valueChanges.pipe(
       startWith(''),
-      map(value => this._filter(value || ''))
+      map(value => this._filter(value || '')),
+      tap(suggestions => {
+        this.hasSuggestions = suggestions && suggestions.length > 0;
+      })
     );
   }
 
@@ -167,7 +173,18 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     return validName ? null : { invalidName: true };
   }
 
-  
+
+  /**
+   * Takes the selected user and puts the value to the input field.
+   * @param user - The user selected
+   */
+  selectUser(user: any): void {
+    this.control.setValue(user);
+    this.control.updateValueAndValidity();
+    this.selectedUser = user;
+  }
+
+
   /**
    * Adds a new member to the Firestore collection and closes the dialog.
    */
@@ -176,7 +193,8 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
     if (this.isValidUser(this.selectedUser)) {
       await this.updateChannelMembers(this.selectedUser.id);
       this.dialogRef.close();
-      this.bannerService.show('User added', '');
+      this.bannerService.show('Mitglied hinzugefügt');
+      // this.bannerService.show('User added');
       this.openChannelMembers();
     } else {
       console.error("User or User ID is invalid");
@@ -211,6 +229,20 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
    */
   openChannelMembers() {
     this.dialog.open(DialogChannelMembersComponent);
+  }
+
+
+  /**
+   * If the click occurs outside of the
+   * addMemberField element, it clears the search 
+   * input field and triggers the generalSearch function.
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.addMemberField.nativeElement && !this.addMemberField.nativeElement.contains(event.target as Node)) {
+      this.control.setValue('');
+      this.hasSuggestions = false;
+    }
   }
 
 

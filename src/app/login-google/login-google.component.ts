@@ -183,7 +183,7 @@ export class LoginGoogleComponent implements OnInit {
   /**
    * Cancels the mainpage intro.
    */
-  cancelIntro() {
+  cancelIntro(): void {
     this.accountService.playIntro = false;
   }
 }

@@ -6,8 +6,8 @@
     <div *ngIf="!screenService.tabletMode" class="search-main-container">
         <div class="p-relative">
             <div class="search-container pointer">
-                <div class="search-field d-flex ai-center"
-                    [class.search-open]="searchService.noSearchResult()" #searchFieldContainer>
+                <div class="search-field d-flex ai-center" [class.search-open]="searchService.noSearchResult()"
+                    #searchFieldContainer>
                     <input [(ngModel)]="searchService.search" name="search-field"
                         (ngModelChange)="searchService.generalSearch()" placeholder="Code learning durchsuchen"
                         autocomplete="off">
@@ -122,44 +122,51 @@
                     {{ accountService.getLoggedInUser().email }}
                 </span>
 
-                <form #updateForm="ngForm" (ngSubmit)="saveEditedUserInformation(updateForm)" class="d-flex f-column">
-                    <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mb-20"
-                        [ngClass]="{'opa-03': isGuest()}">
+                <form *ngIf="showEditProfile" #updateForm="ngForm" (ngSubmit)="saveEditedUserInformation(updateForm)"
+                    class="d-flex f-column">
+                    <div class="d-flex ai-end w-100 g-20 mb-20" [ngClass]="{'opa-03': isGuest()}">
                         <span class="material-symbols-outlined email-icon">
                             account_circle
                         </span>
                         <span class="dialog-span">Vollständiger Name</span>
                     </div>
 
-                    <input *ngIf="showEditProfile" [(ngModel)]="name" name="updateNameInput"
-                        (ngModelChange)="checkUserName()" class="edit-profile-input" [ngClass]="{'opa-03': isGuest()}"
-                        placeholder="Name und Nachname" autocomplete="on" minlength="2" maxlength="35">
-                    <span *ngIf="showEditProfile && !isValidName" class="email-change-alert warn">* Nur Buchstaben
-                        erlaubt.</span>
+                    <div class="p-relative w-100 d-flex">
+                        <input [(ngModel)]="name" name="updateNameInput" (ngModelChange)="checkUserName()"
+                            class="edit-profile-input" [ngClass]="{'opa-03': isGuest()}" placeholder="Name und Nachname"
+                            autocomplete="on" minlength="2" maxlength="35" #changeName="ngModel">
+                        <span *ngIf="!isNameValid && changeName.dirty" class="email-change-alert warn">
+                            * Es sind nur Buchstaben erlaubt.
+                        </span>
+                        <span *ngIf="isNameEmpty && changeName.dirty" class="email-change-alert warn">
+                            * Bitte geben sie einen Namen ein.
+                        </span>
+                    </div>
 
-                    <div *ngIf="showEditProfile" class="d-flex ai-end w-100 g-20 mt-30 mb-20"
+                    <div class="d-flex ai-end w-100 g-20 mt-30 mb-20"
                         [ngClass]="{'opa-03': isGoogleEmail() || isGuest()}">
                         <span class="material-symbols-outlined email-icon">
                             mail
                         </span>
                         <span class="dialog-span">E-Mail-Adresse</span>
                     </div>
-                    <input *ngIf="showEditProfile" [(ngModel)]="email" name="updateEmailInput"
-                        (ngModelChange)="checkUserEmail()" class="edit-profile-input"
-                        [ngClass]="{'opa-03': isGoogleEmail() || isGuest()}" placeholder="E-mail" autocomplete="on"
-                        minlength="2" maxlength="35">
-                    <span *ngIf="showEditProfile && !isGoogleEmail() && !isEmailValid" class="email-change-alert warn">
-                        * Diese E-Mail-Adresse ist leider ungültig.
-                    </span>
-                    <span *ngIf="showEditProfile && isGoogleEmail()" class="email-change-alert">* Änderung der Email bei
+                    <div class="p-relative w-100 d-flex">
+                        <input [(ngModel)]="email" name="updateEmailInput" (ngModelChange)="checkUserEmail()"
+                            class="edit-profile-input" [ngClass]="{'opa-03': isGoogleEmail() || isGuest()}"
+                            placeholder="E-mail" autocomplete="on" minlength="2" maxlength="35" #changeMail="ngModel">
+                        <span *ngIf="!isGoogleEmail() && !isEmailValid && changeMail.dirty" class="email-change-alert warn">
+                            * Diese E-Mail-Adresse ist leider ungültig.
+                        </span>
+                    </div>
+                    <span *ngIf="isGoogleEmail()" class="email-change-alert">* Änderung der Email bei
                         Google-Login nicht möglich.</span>
-                    <span *ngIf="showEditProfile && isGuest()" class="email-change-alert">* Änderungen im Guest-Login
+                    <span *ngIf="isGuest()" class="email-change-alert">* Änderungen im Guest-Login
                         nicht
                         möglich.</span>
-                    <div *ngIf="showEditProfile" class="btn-container mt-30">
+                    <div class="btn-container mt-30">
                         <button class="btn-secondary" (click)="toggleEditProfile()">Abbrechen</button>
                         <button class="btn-primary" type="submit"
-                            [disabled]="!updateForm.form.valid || !isEmailValid || !isValidName">Speichern</button>
+                            [disabled]="!updateForm.form.valid || !isEmailValid || !isNameValid">Speichern</button>
                     </div>
                 </form>
             </div>

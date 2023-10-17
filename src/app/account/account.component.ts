@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./account.component.scss']
 })
 export class AccountComponent {
-
   showPassword: boolean = false;
 
   constructor(

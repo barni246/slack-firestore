@@ -19,16 +19,21 @@ import { trigger, transition, style, animate } from '@angular/animations';
 })
 export class SuccessBannerComponent implements OnInit, OnDestroy {
   @Input() message: string;
-  @Input() src: string;
-
   @HostBinding('@slideFade') animate = true;
-
   private timeoutId: any;
 
+
+  /**
+   * Sets a timer for the banner to be shown.
+   */
   ngOnInit(): void {
     this.timeoutId = setTimeout(() => this.animate = false, 2500);
   }
 
+
+  /**
+   * Clears the timeout.
+   */
   ngOnDestroy(): void {
     clearTimeout(this.timeoutId);
   }

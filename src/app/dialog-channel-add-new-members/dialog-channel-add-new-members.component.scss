@@ -1,4 +1,4 @@
-.content {
+form {
     min-width: 380px;
     gap: 20px;
     padding-top: 5px;
@@ -10,6 +10,15 @@
 
     @media (max-width: 700px) {
         min-width: unset;
+        min-height: unset;
+    }
+}
+
+.extend-form {
+    min-height: 420px;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        min-height: 385px;
     }
 }
 
@@ -34,33 +43,6 @@ h2 {
     right: 0 !important;
 }
 
-mat-option {
-    font-size: 16px;
-    padding: 6px 20px;
-
-    @media (max-width: 1550px) or (max-height: 750px) {
-        font-size: 15px;
-        padding: 0 20px;
-    }
-
-    @media (max-width: 700px) {
-        font-size: 16px;
-        padding: 6px 20px;
-    }
-
-    @media (max-width: 450px) {
-        font-size: 15px;
-        padding: 0 20px;
-    }
-}
-
-.change-input-border {
-    border-radius: 30px;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    border-bottom: 0;
-}
-
 .threads-channel {
     font-size: 18px;
     font-weight: 500;
@@ -77,5 +59,22 @@ mat-option {
 
     @media (max-width: 450px) {
         font-size: 16px;
+    }
+}
+
+.item {
+    font-size: 16px !important;
+    padding: 20px 28px !important;
+
+    .item-content {
+        margin-left: 5px !important;
+    }
+}
+
+.result-search {
+    max-height: 170px !important;
+
+    @media (max-width: 700px) {
+        max-height: unset !important;
     }
 }

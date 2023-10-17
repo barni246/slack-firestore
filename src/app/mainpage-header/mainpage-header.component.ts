@@ -1,12 +1,10 @@
 import { Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject } from '@angular/core';
 import { AccountServiceService } from '../account-service.service';
-import { Firestore, collection, doc, getDoc, getDocs, updateDoc } from '@angular/fire/firestore';
+import { Firestore, collection, doc, getDoc, getDocs, query, updateDoc, where } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { Router } from '@angular/router';
 import { ChannelServiceService } from '../channel-service.service';
-import { Channel } from 'src/models/channel.class';
 import { ChatServiceService } from '../chat-service.service';
-import { Thread } from 'src/models/thread.class';
 import { ScreenServiceService } from '../screen-service.service';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -36,34 +34,21 @@ export class MainpageHeaderComponent {
 
   name: any = '';
   email: any = '';
-  isEmailExist: boolean = false;
-  isEmailValid: boolean = true;
-  isValidName: boolean = true;
+  isExistingEmail: boolean = false;
+  isEmailValid: boolean = false;
+  isNameEmpty: boolean = false;
+  isNameValid: boolean = false;
   namePattern: RegExp = /^[a-zA-Z\süöäßÜÖÄ]*$/;
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   isSidenavOpen: boolean = true;
   user: User;
   isUserEmail: boolean;
-  userList: any[] = [];
-  channelList: any[] = [];
   status: string;
-
-  search: string = '';
-  searchValue: string;
-  searchResultsName: any = [];
-  searchResultsEmail: any = [];
-  searchResultsChannel: any = [];
-  searchResultsThreads: any = [];
-  resultList: any = [];
-
-  isTyping: boolean = false;
 
   colorBlue = false;
   colorGreen = false;
   colorGray = false;
-
-  // userDataJson: User | null = null;
 
   @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
@@ -81,19 +66,19 @@ export class MainpageHeaderComponent {
     this.email = this.accountService.getLoggedInUser().email;
   }
 
-  ngOnInit() {
-    this.chatService.userList$.subscribe((users) => {
-      this.userList = users;
-    });
 
-    this.chatService.channelList$.subscribe((channels) => {
-      this.channelList = channels;
-    });
+  /**
+   * Gets the search field to access it and executes the online status check
+   */
+  ngOnInit() {
     this.searchFieldContainer = new ElementRef(null);
     this.statusCheck();
   }
 
 
+  /**
+   * Subscribes to changes in the status of the user.
+   */
   statusCheck() {
     this.usersCollService.userData$.subscribe((data) => {
       const user = data.find((element) => element.email === this.accountService.getLoggedInUser().email);
@@ -174,6 +159,44 @@ export class MainpageHeaderComponent {
     });
   }
 
+  
+  /**
+   * Check if the email entered during account creation is valid and not already in use.
+   */
+  async checkUserEmail() {
+    this.isEmailValid = false;
+    this.isExistingEmail = false;
+
+    if (this.email === '' || !this.emailPattern.test(this.email)) {
+      return;
+    }
+
+    const collRef = collection(this.firestore, "users");
+    const q = query(collRef, where("email", "==", this.email));
+    const querySnapshot = await getDocs(q);
+
+    if (!querySnapshot.empty) {
+      this.isExistingEmail = true;
+    } else {
+      this.isEmailValid = true;
+    }
+  }
+
+
+  /**
+   * Validate the username based on predefined patterns.
+   */
+  checkUserName() {
+    this.isNameValid = false;
+    this.isNameEmpty = false;
+    if (this.namePattern.test(this.name)) {
+      this.isNameValid = true;
+    }
+    if (this.name === '') {
+      this.isNameEmpty = true;
+    }
+  }
+
 
   /**
    * Saves the edited user information and toggles the profile editing mode.
@@ -191,39 +214,8 @@ export class MainpageHeaderComponent {
     const userData = updatedUser.data() as User;
     this.accountService.setLoggedInUser(userData);
     this.toggleEditProfile();
-    this.bannerService.show('Profile update complete', '');
-  }
-
-
-  async checkUserEmail() {
-    if (this.email === '' || !this.emailPattern.test(this.email)) {
-      this.isEmailValid = false;
-      return;
-    }
-    if (this.email === this.accountService.getLoggedInUser().email) {
-      this.isEmailValid = true;
-      return;
-    }
-    const collRef = collection(this.firestore, "users");
-    const querySnapshot = await getDocs(collRef);
-    this.isEmailExist = querySnapshot.docs.some((doc) => {
-      const userData = doc.data() as User;
-      return userData.email === this.email;
-    });
-
-    if (this.isEmailExist) {
-      this.isEmailValid = false;
-    } else {
-      this.isEmailValid = true;
-    }
-  }
-
-  checkUserName() {
-    if (this.name === '' || !this.namePattern.test(this.name)) {
-      this.isValidName = false;
-    } else {
-      this.isValidName = true;
-    }
+    this.bannerService.show('Profil aktualisiert');
+    // this.bannerService.show('Profile update complete');
   }
 
 
@@ -258,15 +250,6 @@ export class MainpageHeaderComponent {
         this.searchService.generalSearch();
       }
     }
-  }
-
-
-  openDialogProfileDmHeader(user: User) {
-    this.chatService.ownerData = user;
-    this.chatService.ownerData.ownerAvatarSrc = user.avatarSrc;
-    this.chatService.ownerData.ownerName = user.name;
-    this.chatService.ownerData.ownerEmail = user.email;
-    this.dialog.open(DialogUserProfileComponent, { restoreFocus: false });
   }
 
 
