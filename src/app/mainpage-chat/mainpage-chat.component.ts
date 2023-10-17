@@ -201,7 +201,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    */
   resetFormAndVariables(form: NgForm): void {
     this.chatService.dateiName = '';
-    this.chatService.uploadedFileUrls = [];
+    this.chatService.uploadedFileChat = '';
     form.resetForm();
     this.message.content = '';
     this.loading = false;

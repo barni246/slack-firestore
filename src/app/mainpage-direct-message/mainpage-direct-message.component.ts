@@ -149,6 +149,8 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.directMessage.ownerID = user.id;
     this.directMessage.ownerName = user.name;
     this.directMessage.ownerAvatarSrc = user.avatarSrc;
+    this.directMessage.uploadedFile = this.accountService.imagePathService;
+
   }
 
 
@@ -168,7 +170,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
    */
   resetFormAndVariables(form: NgForm): void {
     this.chatService.dateiName = '';
-    this.chatService.uploadedFileUrls = [];
+    this.chatService.uploadedFileDm = '';
     form.resetForm();
     this.directMessage.content = '';
     this.loading = false;
@@ -220,6 +222,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
     const threadCollection = this.getThreadCollection(threadType);
     const threadDocRef = doc(threadCollection, threadId);
+    await this.chatService.deleteImage(threadId);
     await deleteDoc(threadDocRef);
   }
 

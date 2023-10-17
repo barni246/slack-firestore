@@ -28,6 +28,9 @@ export class ChatServiceService {
   projectImages: string[] = [];                   // upload image
   currentUploadedFile: string;                   // upload image
   uploadedFileUrls = [];                       // upload image
+  uploadedFileChat = '';                       // upload image
+  uploadedFileThreads = '';                       // upload image
+  uploadedFileDm = '';                       // upload image
   dateiName = '';                               // upload image
   uploadedFileName = '';                        // upload image
   userCollection = collection(this.firestore, 'users');
@@ -57,7 +60,9 @@ export class ChatServiceService {
   // ***********************************  upload and delete images  *******************************
 
 
-  async uploadImage(event: any) {
+
+  
+  async uploadImage(event: any, inputId:any) {
 
     try {
       const file = event.target.files[0];
@@ -68,7 +73,15 @@ export class ChatServiceService {
       const snapshot = await uploadTask;
       const downloadURL = await getDownloadURL(snapshot.ref);
       this.accountService.imagePathService = downloadURL;
-      this.uploadedFileUrls.push(downloadURL);
+      if(inputId === 'fileInputChat') {
+        this.uploadedFileChat = downloadURL
+      }
+      if(inputId === 'fileInputThread') {
+        this.uploadedFileThreads = downloadURL
+      }
+      if(inputId === 'fileInputDm') {
+        this.uploadedFileDm = downloadURL
+      }
       this.dateiName = filePath;
       let fileInputChat = document.getElementById('fileInputChat') as HTMLInputElement;
       if (fileInputChat) {
@@ -78,19 +91,23 @@ export class ChatServiceService {
       if (fileInputThread) {
         fileInputThread.value = '';
       }
+      let fileInputDm = document.getElementById('fileInputDm') as HTMLInputElement;
+      if (fileInputDm) {
+        fileInputDm.value = '';
+      }
     } catch (error) {
       console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
     }
   }
 
 
-  checkImageInLocalStorage() {
-    const storedImage = localStorage.getItem('currentImage');
-    if (storedImage) {
-      const fileName = JSON.parse(storedImage);
-      this.deletePreviewImage(fileName);
-    }
-  }
+  // checkImageInLocalStorage() {
+  //   const storedImage = localStorage.getItem('currentImage');
+  //   if (storedImage) {
+  //     const fileName = JSON.parse(storedImage);
+  //     this.deletePreviewImage(fileName);
+  //   }
+  // }
 
 
   async deletePreviewImage(fileName) {
@@ -102,12 +119,15 @@ export class ChatServiceService {
       this.getNumberOfImage(fileRef['name']);
       const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
       if (numberOfImageDatei === 0) {
-        this.uploadedFileUrls = [];
+        this.uploadedFileChat = '';                       
+        this.uploadedFileThreads = '';                      
+        this.uploadedFileDm = '';   
         this.dateiName = '';
         await deleteObject(fileRef);
       } else {
-        this.uploadedFileUrls = [];
-        this.dateiName = '';
+        this.uploadedFileChat = '';                      
+        this.uploadedFileThreads = '';                     
+        this.uploadedFileDm = ''; 
       }
     }
   }

@@ -50,6 +50,8 @@
                     <img class="thread-file" [src]="thread.uploadedFile"
                         [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 </div>
+
+
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     [class.change-text-border]="thread.uploadedFile"
@@ -188,9 +190,9 @@
         <div class="d-flex ai-center">
 
             <div class="file-input-container">
-                <input type="file" (change)="this.chatService.uploadImage($event)" id="fileInputDm"
+                <input type="file" (change)="this.chatService.uploadImage($event,'fileInputDm')" id="fileInputDm"
                     class="custom-file-input" aria-label="Datei hochladen">
-                <label for="fileInputChat">
+                <label for="fileInputDm">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
                     </span>
@@ -206,11 +208,11 @@
 
         </div>
 
-        <div *ngIf="this.chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
+        <div *ngIf="this.chatService.uploadedFileDm" class="preview-container-wrapper">
             <div class="preview-container">
                 <div class="image-container">
-                    <img class="preview-image" [src]="image" *ngFor="let image of this.chatService.uploadedFileUrls">
-                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileUrls)"
+                    <img class="preview-image" [src]="this.chatService.uploadedFileDm">
+                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileDm)"
                         class="material-symbols-outlined">
                         delete_forever
                     </span>

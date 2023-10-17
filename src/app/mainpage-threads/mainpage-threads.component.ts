@@ -188,7 +188,7 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
    */
   resetFormAndVariables(form: NgForm): void {
     this.chatService.dateiName = '';
-    this.chatService.uploadedFileUrls = [];
+    this.chatService.uploadedFileThreads = '';
     form.resetForm();
     this.message.content = '';
     this.loading = false;

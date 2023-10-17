@@ -218,7 +218,7 @@
         <div class="d-flex ai-center">
 
             <div class="file-input-container">
-                <input type="file" (change)="chatService.uploadImage($event)" id="fileInputChat"
+                <input type="file" (change)="chatService.uploadImage($event,'fileInputChat')" id="fileInputChat"
                     class="custom-file-input" aria-label="Datei hochladen">
                 <label for="fileInputChat">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
@@ -236,11 +236,11 @@
 
         </div>
 
-        <div *ngIf="chatService.uploadedFileUrls.length > 0" class="preview-container-wrapper">
+        <div *ngIf="chatService.uploadedFileChat" class="preview-container-wrapper">
             <div class="preview-container">
                 <div class="image-container">
-                    <img class="preview-image" [src]="image" *ngFor="let image of chatService.uploadedFileUrls">
-                    <span (click)="chatService.deletePreviewImage(chatService.uploadedFileUrls)"
+                    <img class="preview-image" [src]="chatService.uploadedFileChat">
+                    <span id="chatComponent" (click)="chatService.deletePreviewImage(chatService.uploadedFileChat)"
                         class="material-symbols-outlined">
                         delete_forever
                     </span>
