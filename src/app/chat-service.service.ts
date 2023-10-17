@@ -39,8 +39,6 @@ export class ChatServiceService {
   constructor(public accountService: AccountServiceService) {
     this.loadUsers();
     this.loadChannels();
-    console.log(' currentChannel', this.currentChannel);
-
   }
 
   private async loadUsers() {
@@ -319,7 +317,9 @@ export class ChatServiceService {
 
 
   getNumberOfImage(currentImage: string): number {
+    console.log('currentImage', currentImage);
     const count = this.projectImages.filter(image => image === currentImage).length;
+    console.log('count', count);
     return count;
   }
   splitUrltoFileName(url: string): string {
