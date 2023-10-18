@@ -4,6 +4,7 @@ import { AccountServiceService } from '../account-service.service';
 import { DocumentData, DocumentReference, Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
 import { updateDoc, doc, getDoc } from 'firebase/firestore';
 import { Router } from '@angular/router';
+import { ChatServiceService } from '../chat-service.service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +23,8 @@ export class LoginComponent {
 
   constructor(
     public accountService: AccountServiceService,
-    private router: Router) {
+    private router: Router,
+    public chatService: ChatServiceService) {
   }
 
 
@@ -118,6 +120,7 @@ export class LoginComponent {
 
     await this.updateLoginStatus(userDocRef);
     this.accountService.setLoggedInUser(userData);
+    await this.chatService.cleanupStorage();
     this.router.navigate(['/main']);
   }
 
