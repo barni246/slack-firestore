@@ -12,7 +12,8 @@
     <div class="p-absolute">
         <div class="p-relative" style="width: 100vw; height: 100vh;">
             <div [style.display]="accountService.playIntro ? 'flex' : 'none' " class="intro-cont p-absolute"></div>
-            <div [style.display]="accountService.playIntro ? 'flex' : 'none' " class="animation-cont p-absolute hide-mobile">
+            <div [style.display]="accountService.playIntro ? 'flex' : 'none' "
+                class="animation-cont p-absolute hide-mobile">
                 <div class="intro-logo-title hide-mobile">
                     <div class="logo-img-cont p-relative">
                         <img src="assets/img/logo-intro.png">
@@ -20,7 +21,8 @@
                     </div>
                 </div>
             </div>
-            <div class="hide-desktop logo-box d-flex ai-center p-absolute" [class.animation-stop]="!accountService.playIntro">
+            <div class="hide-desktop logo-box d-flex ai-center p-absolute"
+                [class.animation-stop]="!accountService.playIntro">
                 <img class="logo" src="assets/img/logo/logo.png">
                 <span>DABubble</span>
             </div>
@@ -72,11 +74,17 @@
             </div>
         </form>
     </mat-card>
-    <footer class="d-flex g-40">
-        <span class="dialog-span policy-span pointer hide-mobile" [routerLink]="'/imprint'">Impressum</span>
-        <span class="dialog-span policy-span pointer hide-mobile" [routerLink]="'/privacy-policy'">Datenschutz</span>
-        <span class="dialog-span hide-desktop text-center">Neu bei DABubble?</span>
-        <span class="dialog-span create-account-span hide-desktop pointer text-center" (click)="cancelIntro()"
-            [routerLink]="'/account'">Konto erstellen</span>
+    <footer>
+        <div class="d-flex g-40 footer-links-mobile text-center gap-adjust">
+            <span class="dialog-span policy-span pointer" [routerLink]="'/imprint'">Impressum</span>
+            <span class="dialog-span policy-span pointer"
+                [routerLink]="'/privacy-policy'">Datenschutz</span>
+        </div>
+        <div class="footer-divider-line hide-desktop"></div>
+        <div class="d-flex g-40 footer-links-mobile text-center margin-top-mobile">
+            <span class="dialog-span hide-desktop text-center">Neu bei DABubble?</span>
+            <span class="dialog-span create-account-span policy-span hide-desktop pointer text-center" (click)="cancelIntro()"
+                [routerLink]="'/account'">Konto erstellen</span>
+        </div>
     </footer>
 </div>

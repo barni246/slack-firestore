@@ -145,6 +145,16 @@
     object-position: right;
     border-radius: 30px;
     border-bottom-left-radius: 0;
+
+    @media (max-width: 700px) {
+        max-width: 290px;
+        max-height: 180px;
+    }
+
+    @media (max-width: 450px) {
+        max-width: 170px;
+        max-height: 130px;
+    }
 }
 
 .thread-file-reverse {

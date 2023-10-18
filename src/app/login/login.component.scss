@@ -130,11 +130,11 @@ mat-card {
 form {
     width: 100%;
     gap: 30px;
-    
+
     @media (max-width: 450px) {
         gap: 20px;
     }
-    
+
     @media (max-height: 655px) {
         gap: 15px;
     }
@@ -210,11 +210,8 @@ form {
     }
 
     @media (max-width: 700px) {
-        height: 64px;
-    }
-
-    @media (max-width: 450px) {
-        height: 52px;
+        height: unset;
+        max-height: 64px;
     }
 }
 
@@ -240,8 +237,10 @@ footer {
     bottom: 50px;
 
     @media (max-width: 700px) {
-        flex-direction: column;
-        gap: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 40px;
     }
 
     @media (max-height: 720px) {
@@ -251,5 +250,39 @@ footer {
 
     @media (max-height: 610px) {
         bottom: 10px;
+    }
+
+    @media (max-width: 450px) {
+        gap: 20px;
+    }
+}
+
+.footer-links-mobile {
+    flex-direction: column;
+    width: 165px;
+    gap: 17px;
+
+    @media (max-width: 450px) {
+        width: 150px;
+    }
+}
+
+.footer-divider-line {
+    width: 1px;
+    height: 90px;
+    background-color: #797EF3;
+
+    @media (max-width: 450px) {
+        height: 82px;
+    }
+}
+
+.gap-adjust {
+    gap: 10px !important;
+}
+
+.margin-top-mobile {
+    @media (max-width: 700px) {
+        margin-top: 7px;
     }
 }
