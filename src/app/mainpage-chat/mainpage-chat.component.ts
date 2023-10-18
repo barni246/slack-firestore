@@ -36,18 +36,18 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   currentChannelMembers: any[] = [];
   user: User = new User();
   editMessageContent: string = '';
-  
+
   private channelSubscription: Subscription;
   unsubThreads: Unsubscribe;
-  
+
   loading: boolean = false;
-  
+
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
-  
+
   //showTrashMap: { [id: string]: boolean } = {};
   // private storage = getStorage();
   // projectImages: string[] = [];                   // upload image
@@ -155,14 +155,24 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    * @param {NgForm} form - The Angular form containing the message.
    */
   async sendMessage(form: NgForm): Promise<void> {
-    if (!form.valid) return;
-    this.loading = true;
+    this.addImageUrlToNewMessage();
+    if (this.message.uploadedFile || form.valid) {
+      this.loading = true;
 
-    this.setMessageProperties();
-    await this.addAndUpdateThread();
+      this.setMessageProperties();
+      await this.addAndUpdateThread();
 
-    this.accountService.userIsActive();
-    this.resetFormAndVariables(form);
+      this.accountService.userIsActive();
+      this.resetFormAndVariables(form);
+    }
+  }
+
+
+  /**
+   * Save the file url to the nex message.
+   */
+  addImageUrlToNewMessage() {
+    this.message.uploadedFile = this.accountService.imagePathService;
   }
 
 
@@ -176,7 +186,6 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.message.ownerName = user.name;
     this.message.ownerAvatarSrc = user.avatarSrc;
     this.message.ownerEmail = user.email;
-    this.message.uploadedFile = this.accountService.imagePathService;
   }
 
 
@@ -202,6 +211,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.message.content = '';
     this.loading = false;
     this.chatService.isContent = false;
+    this.accountService.imagePathService = '';
   }
 
 
@@ -254,8 +264,9 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   async deleteMessage(threadId: string): Promise<void> {
     const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
-    await this.chatService.deleteImage(threadId);
+    await this.chatService.saveImageUrlThread(threadId);
     await deleteDoc(threadDocRef);
+    await this.chatService.deleteImage();
   }
 
 

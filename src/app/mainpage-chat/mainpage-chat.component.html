@@ -62,7 +62,8 @@
                     <img class="thread-file" [src]="thread.uploadedFile"
                         [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 </div>
-                <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
+
+                <span *ngIf="thread.content && !(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     [class.change-text-border]="thread.uploadedFile"
                     [class.change-text-border-reverse]="thread.uploadedFile && thread.ownerID === accountService.getLoggedInUser().id"
@@ -259,9 +260,9 @@
             </div>
         </div>
 
-        <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
+        <button class="message-send-btn flex-center" type="submit" [disabled]="loading || chatService.uploading">
             <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
-            <div *ngIf="loading" class="loading-icon"></div>
+            <div *ngIf="loading || chatService.uploading" class="loading-icon"></div>
         </button>
     </div>
 </form>

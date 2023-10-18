@@ -35,6 +35,9 @@ export class ChatServiceService {
   channelCollection = collection(this.firestore, 'channels');
   currentChannel: Channel = new Channel();
 
+  currentImageToDelete: any;
+  uploading: boolean = false;
+
   constructor(public accountService: AccountServiceService) {
     this.loadUsers();
     this.loadChannels();
@@ -57,10 +60,11 @@ export class ChatServiceService {
 
 
 
-  
-  async uploadImage(event: any, inputId:any) {
+
+  async uploadImage(event: any, inputId: any) {
 
     try {
+      this.uploading = true;
       const file = event.target.files[0];
       const filePath = `${file.name}`;
       //localStorage.setItem('currentImage', JSON.stringify(filePath));
@@ -69,13 +73,13 @@ export class ChatServiceService {
       const snapshot = await uploadTask;
       const downloadURL = await getDownloadURL(snapshot.ref);
       this.accountService.imagePathService = downloadURL;
-      if(inputId === 'fileInputChat') {
+      if (inputId === 'fileInputChat') {
         this.uploadedFileChat = downloadURL
       }
-      if(inputId === 'fileInputThread') {
+      if (inputId === 'fileInputThread') {
         this.uploadedFileThreads = downloadURL
       }
-      if(inputId === 'fileInputDm') {
+      if (inputId === 'fileInputDm') {
         this.uploadedFileDm = downloadURL
       }
       this.dateiName = filePath;
@@ -91,6 +95,7 @@ export class ChatServiceService {
       if (fileInputDm) {
         fileInputDm.value = '';
       }
+      this.uploading = false;
     } catch (error) {
       console.error('Fehler beim Hochladen und Auslesen des Bildes:', error);
     }
@@ -115,15 +120,15 @@ export class ChatServiceService {
       this.getNumberOfImage(fileRef['name']);
       const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
       if (numberOfImageDatei === 0) {
-        this.uploadedFileChat = '';                       
-        this.uploadedFileThreads = '';                      
-        this.uploadedFileDm = '';   
+        this.uploadedFileChat = '';
+        this.uploadedFileThreads = '';
+        this.uploadedFileDm = '';
         this.dateiName = '';
         await deleteObject(fileRef);
       } else {
-        this.uploadedFileChat = '';                      
-        this.uploadedFileThreads = '';                     
-        this.uploadedFileDm = ''; 
+        this.uploadedFileChat = '';
+        this.uploadedFileThreads = '';
+        this.uploadedFileDm = '';
       }
     }
   }
@@ -338,50 +343,57 @@ export class ChatServiceService {
     console.log('count', count);
     return count;
   }
+
   splitUrltoFileName(url: string): string {
     const urlParts = url.split('/');
     const fileNameWithQueryParams = urlParts[urlParts.length - 1];
     const parts = fileNameWithQueryParams.split('?');
     return parts[0];
   }
-  
-  async deleteImageCommon(channelId: string, threadId: string, answerId?: string) {
+
+  async getUrlToDelete(channelId: string, threadId: string, answerId?: string) {
+    this.currentImageToDelete = '';
     try {
       const channelDocRef = doc(this.channelCollection, channelId);
       let docRef: DocumentReference;
-  
+
       if (answerId) {
         const threadDocRef = doc(channelDocRef, 'threads', threadId);
         docRef = doc(collection(threadDocRef, 'answers'), answerId);
       } else {
         docRef = doc(channelDocRef, 'threads', threadId);
       }
-  
+
       const data = (await getDoc(docRef)).data();
       const threadUrl = data['uploadedFile'];
+
       const fileName = this.splitUrltoFileName(threadUrl);
-  
+
       const fileRef = ref(this.storage, fileName);
       this.projectImages = [];
       await this.getProjectImages();
-  
+
       const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
       if (numberOfImageDatei === 1) {
-        await deleteObject(fileRef);
+        this.currentImageToDelete = fileRef;
       }
     } catch (error) {
       console.error(`Fehler beim Löschen der Datei ${this.uploadedFileName}:`, error);
     }
   }
-  
-  async deleteImage(threadId: string) {
-    await this.deleteImageCommon(this.currentChannel.id, threadId);
+
+  async deleteImage() {
+    await deleteObject(this.currentImageToDelete);
   }
-  
-  async deleteImageAnswer(threadId: string, answerId: string) {
-    await this.deleteImageCommon(this.currentChannel.id, threadId, answerId);
+
+  async saveImageUrlThread(threadId: string) {
+    await this.getUrlToDelete(this.currentChannel.id, threadId);
   }
-  
+
+  async saveImageUrlAnswer(threadId: string, answerId: string) {
+    await this.getUrlToDelete(this.currentChannel.id, threadId, answerId);
+  }
+
   async getProjectImages() {
     await this.getDMThreadsImages();
     await this.getUsersImages();
@@ -401,7 +413,7 @@ export class ChatServiceService {
       const fileName = this.splitUrltoFileName(uploadedFile);
       this.projectImages.push(fileName);
     }
-  }  
+  }
 
   private async traverseSubCollection(docRef: DocumentReference, subCollectionPath: string): Promise<void> {
     const subCollection = collection(docRef, subCollectionPath);
