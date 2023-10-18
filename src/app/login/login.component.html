@@ -1,6 +1,6 @@
 <div class="login-cont flex-center p-relative">
     <div class="hide-mobile" [style.display]="!accountService.playIntro ? 'flex' : 'none' ">
-        <img class="logo-after-intro p-absolute hide-mobile" src="assets/img/logo.png">
+        <img class="logo-after-intro p-absolute hide-mobile" src="assets/img/logo/logo_&_name.png">
     </div>
 
     <div class="create-account-box d-flex f-column ai-end p-absolute">
@@ -16,14 +16,14 @@
                 class="animation-cont p-absolute hide-mobile">
                 <div class="intro-logo-title hide-mobile">
                     <div class="logo-img-cont p-relative">
-                        <img src="assets/img/logo-intro.png">
+                        <img src="assets/img/logo/logo-intro.png">
                         <div class="title d-flex ai-center j-end p-absolute">DABubble</div>
                     </div>
                 </div>
             </div>
             <div class="hide-desktop logo-box d-flex ai-center p-absolute"
                 [class.animation-stop]="!accountService.playIntro">
-                <img class="logo" src="assets/img/logo/logo.png">
+                <img class="logo" src="assets/img/logo/logo_&_name.png">
                 <span>DABubble</span>
             </div>
         </div>
@@ -36,7 +36,7 @@
                 verwendest
             </span>
             <div class="login-input-container d-flex ai-center j-start pointer p-relative">
-                <img class="input-icon" src="assets/img/mail.png">
+                <img class="input-icon" src="assets/img/icons/mail.png">
                 <input [(ngModel)]="user.email" (ngModelChange)="checkUserEmail()" type="email" name="email"
                     placeholder="E-mail" autocomplete="on" #emailInput="ngModel">
                 <span *ngIf="!isEmailValid && emailInput.touched && emailInput.value !== ''" class="warn p-absolute">
@@ -44,7 +44,7 @@
                 </span>
             </div>
             <div class="login-input-container d-flex ai-center j-start pointer p-relative">
-                <img class="input-icon" src="assets/img/lock.png">
+                <img class="input-icon" src="assets/img/icons/lock.png">
                 <input [(ngModel)]="user.password" (ngModelChange)="checkUserPassword()"
                     type="{{ showPassword ? 'text' : 'password' }}" name="password" placeholder="Passwort"
                     autocomplete="on" #passwordInput="ngModel">

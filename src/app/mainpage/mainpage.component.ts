@@ -6,6 +6,7 @@ import { Subscription, debounceTime, fromEvent } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
 import { BannerServiceService } from '../banner-service.service';
 import { AccountServiceService } from '../account-service.service';
+import { User } from 'src/models/user.class';
 
 @Component({
   selector: 'app-mainpage',
@@ -36,7 +37,7 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     private accountService: AccountServiceService) {
     this.updateSidenavMode();
     this.initializeBanner();
-    this.accountService.checkUserAktivity(this.accountService.getLoggedInUser());
+    this.accountService.checkUserActivity(this.accountService.getLoggedInUser() as User);
   }
 
 
