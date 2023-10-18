@@ -1,8 +1,8 @@
 <div class="chat-header d-flex">
     <div class="chat-headline d-flex ai-center g-20 pointer">
         <img (click)="extractUserInformation(channelService.savedDmPartner)" class="dm-headline-avatar"
-            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'"
-            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_standard_(1).png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
         <span (click)="extractUserInformation(channelService.savedDmPartner)" *ngIf="!isOwnDmChannel">{{
             channelService.savedDmPartner.name
             }}</span>
@@ -29,8 +29,8 @@
             (mouseleave)="hoveredThreadId = null">
 
             <img (click)="openDialogProfile(thread)" class="thread-avatar pointer"
-                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
-                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_standard_(1).png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -64,19 +64,33 @@
                     <textarea [(ngModel)]="thread.editMessageContent" name="editDmContent_{{i}}" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                         minlength="1" maxlength="1500" required>
-                        {{ loadedMessageContent }}
+                        {{ editMessageContent }}
                     </textarea>
 
-                    <span (click)="openDialogEmojisInEdit($event, thread)"
-                        class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust in-edit-emoji-icon">
-                        sentiment_satisfied
-                    </span>
-                    <div class="btn-container btn-container-extra">
-                        <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
-                        <button class="btn-primary btn-primary-medium" (click)="editMessage(thread.id, i)"
-                            [disabled]="!thread.editMessageContent?.trim() || !dmForm.valid">Speichern</button>
+                    <div class="d-flex ai-center">
+                        <span (click)="openDialogEmojisInEdit($event, thread)"
+                            class="material-symbols-outlined message-hover-icon flex-center pointer icon-size-adjust in-edit-emoji-icon">
+                            sentiment_satisfied
+                        </span>
                     </div>
 
+                    <div class="btn-container btn-container-extra">
+                        <button class="btn-secondary btn-secondary-medium flex-center btn-padding-mobile"
+                            (click)="closeEdit()">
+                            <span class="material-symbols-outlined in-edit-icon hide-over-450">
+                                block
+                            </span>
+                            <span class="hide-under-450">Abbrechen</span>
+                        </button>
+                        <button class="btn-primary btn-primary-medium flex-center btn-padding-mobile"
+                            (click)="editMessage(thread.id, i)"
+                            [disabled]="!thread.editMessageContent?.trim() || !dmForm.valid">
+                            <span class="material-symbols-outlined in-edit-icon hide-over-450">
+                                save
+                            </span>
+                            <span class="hide-under-450">Speichern</span>
+                        </button>
+                    </div>
                 </form>
 
                 <div class="reaction-section d-flex ai-center g-20"
@@ -231,8 +245,8 @@
 <div *ngIf="isThreadsEmpty && !isOwnDmChannel" class="chat-content-before-msg">
     <div class="d-flex ai-end">
         <img class="thread-avatar-big pointer" (click)="extractUserInformation(channelService.savedDmPartner)"
-            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'"
-            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+            [src]="channelService.savedDmPartner.avatarSrc || 'avatar_standard_(1).png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
         <span (click)="extractUserInformation(channelService.savedDmPartner)"
             class="chat-headline headline-no-hover pointer">{{
             channelService.savedDmPartner.name }}</span>
@@ -249,8 +263,8 @@
 <div *ngIf="isThreadsEmpty && isOwnDmChannel" class="chat-content-before-msg">
     <div class="d-flex ai-end">
         <img class="thread-avatar-big pointer" (click)="extractUserInformation(accountService.getLoggedInUser())"
-            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_small.png'"
-            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+            [src]="channelService.savedDmPartner.avatarSrc || 'assets/img/avatar_standard_(1).png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
         <span class="chat-headline headline-no-hover pointer"
             (click)="extractUserInformation(accountService.getLoggedInUser())">{{ channelService.savedDmPartner.name }}
             (Du)</span>

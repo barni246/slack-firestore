@@ -9,8 +9,8 @@
     <div class="d-flex ai-center p-relative">
         <div (click)="openMembers()" class="d-flex ai-center mr-20 assigned-clients-box pointer">
             <img *ngFor="let member of currentChannelMembers | slice:0:3" class="member-avatar"
-                [src]="member.avatarSrc || 'assets/img/avatar_small.png'"
-                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+                [src]="member.avatarSrc || 'assets/img/avatar_standard_(1).png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
             <span class="assigned-client-count">{{ currentChannel.members.length }}</span>
         </div>
         <div class="add-client-icon-box flex-center pointer"
@@ -40,8 +40,8 @@
             (mouseleave)="hoveredThreadId = null">
 
             <img (click)="openDialogProfile(thread)" class="thread-avatar pointer"
-                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
-                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+                [src]="thread.ownerAvatarSrc || 'assets/img/avatar_standard_(1).png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
 
             <div [id]="thread.id" class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -57,9 +57,10 @@
                         [class.thread-time-reverse]="thread.ownerID === accountService.getLoggedInUser().id">{{
                         channelService.getFormattedTime(thread.date) }}</span>
                 </div>
- 
+
                 <div *ngIf="thread.uploadedFile" class="file-container">
-                    <img class="thread-file" [src]="thread.uploadedFile" [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                    <img class="thread-file" [src]="thread.uploadedFile"
+                        [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
                 </div>
                 <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -74,7 +75,7 @@
                         class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                         minlength="1" maxlength="1500" required>
-                        {{ loadedMessageContent }}
+                        {{ editMessageContent }}
                     </textarea>
                     <div class="d-flex ai-center">
                         <span (click)="openDialogEmojisInEdit($event, thread)"
@@ -84,11 +85,20 @@
                     </div>
 
                     <div class="btn-container btn-container-extra">
-                        <button class="btn-secondary btn-secondary-medium" (click)="closeEdit()">Abbrechen</button>
-                        <button class="btn-primary btn-primary-medium" (click)="editMessage(thread.id, i)"
-                            [disabled]="!thread.editMessageContent.trim() || !messageForm.valid">Speichern</button>
+                        <button class="btn-secondary btn-secondary-medium flex-center btn-padding-mobile" (click)="closeEdit()">
+                            <span class="material-symbols-outlined in-edit-icon hide-over-450">
+                                block
+                            </span>
+                            <span class="hide-under-450">Abbrechen</span>
+                        </button>
+                        <button class="btn-primary btn-primary-medium flex-center btn-padding-mobile" (click)="editMessage(thread.id, i)"
+                            [disabled]="!thread.editMessageContent?.trim() || !messageForm.valid">
+                            <span class="material-symbols-outlined in-edit-icon hide-over-450">
+                                save
+                            </span>
+                            <span class="hide-under-450">Speichern</span>
+                        </button>
                     </div>
-
                 </form>
 
                 <div class="reaction-section d-flex ai-center g-20"

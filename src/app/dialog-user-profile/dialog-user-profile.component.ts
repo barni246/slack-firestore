@@ -1,13 +1,11 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { AccountServiceService } from '../account-service.service';
 import { ChatServiceService } from '../chat-service.service';
-import { Firestore, collection, doc, getDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { ChannelServiceService } from '../channel-service.service';
 import { Thread } from 'src/models/thread.class';
-import { UsersCollectionService } from '../users-collection.service';
-import { DirectMessage } from 'src/models/direct-message.class';
 
 @Component({
   selector: 'app-dialog-user-profile',
@@ -15,35 +13,27 @@ import { DirectMessage } from 'src/models/direct-message.class';
   styleUrls: ['./dialog-user-profile.component.scss']
 })
 export class DialogUserProfileComponent {
-  // @Output() closeEvent = new EventEmitter<void>();
-  // user = new User();
-  // userEmail: string;
-  // userDataJson: any = {};
-  
-  // directMessagesCollection = collection(this.firestore, 'direct-messages');
-  // directMessage = new DirectMessage();
-  // currentSelectedUser_ID: string;
-
-  status = '';
   firestore: Firestore = inject(Firestore);
-
-  colorBlue = false;
-  colorGreen = false;
-  colorGray = false;
+  
+  status: string = '';
+  colorBlue: boolean = false;
+  colorGreen: boolean = false;
+  colorGray: boolean = false;
 
   constructor(public chatService: ChatServiceService,
     public dialogRef: MatDialogRef<DialogUserProfileComponent>,
     public accountService: AccountServiceService,
-    // public firestore: Firestore,
-    public channelService: ChannelServiceService,
-    public usersCollService: UsersCollectionService) {
+    public channelService: ChannelServiceService) {
     this.statusCheck();
   }
 
 
+  /**
+   * Subscribes to changes in the user status.
+   */
   statusCheck() {
-    this.usersCollService.userData$.subscribe((data) => {
-      const user = data.find((element) => element.email === this.chatService.ownerData.ownerEmail);
+    this.accountService.userData$.subscribe((data) => {
+      const user = data.find((element) => element.email === this.chatService.ownerData['ownerEmail']);
       if (user) {
         this.colorGreen = user.loggedIn && !user.isActive;
         this.colorBlue = user.loggedIn && user.isActive;
@@ -54,6 +44,9 @@ export class DialogUserProfileComponent {
   }
 
 
+  /**
+   * Sets the right span for the current status.
+   */
   getStatusUser() {
     if (this.colorGreen) {
       this.status = 'Online';
@@ -65,6 +58,9 @@ export class DialogUserProfileComponent {
   }
 
 
+  /**
+   * Extracts the user ID and get the needed user information to show in the dialog. 
+   */
   async getUserInformation(thread: Thread) {
     let userID = thread.ownerID;
     const userDocRef = doc(this.firestore, 'users', userID);

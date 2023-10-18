@@ -17,12 +17,12 @@ export class SearchServiceService {
   channelCollection = collection(this.firestore, 'channels');
 
   search: string = '';
-  searchValue: string;
-  searchResultsName: any = [];
-  searchResultsEmail: any = [];
-  searchResultsChannel: any = [];
-  searchResultsThreads: any = [];
-  resultList: any = [];
+  searchValue: string = '';
+  searchResultsName: any[] = [];
+  searchResultsEmail: any[] = [];
+  searchResultsChannel: any[] = [];
+  searchResultsThreads: any[] = [];
+  resultList: any[] = [];
 
   constructor(
     private channelService: ChannelServiceService,

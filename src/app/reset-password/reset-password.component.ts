@@ -111,6 +111,9 @@ export class ResetPasswordComponent implements OnInit {
   // }
 
 
+  /**
+   * Resets the password.
+   */
   async resetPassword() {
     // const collRef = collection(this.firestore, "users");
     // const q = query(collRef, where("email", "==", this.resetEmail));

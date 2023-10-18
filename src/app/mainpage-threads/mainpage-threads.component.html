@@ -13,8 +13,8 @@
     <div class="main-thread-container d-flex ai-start g-20 no-hover"
         [class.own-thread-container]="currentThread.ownerID === accountService.getLoggedInUser().id">
         <img (click)="openDialogProfile(currentThread)" class="thread-avatar pointer"
-            [src]="currentThread.ownerAvatarSrc || 'assets/img/avatar_small.png'"
-            (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+            [src]="currentThread.ownerAvatarSrc || 'assets/img/avatar_standard_(1).png'"
+            (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
         <div class="d-flex f-column g-10"
             [class.thread-creator-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id"
             [class.text-alignment-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id">
@@ -60,8 +60,8 @@
             (mouseenter)="hoveredThreadId = i" (mouseleave)="hoveredThreadId = null">
 
             <img (click)="openDialogProfile(answer)" class="thread-avatar pointer"
-                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_small.png'"
-                (error)="accountService.handleImageError($event, 'assets/img/avatar_small.png')">
+                [src]="answer.ownerAvatarSrc || 'assets/img/avatar_standard_(1).png'"
+                (error)="accountService.handleImageError($event, 'assets/img/avatar_standard_(1).png')">
 
             <div class="d-flex f-column g-10"
                 [class.thread-creator-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
@@ -98,7 +98,7 @@
                         class="edit-msg-input"
                         [class.edit-msg-input-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
                         minlength="1" maxlength="1500" required>
-                        {{ loadedMessageContent }}
+                        {{ editMessageContent }}
                     </textarea>
 
                     <span (click)="openDialogEmojisInEdit($event, answer)"

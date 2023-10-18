@@ -258,9 +258,11 @@ footer {
 }
 
 .footer-links-mobile {
-    flex-direction: column;
-    width: 165px;
-    gap: 17px;
+    @media (max-width: 700px) {
+        flex-direction: column;
+        width: 165px;
+        gap: 17px;
+    }
 
     @media (max-width: 450px) {
         width: 150px;
@@ -278,7 +280,11 @@ footer {
 }
 
 .gap-adjust {
-    gap: 10px !important;
+    gap: 40px;
+
+    @media (max-width: 700px) {
+        gap: 10px !important;
+    }
 }
 
 .margin-top-mobile {

@@ -182,8 +182,8 @@
 
 .in-edit-emoji-icon {
     position: absolute;
-    bottom: 20px;
-    left: 20px;
+    bottom: 19px;
+    left: 19px;
     padding: 4px;
     font-size: 22px !important;
 
@@ -191,5 +191,15 @@
         color: #535AF1 !important;
         border-radius: 50% !important;
         background-color: #ECEEFE !important;
+    }
+
+    @media (max-width: 1300px) {
+        bottom: 19px;
+        left: 19px;
+    }
+
+    @media (max-width: 450px) {
+        bottom: 8px;
+        left: 8px;
     }
 }

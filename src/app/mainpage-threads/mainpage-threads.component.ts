@@ -11,9 +11,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { DialogEmojisComponent } from '../dialog-emojis/dialog-emojis.component';
 import { Channel } from 'src/models/channel.class';
 import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
-import { User } from 'src/models/user.class';
-import { deleteObject, getDownloadURL, getStorage, ref, uploadBytesResumable } from '@angular/fire/storage';
-
 
 @Component({
   selector: 'app-mainpage-threads',
@@ -24,17 +21,17 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   @Output() closeEvent = new EventEmitter<void>();
 
   firestore: Firestore = inject(Firestore);
+  channelCollection = collection(this.firestore, 'channels');
 
   private channelSubscription: Subscription;
   private threadSubscription: Subscription;
   unsubAnswers: Unsubscribe;
 
-  currentChannel = new Channel();
-  currentThread = new Thread();
-  message = new Thread();
-  threadAnswers = [];
-
-  channelCollection = collection(this.firestore, 'channels');
+  currentChannel: Channel = new Channel();
+  currentThread: Thread = new Thread();
+  message: Thread = new Thread();
+  threadAnswers: any[] = [];
+  editMessageContent: string = '';
 
   loading: boolean = false;
 
@@ -44,16 +41,12 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
 
-  loadedMessageContent: string;
-
-  barni: any;                                    // umbenennen
   // private storage = getStorage();
   // projectImages: string[] = [];                   // upload image
   // currentUploadedFile: string;                   // upload image
   // uploadedFileUrls = [];                       // upload image
   // dateiName = '';                               // upload image
   // uploadedFileName = '';                        // upload image
-
 
   constructor(public dialog: MatDialog,
     public channelService: ChannelServiceService,
@@ -147,11 +140,12 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
    * Sets the properties of the message before sending.
    */
   private setMessageProperties(): void {
+    const user = this.accountService.getLoggedInUser();
     this.message.date = new Date();
-    this.message.ownerID = this.accountService.getLoggedInUser().id;
-    this.message.ownerName = this.accountService.getLoggedInUser().name;
-    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
-    this.message.ownerEmail = this.accountService.getLoggedInUser().email;
+    this.message.ownerID = user.id;
+    this.message.ownerName = user.name;
+    this.message.ownerAvatarSrc = user.avatarSrc;
+    this.message.ownerEmail = user.email;
     this.message.uploadedFile = this.accountService.imagePathService;
   }
 
@@ -211,7 +205,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     const docSnapshot = await getDoc(answerDocRef);
     if (docSnapshot.exists()) {
       this.threadAnswers[i].editMessageContent = docSnapshot.data()['content'];
-      this.barni = this.threadAnswers[i].editMessageContent;
     }
   }
 

@@ -29,7 +29,7 @@ export class ChannelServiceService {
   private _isOwnDmChannel = new BehaviorSubject<boolean>(false);
 
   savedDmPartner: User = new User();
-  savedChannel_ID: string;
+  savedChannel_ID: string = '';
 
   noCurrentChannel: boolean = true;
   inDirectMessage: boolean = false;

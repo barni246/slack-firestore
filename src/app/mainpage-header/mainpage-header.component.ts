@@ -4,11 +4,8 @@ import { Firestore, collection, doc, getDoc, getDocs, query, updateDoc, where } 
 import { User } from 'src/models/user.class';
 import { Router } from '@angular/router';
 import { ChannelServiceService } from '../channel-service.service';
-import { ChatServiceService } from '../chat-service.service';
 import { ScreenServiceService } from '../screen-service.service';
-import { DialogUserProfileComponent } from '../dialog-user-profile/dialog-user-profile.component';
 import { MatDialog } from '@angular/material/dialog';
-import { UsersCollectionService } from '../users-collection.service';
 import { NgForm } from '@angular/forms';
 import { BannerServiceService } from '../banner-service.service';
 import { SearchServiceService } from '../search-service.service';
@@ -32,8 +29,8 @@ export class MainpageHeaderComponent {
   showProfilePopup: boolean = false;
   showEditProfile: boolean = false;
 
-  name: any = '';
-  email: any = '';
+  name: string = '';
+  email: string = '';
   isExistingEmail: boolean = false;
   isEmailValid: boolean = false;
   isNameEmpty: boolean = false;
@@ -42,24 +39,21 @@ export class MainpageHeaderComponent {
   emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   isSidenavOpen: boolean = true;
-  user: User;
-  isUserEmail: boolean;
-  status: string;
+  user: User = new User();
 
-  colorBlue = false;
-  colorGreen = false;
-  colorGray = false;
+  status: string = '';
+  colorBlue: boolean = false;
+  colorGreen: boolean = false;
+  colorGray: boolean = false;
 
   @ViewChild('searchFieldContainer') searchFieldContainer: ElementRef;
 
   constructor(
     public accountService: AccountServiceService,
     private channelService: ChannelServiceService,
-    private chatService: ChatServiceService,
     private router: Router,
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
-    public usersCollService: UsersCollectionService,
     private bannerService: BannerServiceService,
     public searchService: SearchServiceService) {
     this.name = this.accountService.getLoggedInUser().name;
@@ -80,7 +74,7 @@ export class MainpageHeaderComponent {
    * Subscribes to changes in the status of the user.
    */
   statusCheck() {
-    this.usersCollService.userData$.subscribe((data) => {
+    this.accountService.userData$.subscribe((data) => {
       const user = data.find((element) => element.email === this.accountService.getLoggedInUser().email);
       if (user) {
         this.colorGreen = user.loggedIn && !user.isActive;

@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { collection, doc, Firestore, getDocs, query, updateDoc, where } from '@angular/fire/firestore';
+import { collection, doc, Firestore, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { User } from 'src/models/user.class'
 
 @Injectable({
@@ -36,8 +37,12 @@ export class AccountServiceService {
 
   resetEmail: string = '';
 
+  private userDataJsonSubject = new BehaviorSubject<User[]>([]);
+  userData$: Observable<User[]> = this.userDataJsonSubject.asObservable();
+
   constructor() {
     this.parseLoggedInUser();
+    this.initializeUserData();
     this.newUser.avatarSrc = 'assets/img/none-profile.png';
   }
 
@@ -52,6 +57,23 @@ export class AccountServiceService {
     } else {
       this.loggedInUser = null;
     }
+  }
+
+
+  /**
+   * Subscribes to the user data for the status.
+   */
+  initializeUserData() {
+    const collRef = collection(this.firestore, 'users');
+
+    onSnapshot(collRef, (querySnapshot) => {
+      const userDataArray: User[] = [];
+      querySnapshot.forEach((docSnapshot) => {
+        const userData = docSnapshot.data() as User;
+        userDataArray.push(userData);
+      });
+      this.userDataJsonSubject.next(userDataArray);
+    });
   }
 
 
@@ -158,58 +180,129 @@ export class AccountServiceService {
 
 
 
+  // async userIsActive() {
+  //   const userCollection = collection(this.firestore, 'users');
+  //   const localStorageKeyLoggedIn = 'loggedInUser';
+  //   const querySnapshot = await getDocs(userCollection);
+  //   querySnapshot.forEach(async (docSnapshot) => {
+  //     const userData = docSnapshot.data() as User;
+  //     if (userData.email === this.getLoggedInUser().email) {
+  //       const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+  //       await updateDoc(userDocRef, { isActive: true });
+  //       const localStoragekey = 'userActivity';
+  //       userData.isActive = true;
+  //       const userDataString = JSON.stringify(userData);
+  //       localStorage.setItem(localStoragekey, userDataString);
+  //       const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+  //       if (userDataStringLoggedIn) {
+  //         const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+  //         userDataLoggedIn.isActive = true;
+  //         localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+  //       }
+  //       this.setStatusActive(userData);
+  //     }
+  //   });
+  // }
+
+
+  /**
+   * Checks if the user is active and updates their status.
+   */
   async userIsActive() {
     const userCollection = collection(this.firestore, 'users');
     const localStorageKeyLoggedIn = 'loggedInUser';
-    const querySnapshot = await getDocs(userCollection);
-    querySnapshot.forEach(async (docSnapshot) => {
-      const userData = docSnapshot.data() as User;
-      if (userData.email === this.getLoggedInUser().email) {
-        const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
-        await updateDoc(userDocRef, { isActive: true });
-        const localStoragekey = 'userActivity';
-        userData.isActive = true;
-        const userDataString = JSON.stringify(userData);
-        localStorage.setItem(localStoragekey, userDataString);
-        const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
-        if (userDataStringLoggedIn) {
-          const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
-          userDataLoggedIn.isActive = true;
-          localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
-        }
-        this.setStatusActive(userData);
-      }
-    });
-  }
+    const loggedInUser = this.getLoggedInUser();
 
+    const userQuery = query(userCollection, where("email", "==", loggedInUser.email));
+    const querySnapshot = await getDocs(userQuery);
 
-  checkUserAktivity(user) {
-    const localStorageKey = 'userActivity';
-    const userActivityData = localStorage.getItem(localStorageKey);
-    if (userActivityData) {
-      const localStorageEmail = JSON.parse(userActivityData).email;
-      if (user.email === localStorageEmail) {
-        const userDocRef = doc(collection(this.firestore, 'users'), user.id);
-        updateDoc(userDocRef, { isActive: true });
-        this.setStatusActive(user);
+    if (!querySnapshot.empty) {
+      const docSnapshot = querySnapshot.docs[0];
+      const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
+
+      await updateDoc(userDocRef, { isActive: true });
+
+      const localStoragekey = 'userActivity';
+      const userData = new User({ ...docSnapshot.data(), isActive: true });
+      localStorage.setItem(localStoragekey, JSON.stringify(userData));
+
+      const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+      if (userDataStringLoggedIn) {
+        const userDataLoggedIn: User = JSON.parse(userDataStringLoggedIn);
+        userDataLoggedIn.isActive = true;
+        localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
       }
+
+      this.setStatusActive(userData);
     }
   }
 
 
-  setStatusActive(user) {
+  // checkUserAktivity(user) {
+  //   const localStorageKey = 'userActivity';
+  //   const userActivityData = localStorage.getItem(localStorageKey);
+  //   if (userActivityData) {
+  //     const localStorageEmail = JSON.parse(userActivityData).email;
+  //     if (user.email === localStorageEmail) {
+  //       const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+  //       updateDoc(userDocRef, { isActive: true });
+  //       this.setStatusActive(user);
+  //     }
+  //   }
+  // }
+
+
+  /**
+   * Checks user activity based on local storage and updates their status if active.
+   */
+  checkUserActivity(user: User) {
+    const localStorageKey = 'userActivity';
+    const userActivityData = localStorage.getItem(localStorageKey);
+
+    if (userActivityData && user.email === JSON.parse(userActivityData).email) {
+      const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+      updateDoc(userDocRef, { isActive: true });
+      this.setStatusActive(user);
+    }
+  }
+
+
+
+  // setStatusActive(user) {
+  //   const userDocRef = doc(collection(this.firestore, 'users'), user.id);
+  //   const localStoragekey = 'userActivity';
+  //   setTimeout(() => {
+  //     updateDoc(userDocRef, { isActive: false });
+  //     const localStorageKeyLoggedIn = 'loggedInUser';
+  //     const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
+  //     if (userDataStringLoggedIn) {
+  //       const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
+  //       userDataLoggedIn.isActive = false;
+  //       localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
+  //     }
+  //     localStorage.removeItem(localStoragekey);
+  //   }, 600000);
+  // }
+
+  /**
+   * Sets the user status to active and schedules it to be set to inactive after a delay.
+   */
+  setStatusActive(user: User) {
     const userDocRef = doc(collection(this.firestore, 'users'), user.id);
-    const localStoragekey = 'userActivity';
+    const localStorageKeyActivity = 'userActivity';
+    const localStorageKeyLoggedIn = 'loggedInUser';
+
     setTimeout(() => {
       updateDoc(userDocRef, { isActive: false });
-      const localStorageKeyLoggedIn = 'loggedInUser';
+
       const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
       if (userDataStringLoggedIn) {
         const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
         userDataLoggedIn.isActive = false;
         localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
       }
-      localStorage.removeItem(localStoragekey);
+
+      localStorage.removeItem(localStorageKeyActivity);
     }, 600000);
   }
 }

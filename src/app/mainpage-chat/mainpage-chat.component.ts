@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { ChannelServiceService } from '../channel-service.service';
-import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateDoc, where } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Unsubscribe } from '@angular/fire/database';
 import { Subscription } from 'rxjs';
 import { Thread } from 'src/models/thread.class';
@@ -16,8 +16,6 @@ import { DialogChannelMembersComponent } from '../dialog-channel-members/dialog-
 import { DialogChannelAddNewMembersComponent } from '../dialog-channel-add-new-members/dialog-channel-add-new-members.component';
 import { Channel } from 'src/models/channel.class';
 import { UsersCollectionService } from '../users-collection.service';
-import { getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
-import { deleteObject } from '@angular/fire/storage';
 
 @Component({
   selector: 'app-mainpage-chat',
@@ -29,31 +27,28 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   @Output() openLeftSidenav = new EventEmitter<void>();
 
   firestore: Firestore = inject(Firestore);
-
-
-  currentChannel = new Channel();
-  message = new Thread();
-  threads = [];
-  currentChannelMembers = [];
-  user: User;
-  loadedMessageContent: string;
-
-  //showTrashMap: { [id: string]: boolean } = {};
-
   userCollection = collection(this.firestore, 'users');
   channelCollection = collection(this.firestore, 'channels');
 
+  currentChannel: Channel = new Channel();
+  message: Thread = new Thread();
+  threads: any[] = [];
+  currentChannelMembers: any[] = [];
+  user: User = new User();
+  editMessageContent: string = '';
+  
   private channelSubscription: Subscription;
   unsubThreads: Unsubscribe;
-
+  
   loading: boolean = false;
-
+  
   hoveredThreadId: number | null = null;
   ownThreadId: number | null = null;
   inEditMessage: number | null = null;
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
-
+  
+  //showTrashMap: { [id: string]: boolean } = {};
   // private storage = getStorage();
   // projectImages: string[] = [];                   // upload image
   // currentUploadedFile: string;                   // upload image
@@ -175,11 +170,12 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
    * Sets the properties of the message before sending.
    */
   private setMessageProperties(): void {
+    const user = this.accountService.getLoggedInUser();
     this.message.date = new Date();
-    this.message.ownerID = this.accountService.getLoggedInUser().id;
-    this.message.ownerName = this.accountService.getLoggedInUser().name;
-    this.message.ownerAvatarSrc = this.accountService.getLoggedInUser().avatarSrc;
-    this.message.ownerEmail = this.accountService.getLoggedInUser().email;
+    this.message.ownerID = user.id;
+    this.message.ownerName = user.name;
+    this.message.ownerAvatarSrc = user.avatarSrc;
+    this.message.ownerEmail = user.email;
     this.message.uploadedFile = this.accountService.imagePathService;
   }
 

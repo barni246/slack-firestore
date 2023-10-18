@@ -10,7 +10,6 @@ import { Channel } from 'src/models/channel.class';
 import { ChatServiceService } from '../chat-service.service';
 import { Subscription } from 'rxjs';
 import { ScreenServiceService } from '../screen-service.service';
-import { UsersCollectionService } from '../users-collection.service';
 import { BannerServiceService } from '../banner-service.service';
 import { SearchServiceService } from '../search-service.service';
 
@@ -35,12 +34,12 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
   unsubChannels: Unsubscribe;
   unsubUsers: Unsubscribe;
 
-  directMessage = new DirectMessage();
-  allChannels = [];
-  allUsers = [];
+  directMessage: DirectMessage = new DirectMessage();
+  allChannels: any[] = [];
+  allUsers: any[] = [];
 
   @ViewChild('searchFieldContainerMobile') searchFieldContainerMobile: ElementRef;
-  currentSelectedUser_ID: string;
+  currentSelectedUser_ID: string = '';
 
   isDropdownOpenChannel: boolean = true;
   isDropdownOpenDm: boolean = true;
@@ -55,7 +54,6 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
     public chatService: ChatServiceService,
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
-    public usersCollService: UsersCollectionService,
     private bannerService: BannerServiceService,
     public searchService: SearchServiceService) {
   }
@@ -372,7 +370,7 @@ export class MainpageChannelsComponent implements OnInit, OnDestroy {
    * 
    */
   statusCheck(): void {
-    this.usersCollService.userData$.subscribe((data) => {
+    this.accountService.userData$.subscribe((data) => {
       const user = data.find((element) => element.email === this.accountService.getLoggedInUser().email);
       if (user) {
         this.colorGreen = user.loggedIn && !user.isActive;

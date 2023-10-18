@@ -437,6 +437,7 @@
 }
 
 .edit-msg-input-box {
+    width: calc(100% - 40px);
     min-height: 75px;
     padding: 20px;
     gap: 10px;
@@ -444,6 +445,10 @@
     border-top-right-radius: 0;
     border: 1px solid #ADB0D9;
     background-color: white;
+
+    @media(max-width: 450px) {
+        padding: 10px;
+    }
 }
 
 .edit-msg-input {
@@ -493,4 +498,20 @@
 .change-text-border-reverse {
     border-radius: 30px !important;
     border-top-right-radius: 0 !important;
+}
+
+.hide-over-450 {
+    display: none;
+
+    @media (max-width: 450px) {
+        display: flex !important;
+    }
+}
+
+.hide-under-450 {
+    display: flex;
+
+    @media (max-width: 450px) {
+        display: none !important;
+    }
 }

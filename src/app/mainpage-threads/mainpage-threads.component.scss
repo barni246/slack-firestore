@@ -105,9 +105,13 @@
     }
 
     @media (max-width: 1300px) {
-        width: unset !important;
-        height: unset !important;
+        width: calc(100% - 40px);
+        height: unset;
         padding: 20px;
+    }
+
+    @media (max-width: 450px) {
+        padding: 10px;
     }
 }
 
@@ -125,6 +129,10 @@
     }
 }
 
+.btn-container-extra {
+    gap: 10px !important;
+}
+
 .edit-btn-extra {
     display: flex;
     justify-content: center;
@@ -136,6 +144,11 @@
         width: unset;
         height: unset;
     }
+
+    @media (max-width: 450px) {
+        width: 30px;
+        height: 30px;
+    }
 }
 
 .in-edit-icon {
@@ -143,9 +156,22 @@
 }
 
 .in-edit-emoji-icon {
+    bottom: 17px;
+    left: 17px;
+
     @media (max-width: 1550px) or (max-height: 750px) {
-        bottom: 10px;
-        left: 10px;
+        bottom: 8px;
+        left: 8px;
+    }
+
+    @media (max-width: 1300px) {
+        bottom: 16px;
+        left: 16px;
+    }
+
+    @media (max-width: 450px) {
+        bottom: 8px;
+        left: 8px;
     }
 }
 
@@ -155,6 +181,10 @@
     @media (max-width: 1300px) {
         display: flex;
     }
+
+    @media (max-width: 450px) {
+        display: none;
+    }
 }
 
 .hide-under-1300 {
@@ -162,5 +192,9 @@
 
     @media (max-width: 1300px) {
         display: none;
+    }
+
+    @media (max-width: 450px) {
+        display: flex;
     }
 }

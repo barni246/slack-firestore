@@ -1,9 +1,8 @@
-import { ElementRef, Injectable, ViewChild, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { EmojiEvent, Emoji, EmojiData } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { Thread } from 'src/models/thread.class';
 import { Channel } from 'src/models/channel.class';
-import { DocumentData, DocumentReference, Firestore, collection, doc, getDoc, getDocs, query, updateDoc } from '@angular/fire/firestore';
+import { DocumentData, DocumentReference, Firestore, collection, doc, getDoc, getDocs, query } from '@angular/fire/firestore';
 import { deleteObject, getDownloadURL, getStorage, ref, uploadBytesResumable } from '@angular/fire/storage';
 import { AccountServiceService } from './account-service.service';
 
@@ -12,9 +11,9 @@ import { AccountServiceService } from './account-service.service';
 })
 export class ChatServiceService {
   serviceThread: Thread = new Thread();
-  ownerData: any;
-  isContent = false;
-  isEditMessageContent = false;
+  ownerData: Thread = new Thread();
+  isContent: boolean = false;
+  isEditMessageContent: boolean = false;
 
   firestore: Firestore = inject(Firestore);
   private userListSubject = new BehaviorSubject<any[]>([]);
@@ -23,21 +22,18 @@ export class ChatServiceService {
   userList$ = this.userListSubject.asObservable();
   channelList$ = this.channelListSubject.asObservable();
 
-
   private storage = getStorage();
   projectImages: string[] = [];                   // upload image
   currentUploadedFile: string;                   // upload image
-  uploadedFileUrls = [];                       // upload image
-  uploadedFileChat = '';                       // upload image
-  uploadedFileThreads = '';                       // upload image
-  uploadedFileDm = '';                       // upload image
-  dateiName = '';                               // upload image
-  uploadedFileName = '';                        // upload image
+  uploadedFileUrls: any[] = [];                       // upload image
+  uploadedFileChat: string = '';                       // upload image
+  uploadedFileThreads: string = '';                       // upload image
+  uploadedFileDm: string = '';                       // upload image
+  dateiName: string = '';                               // upload image
+  uploadedFileName: string = '';                        // upload image
   userCollection = collection(this.firestore, 'users');
   channelCollection = collection(this.firestore, 'channels');
-  currentChannel = new Channel();
-
-
+  currentChannel: Channel = new Channel();
 
   constructor(public accountService: AccountServiceService) {
     this.loadUsers();

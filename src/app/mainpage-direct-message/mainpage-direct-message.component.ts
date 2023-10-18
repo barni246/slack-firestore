@@ -29,9 +29,10 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   private directMessageSubscription: Subscription;
   unsubThreads: Unsubscribe;
 
-  currentDmChannel = new DirectMessage();
-  directMessage = new Thread();
-  threads = [];
+  currentDmChannel: DirectMessage = new DirectMessage();
+  directMessage: Thread = new Thread();
+  threads: any[] = [];
+  editMessageContent: string = '';
 
   isOwnDmChannel: boolean = false;
   isThreadsEmpty: boolean = false;
@@ -42,8 +43,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
   inEditMessage: number | null = null;
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
-
-  loadedMessageContent: string;
 
   constructor(
     public dialog: MatDialog,
@@ -149,8 +148,8 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.directMessage.ownerID = user.id;
     this.directMessage.ownerName = user.name;
     this.directMessage.ownerAvatarSrc = user.avatarSrc;
+    this.directMessage.ownerEmail = user.email;
     this.directMessage.uploadedFile = this.accountService.imagePathService;
-
   }
 
 
