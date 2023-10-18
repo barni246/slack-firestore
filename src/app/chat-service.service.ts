@@ -42,9 +42,11 @@ export class ChatServiceService {
   currentImageToDelete: any;
   uploading: boolean = false;
 
+  showImage: boolean = false;
+
   constructor(public accountService: AccountServiceService) {
     this.loadUsers();
-    this.loadChannels(); 
+    this.loadChannels();
   }
 
 
@@ -73,26 +75,26 @@ export class ChatServiceService {
       console.error(error);
     }
   }
-  
-  
-    async deleteFilesFromStorage(resultat: string[]) {
-      const storageRef = ref(this.storage);
-      try {
-        for (const fileName of resultat) {
-          const fileRef = ref(storageRef, fileName);
-          await deleteObject(fileRef);
-        }
-      } catch (error) {
-        console.error(error);
+
+
+  async deleteFilesFromStorage(resultat: string[]) {
+    const storageRef = ref(this.storage);
+    try {
+      for (const fileName of resultat) {
+        const fileRef = ref(storageRef, fileName);
+        await deleteObject(fileRef);
       }
+    } catch (error) {
+      console.error(error);
     }
-    
-  
-    async compareArrays(fileNames:any, projectImages:any) {
-     this.resultat = fileNames.filter((fileName:any) => !projectImages.includes(fileName));
-    }
-    
-    
+  }
+
+
+  async compareArrays(fileNames: any, projectImages: any) {
+    this.resultat = fileNames.filter((fileName: any) => !projectImages.includes(fileName));
+  }
+
+
 
 
   // ***********************************  upload and delete images  *******************************
@@ -143,29 +145,32 @@ export class ChatServiceService {
 
 
   async deletePreviewImage(fileName) {
-
-    const fileRef = ref(this.storage, fileName);
-    this.projectImages = [];
-    await this.getProjectImages();
-    if (fileRef['name']) {
-      this.getNumberOfImage(fileRef['name']);
-      const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
-      if (numberOfImageDatei === 0) {
+    this.showImage = true;
+    // const fileRef = ref(this.storage, fileName);
+    // this.projectImages = [];
+    // await this.getProjectImages();
+    // if (fileRef['name']) {
+    //   this.getNumberOfImage(fileRef['name']);
+    //   const numberOfImageDatei = this.getNumberOfImage(fileRef['name']);
+    //   if (numberOfImageDatei === 0) {
         this.uploadedFileChat = '';
         this.uploadedFileThreads = '';
         this.uploadedFileDm = '';
         this.dateiName = '';
-        await deleteObject(fileRef);
-      } else {
-        this.uploadedFileChat = '';
-        this.uploadedFileThreads = '';
-        this.uploadedFileDm = '';
-      }
-    }
+      //   await deleteObject(fileRef);
+      // } else {
+      //   this.uploadedFileChat = '';
+      //   this.uploadedFileThreads = '';
+      //   this.uploadedFileDm = '';
+      // }
+    
+    setTimeout(() => {
+      this.showImage = false;
+    }, 1000);
   }
 
 
-  
+
 
   getNumberOfImage(currentImage: string): number {
     console.log('currentImage', currentImage);

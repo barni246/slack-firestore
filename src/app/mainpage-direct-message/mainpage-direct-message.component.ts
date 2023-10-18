@@ -221,9 +221,9 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
     const threadCollection = this.getThreadCollection(threadType);
     const threadDocRef = doc(threadCollection, threadId);
-    await this.chatService.saveImageUrlThread(threadId);
+   // await this.chatService.saveImageUrlThread(threadId);
     await deleteDoc(threadDocRef);
-    await this.chatService.deleteImage();
+   // await this.chatService.deleteImage();
   }
 
 

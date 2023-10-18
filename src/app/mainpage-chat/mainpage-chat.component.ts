@@ -264,9 +264,7 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
   async deleteMessage(threadId: string): Promise<void> {
     const channelDocRef = doc(this.channelCollection, this.currentChannel.id);
     const threadDocRef = doc(channelDocRef, 'threads', threadId);
-    await this.chatService.saveImageUrlThread(threadId);
     await deleteDoc(threadDocRef);
-    await this.chatService.deleteImage();
   }
 
 

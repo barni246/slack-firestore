@@ -248,7 +248,7 @@
         </div>
 
         <div *ngIf="chatService.uploadedFileChat" class="preview-container-wrapper">
-            <div class="preview-container">
+            <div [class.d-none]="chatService.showImage" class="preview-container">
                 <div class="image-container">
                     <img class="preview-image" [src]="chatService.uploadedFileChat">
                     <span id="chatComponent" (click)="chatService.deletePreviewImage(chatService.uploadedFileChat)"
