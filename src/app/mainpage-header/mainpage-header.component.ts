@@ -9,6 +9,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { NgForm } from '@angular/forms';
 import { BannerServiceService } from '../banner-service.service';
 import { SearchServiceService } from '../search-service.service';
+import { ChatServiceService } from '../chat-service.service';
 
 
 @Component({
@@ -55,7 +56,8 @@ export class MainpageHeaderComponent {
     public dialog: MatDialog,
     public screenService: ScreenServiceService,
     private bannerService: BannerServiceService,
-    public searchService: SearchServiceService) {
+    public searchService: SearchServiceService,
+    public chatService: ChatServiceService) {
     this.name = this.accountService.getLoggedInUser().name;
     this.email = this.accountService.getLoggedInUser().email;
   }
@@ -226,6 +228,7 @@ export class MainpageHeaderComponent {
     this.accountService.clearLoggedInUser();
     this.router.navigate(['/']).then(() => {
       window.location.reload();
+      this.chatService.cleanupStorage();
     });
   }
 
