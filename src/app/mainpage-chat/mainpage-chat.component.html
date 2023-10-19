@@ -60,7 +60,8 @@
 
                 <div *ngIf="thread.uploadedFile" class="file-container">
                     <img class="thread-file" [src]="thread.uploadedFile"
-                        [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                        [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                        [class.img-border-complete]="!thread.content && !(inEditMessage === i)">
                 </div>
 
                 <span *ngIf="thread.content && !(inEditMessage === i)" class="thread-text pointer"
@@ -70,7 +71,8 @@
                     (click)="openThreads(thread.id)">{{ thread.content }}</span>
 
                 <form *ngIf="inEditMessage === i" #messageForm="ngForm" name="editMessageContent_{{i}}"
-                    class="d-flex j-between f-column edit-msg-input-box p-relative">
+                    class="d-flex j-between f-column edit-msg-input-box p-relative"
+                    [class.change-form-border]="thread.uploadedFile">
 
                     <textarea [(ngModel)]="thread.editMessageContent" name="editMessageContent_{{i}}"
                         class="edit-msg-input"
@@ -86,13 +88,15 @@
                     </div>
 
                     <div class="btn-container btn-container-extra">
-                        <button class="btn-secondary btn-secondary-medium flex-center btn-padding-mobile" (click)="closeEdit()">
+                        <button class="btn-secondary btn-secondary-medium flex-center btn-padding-mobile"
+                            (click)="closeEdit()">
                             <span class="material-symbols-outlined in-edit-icon hide-over-450">
                                 block
                             </span>
                             <span class="hide-under-450">Abbrechen</span>
                         </button>
-                        <button class="btn-primary btn-primary-medium flex-center btn-padding-mobile" (click)="editMessage(thread.id, i)"
+                        <button class="btn-primary btn-primary-medium flex-center btn-padding-mobile"
+                            (click)="editMessage(thread.id, i)"
                             [disabled]="!thread.editMessageContent?.trim() || !messageForm.valid">
                             <span class="material-symbols-outlined in-edit-icon hide-over-450">
                                 save
@@ -229,8 +233,8 @@
         <div class="d-flex ai-center">
 
             <div class="file-input-container">
-                <input type="file" (change)="chatService.uploadImage($event,'fileInputChat')" id="fileInputChat"
-                    class="custom-file-input" aria-label="Datei hochladen">
+                <input type="file" (change)="chatService.uploadImageInThreads($event,'fileInputChat')"
+                    id="fileInputChat" class="custom-file-input" aria-label="Datei hochladen">
                 <label for="fileInputChat">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
@@ -247,21 +251,18 @@
 
         </div>
 
-        <div *ngIf="chatService.uploadedFileChat" class="preview-container-wrapper">
-            <div [class.d-none]="chatService.showImage" class="preview-container">
-                <div class="image-container">
-                    <img class="preview-image" [src]="chatService.uploadedFileChat">
-                    <span id="chatComponent" (click)="chatService.deletePreviewImage(chatService.uploadedFileChat)"
-                        class="material-symbols-outlined">
-                        delete_forever
-                    </span>
-                </div>
-                {{ chatService.dateiName }}
-            </div>
+        <div *ngIf="chatService.uploadedFileChat" [class.d-none]="chatService.showImage"
+            class="preview-container flex-center p-absolute">
+            <img class="preview-image" [src]="chatService.uploadedFileChat">
+            <span (click)="chatService.deletePreviewImage()" class="material-symbols-outlined pointer">
+                delete_forever
+            </span>
         </div>
 
-        <button class="message-send-btn flex-center" type="submit" [disabled]="loading || chatService.uploading">
-            <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
+        <button class="message-send-btn flex-center" type="submit"
+            [disabled]="loading || (chatService.uploadedFileChat === '')">
+            <img *ngIf="!loading && !chatService.uploading" class="message-send-icon"
+                src="assets/img/icons/arrow_send.png">
             <div *ngIf="loading || chatService.uploading" class="loading-icon"></div>
         </button>
     </div>

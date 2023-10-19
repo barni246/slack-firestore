@@ -30,14 +30,15 @@
 
             <div *ngIf="currentThread.uploadedFile" class="file-container">
                 <img class="thread-file" [src]="currentThread.uploadedFile"
-                    [class.thread-file-reverse]="currentThread.ownerID  === accountService.getLoggedInUser().id">
+                    [class.thread-file-reverse]="currentThread.ownerID  === accountService.getLoggedInUser().id"
+                    [class.img-border-complete]="!currentThread.content">
             </div>
 
-            <span class="thread-text"
+            <span *ngIf="currentThread.content" class="thread-text"
                 [class.thread-text-reverse]="currentThread.ownerID === accountService.getLoggedInUser().id"
                 [class.change-text-border]="currentThread.uploadedFile"
-                [class.change-text-border-reverse]="currentThread.uploadedFile && currentThread.ownerID === accountService.getLoggedInUser().id">{{
-                currentThread.content }}</span>
+                [class.change-text-border-reverse]="currentThread.uploadedFile && currentThread.ownerID === accountService.getLoggedInUser().id">
+                {{ currentThread.content }}</span>
         </div>
     </div>
 
@@ -82,17 +83,19 @@
 
                 <div *ngIf="answer.uploadedFile" class="file-container">
                     <img class="thread-file" [src]="answer.uploadedFile"
-                        [class.thread-file-reverse]="answer.ownerID === accountService.getLoggedInUser().id">
+                        [class.thread-file-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
+                        [class.img-border-complete]="!answer.content && !(inEditMessage === i)">
                 </div>
 
-                <span *ngIf="!(inEditMessage === i)" class="thread-text"
+                <span *ngIf="answer.content && !(inEditMessage === i)" class="thread-text"
                     [class.thread-text-reverse]="answer.ownerID === accountService.getLoggedInUser().id"
                     [class.change-text-border]="answer.uploadedFile"
-                    [class.change-text-border-reverse]="answer.uploadedFile && answer.ownerID === accountService.getLoggedInUser().id">{{
-                    answer.content }}</span>
+                    [class.change-text-border-reverse]="answer.uploadedFile && answer.ownerID === accountService.getLoggedInUser().id">
+                    {{ answer.content }}</span>
 
                 <form *ngIf="inEditMessage === i" #answerForm="ngForm" name="editAnswerContent_{{i}}"
-                    class="d-flex j-between f-column edit-msg-input-box thread-input-small p-relative">
+                    class="d-flex j-between f-column edit-msg-input-box thread-input-small p-relative"
+                    [class.change-form-border]="answer.uploadedFile">
 
                     <textarea [(ngModel)]="answer.editMessageContent" name="editAnswerContent_{{i}}"
                         class="edit-msg-input"
@@ -232,8 +235,8 @@
         <div class="d-flex ai-center">
 
             <div class="file-input-container">
-                <input type="file" (change)="chatService.uploadImage($event,'fileInputThread')" id="fileInputThread"
-                    class="custom-file-input" aria-label="Datei hochladen">
+                <input type="file" (change)="chatService.uploadImageInAnswers($event,'fileInputThread')"
+                    id="fileInputThread" class="custom-file-input" aria-label="Datei hochladen">
                 <label for="fileInputThread">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
                         add
@@ -250,22 +253,19 @@
 
         </div>
 
-        <div *ngIf="chatService.uploadedFileThreads" class="preview-container-wrapper">
-            <div [class.d-none]="chatService.showImage" class="preview-container">
-                <div class="image-container">
-                    <img class="preview-image" [src]="chatService.uploadedFileThreads">
-                    <span (click)="chatService.deletePreviewImage(chatService.uploadedFileThreads)"
-                        class="material-symbols-outlined">
-                        delete_forever
-                    </span>
-                </div>
-                {{ chatService.dateiName }}
-            </div>
+        <div *ngIf="chatService.uploadedFileThreads" [class.d-none]="chatService.showImage"
+            class="preview-container flex-center p-absolute">
+            <img class="preview-image" [src]="chatService.uploadedFileThreads">
+            <span (click)="chatService.deletePreviewImage()" class="material-symbols-outlined pointer">
+                delete_forever
+            </span>
         </div>
 
-        <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
-            <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
-            <div *ngIf="loading" class="loading-icon"></div>
+        <button class="message-send-btn flex-center" type="submit"
+            [disabled]="loading || (chatService.uploadedFileThreads === '')">
+            <img *ngIf="!loading && !chatService.uploadingInAnswer" class="message-send-icon"
+                src="assets/img/icons/arrow_send.png">
+            <div *ngIf="loading || chatService.uploadingInAnswer" class="loading-icon"></div>
         </button>
     </div>
 </form>

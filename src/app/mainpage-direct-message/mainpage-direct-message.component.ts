@@ -128,14 +128,24 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
    * @param {NgForm} form - The Angular form containing the message.
    */
   async sendMessage(form: NgForm): Promise<void> {
-    if (!form.valid) return;
-    this.loading = true;
+    this.addImageUrlToNewMessage();
+    if (this.directMessage.uploadedFile || form.valid) {
+      this.loading = true;
 
-    this.setMessageProperties();
-    await this.addAndUpdateThread();
+      this.setMessageProperties();
+      await this.addAndUpdateThread();
 
-    this.accountService.userIsActive();
-    this.resetFormAndVariables(form);
+      this.accountService.userIsActive();
+      this.resetFormAndVariables(form);
+    }
+  }
+
+  
+  /**
+   * Save the file url to the nex message.
+   */
+  addImageUrlToNewMessage() {
+    this.directMessage.uploadedFile = this.chatService.currentImageUrl;
   }
 
 
@@ -149,7 +159,6 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     this.directMessage.ownerName = user.name;
     this.directMessage.ownerAvatarSrc = user.avatarSrc;
     this.directMessage.ownerEmail = user.email;
-    this.directMessage.uploadedFile = this.accountService.imagePathService;
   }
 
 
@@ -168,12 +177,12 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
    * Resets the form and message related variables
    */
   resetFormAndVariables(form: NgForm): void {
-    this.chatService.dateiName = '';
     this.chatService.uploadedFileDm = '';
     form.resetForm();
     this.directMessage.content = '';
     this.loading = false;
     this.chatService.isContent = false;
+    this.chatService.currentImageUrl = '';
   }
 
 
@@ -221,9 +230,7 @@ export class MainpageDirectMessageComponent implements OnInit, OnDestroy {
     const threadType = this.isOwnDmChannel ? 'selfMsg' : 'directMsg';
     const threadCollection = this.getThreadCollection(threadType);
     const threadDocRef = doc(threadCollection, threadId);
-   // await this.chatService.saveImageUrlThread(threadId);
     await deleteDoc(threadDocRef);
-   // await this.chatService.deleteImage();
   }
 
 

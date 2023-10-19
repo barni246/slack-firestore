@@ -41,13 +41,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   hoveredThumbUp: number | null = null;
   hoveredThumbDown: number | null = null;
 
-  // private storage = getStorage();
-  // projectImages: string[] = [];                   // upload image
-  // currentUploadedFile: string;                   // upload image
-  // uploadedFileUrls = [];                       // upload image
-  // dateiName = '';                               // upload image
-  // uploadedFileName = '';                        // upload image
-
   constructor(public dialog: MatDialog,
     public channelService: ChannelServiceService,
     public chatService: ChatServiceService,
@@ -57,9 +50,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.setupChannel();
     this.setupThread();
-    // this.checkImageInLocalStorage();      
-
-    // upload image
   }
 
 
@@ -70,7 +60,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.channelSubscription = this.channelService.currentChannel$.subscribe(channel => {
       if (channel && Object.keys(channel).length > 0) {
         this.currentChannel = channel;
-        this.chatService.currentChannel = this.currentChannel;
       }
     });
   }
@@ -125,17 +114,27 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
    * @param {NgForm} form - The Angular form containing the message.
    */
   async sendMessage(form: NgForm): Promise<void> {
-    if (!form.valid) return;
-    this.loading = true;
+    this.addImageUrlToNewMessage();
+    if (this.message.uploadedFile || form.valid) {
+      this.loading = true;
 
-    this.setMessageProperties();
-    await this.addNewAnswer();
+      this.setMessageProperties();
+      await this.addNewAnswer();
 
-    this.accountService.userIsActive();
-    this.resetFormAndVariables(form);
+      this.accountService.userIsActive();
+      this.resetFormAndVariables(form);
+    }
   }
 
 
+  /**
+   * Save the file url to the nex message.
+   */
+  addImageUrlToNewMessage() {
+    this.message.uploadedFile = this.chatService.currentImageUrl;
+  }
+  
+  
   /**
    * Sets the properties of the message before sending.
    */
@@ -146,7 +145,6 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
     this.message.ownerName = user.name;
     this.message.ownerAvatarSrc = user.avatarSrc;
     this.message.ownerEmail = user.email;
-    this.message.uploadedFile = this.accountService.imagePathService;
   }
 
 
@@ -181,12 +179,12 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
    * Resets the form and message related variables
    */
   resetFormAndVariables(form: NgForm): void {
-    this.chatService.dateiName = '';
     this.chatService.uploadedFileThreads = '';
     form.resetForm();
     this.message.content = '';
     this.loading = false;
     this.chatService.isContent = false;
+    this.chatService.currentImageUrl = '';
   }
 
 
@@ -252,10 +250,8 @@ export class MainpageThreadsComponent implements OnInit, OnDestroy {
    */
   async deleteMessage(answerId: string): Promise<void> {
     const answerDocRef = this.getAnswerDocRef(answerId);
-   // await this.chatService.saveImageUrlAnswer(this.currentThread.id, answerId);
     await deleteDoc(answerDocRef);
     await this.updateAnswerCount();
-   // await this.chatService.deleteImage();
   }
 
 

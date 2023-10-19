@@ -48,18 +48,20 @@
 
                 <div *ngIf="thread.uploadedFile" class="file-container">
                     <img class="thread-file" [src]="thread.uploadedFile"
-                        [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id">
+                        [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
+                        [class.img-border-complete]="!thread.content && !(inEditMessage === i)">
                 </div>
 
 
-                <span *ngIf="!(inEditMessage === i)" class="thread-text pointer"
+                <span *ngIf="thread.content && !(inEditMessage === i)" class="thread-text pointer"
                     [class.thread-text-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                     [class.change-text-border]="thread.uploadedFile"
                     [class.change-text-border-reverse]="thread.uploadedFile && thread.ownerID === accountService.getLoggedInUser().id">{{
                     thread.content }}</span>
 
                 <form *ngIf="inEditMessage === i" #dmForm="ngForm" name="editDmContent_{{i}}"
-                    class="d-flex j-between f-column edit-msg-input-box p-relative">
+                    class="d-flex j-between f-column edit-msg-input-box p-relative"
+                    [class.change-form-border]="thread.uploadedFile">
 
                     <textarea [(ngModel)]="thread.editMessageContent" name="editDmContent_{{i}}" class="edit-msg-input"
                         [class.edit-msg-input-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
@@ -204,7 +206,7 @@
         <div class="d-flex ai-center">
 
             <div class="file-input-container">
-                <input type="file" (change)="this.chatService.uploadImage($event,'fileInputDm')" id="fileInputDm"
+                <input type="file" (change)="chatService.uploadImageInThreads($event,'fileInputDm')" id="fileInputDm"
                     class="custom-file-input" aria-label="Datei hochladen">
                 <label for="fileInputDm">
                     <span class="material-symbols-outlined message-hover-icon flex-center pointer">
@@ -222,22 +224,19 @@
 
         </div>
 
-        <div *ngIf="this.chatService.uploadedFileDm" class="preview-container-wrapper">
-            <div [class.d-none]="chatService.showImage" class="preview-container">
-                <div class="image-container">
-                    <img class="preview-image" [src]="this.chatService.uploadedFileDm">
-                    <span (click)="this.chatService.deletePreviewImage(this.chatService.uploadedFileDm)"
-                        class="material-symbols-outlined">
-                        delete_forever
-                    </span>
-                </div>
-                {{this.chatService.dateiName}}
-            </div>
+        <div *ngIf="chatService.uploadedFileDm" [class.d-none]="chatService.showImage"
+            class="preview-container flex-center p-absolute">
+            <img class="preview-image" [src]="chatService.uploadedFileDm">
+            <span (click)="chatService.deletePreviewImage()" class="material-symbols-outlined pointer">
+                delete_forever
+            </span>
         </div>
 
-        <button class="message-send-btn flex-center" type="submit" [disabled]="loading">
-            <img *ngIf="!loading" class="message-send-icon" src="assets/img/icons/arrow_send.png">
-            <div *ngIf="loading" class="loading-icon"></div>
+        <button class="message-send-btn flex-center" type="submit"
+            [disabled]="loading || (chatService.uploadedFileDm === '')">
+            <img *ngIf="!loading && !chatService.uploading" class="message-send-icon"
+                src="assets/img/icons/arrow_send.png">
+            <div *ngIf="loading || chatService.uploading" class="loading-icon"></div>
         </button>
     </div>
 </form>

@@ -13,7 +13,6 @@ export class AccountServiceService {
   localStorageKey: string = 'loggedInUser';
   localStorageKeyActive: string = 'userActivity';
 
-  imagePathService: any = '';
   emailResetPassword: any = '';
 
   playIntro: boolean = true;
@@ -179,32 +178,6 @@ export class AccountServiceService {
   }
 
 
-
-  // async userIsActive() {
-  //   const userCollection = collection(this.firestore, 'users');
-  //   const localStorageKeyLoggedIn = 'loggedInUser';
-  //   const querySnapshot = await getDocs(userCollection);
-  //   querySnapshot.forEach(async (docSnapshot) => {
-  //     const userData = docSnapshot.data() as User;
-  //     if (userData.email === this.getLoggedInUser().email) {
-  //       const userDocRef = doc(this.firestore, 'users', docSnapshot.id);
-  //       await updateDoc(userDocRef, { isActive: true });
-  //       const localStoragekey = 'userActivity';
-  //       userData.isActive = true;
-  //       const userDataString = JSON.stringify(userData);
-  //       localStorage.setItem(localStoragekey, userDataString);
-  //       const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
-  //       if (userDataStringLoggedIn) {
-  //         const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
-  //         userDataLoggedIn.isActive = true;
-  //         localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
-  //       }
-  //       this.setStatusActive(userData);
-  //     }
-  //   });
-  // }
-
-
   /**
    * Checks if the user is active and updates their status.
    */
@@ -238,20 +211,6 @@ export class AccountServiceService {
   }
 
 
-  // checkUserAktivity(user) {
-  //   const localStorageKey = 'userActivity';
-  //   const userActivityData = localStorage.getItem(localStorageKey);
-  //   if (userActivityData) {
-  //     const localStorageEmail = JSON.parse(userActivityData).email;
-  //     if (user.email === localStorageEmail) {
-  //       const userDocRef = doc(collection(this.firestore, 'users'), user.id);
-  //       updateDoc(userDocRef, { isActive: true });
-  //       this.setStatusActive(user);
-  //     }
-  //   }
-  // }
-
-
   /**
    * Checks user activity based on local storage and updates their status if active.
    */
@@ -266,23 +225,6 @@ export class AccountServiceService {
     }
   }
 
-
-
-  // setStatusActive(user) {
-  //   const userDocRef = doc(collection(this.firestore, 'users'), user.id);
-  //   const localStoragekey = 'userActivity';
-  //   setTimeout(() => {
-  //     updateDoc(userDocRef, { isActive: false });
-  //     const localStorageKeyLoggedIn = 'loggedInUser';
-  //     const userDataStringLoggedIn = localStorage.getItem(localStorageKeyLoggedIn);
-  //     if (userDataStringLoggedIn) {
-  //       const userDataLoggedIn = JSON.parse(userDataStringLoggedIn);
-  //       userDataLoggedIn.isActive = false;
-  //       localStorage.setItem(localStorageKeyLoggedIn, JSON.stringify(userDataLoggedIn));
-  //     }
-  //     localStorage.removeItem(localStoragekey);
-  //   }, 600000);
-  // }
 
   /**
    * Sets the user status to active and schedules it to be set to inactive after a delay.
