@@ -151,7 +151,6 @@ export class ChatServiceService {
     this.result = [];
     this.fileNames = [];
     try {
-      this.cleaningDataInProgress = true;
       const storageRef = ref(this.storage);
       const result = await listAll(storageRef);
       this.fileNames = result.items.map((item) => item.name);
@@ -160,8 +159,6 @@ export class ChatServiceService {
       await this.deleteFilesFromStorage(this.result);
     } catch (error) {
       console.error(error);
-    } finally {
-      this.cleaningDataInProgress = false;
     }
   }
 

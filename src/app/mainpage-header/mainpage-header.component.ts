@@ -225,12 +225,22 @@ export class MainpageHeaderComponent {
       isActive: false,
       loggedIn: false
     });
-    if (this.accountService.getLoggedInUser().id === "sDRgI7I4noOgnv9Axh58" || this.accountService.getLoggedInUser().id === "mR7i5bhdzHTeIrCN5O7C") {
-      await this.chatService.cleanupStorage();
-    }
+    await this.cleanStorage();
     this.accountService.clearLoggedInUser();
     this.router.navigate(['/']);
     this.accountService.playIntro = false;
+  }
+
+
+  /**
+   * Runs storage clean functions.
+   */
+  async cleanStorage() {
+    if (this.accountService.getLoggedInUser().id === "sDRgI7I4noOgnv9Axh58" || this.accountService.getLoggedInUser().id === "mR7i5bhdzHTeIrCN5O7C") {
+      this.chatService.cleaningDataInProgress = true;
+      await this.chatService.cleanupStorage();
+      this.chatService.cleaningDataInProgress = false;
+    }
   }
 
 

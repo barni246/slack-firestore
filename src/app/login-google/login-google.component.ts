@@ -130,9 +130,6 @@ export class LoginGoogleComponent implements OnInit {
     this.accountService.setLoggedInUser(userData);
     // this.accountService.currentUser = userData;
     this.ngZone.run(() => this.router.navigate(['/main']));
-    if (this.accountService.getLoggedInUser().id === "sDRgI7I4noOgnv9Axh58" || this.accountService.getLoggedInUser().id === "mR7i5bhdzHTeIrCN5O7C") {
-      await this.chatService.cleanupStorage();
-    }
   }
 
 
