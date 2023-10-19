@@ -226,9 +226,11 @@ export class MainpageHeaderComponent {
       loggedIn: false
     });
     this.accountService.clearLoggedInUser();
+    await this.chatService.cleanupStorage();
     this.router.navigate(['/']).then(() => {
+     
       window.location.reload();
-      this.chatService.cleanupStorage();
+     
     });
   }
 

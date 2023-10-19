@@ -69,6 +69,8 @@ export class ChatServiceService {
       const result = await listAll(storageRef);
       this.fileNames = result.items.map((item) => item.name);
       await this.getProjectImages();
+      console.log('this.projectImages',this.projectImages);
+      
       this.compareArrays(this.fileNames, this.projectImages);
       await this.deleteFilesFromStorage(this.resultat);
     } catch (error) {
