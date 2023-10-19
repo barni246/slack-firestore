@@ -173,6 +173,8 @@ export class MainpageChatComponent implements OnInit, OnDestroy {
     this.message.ownerName = user.name;
     this.message.ownerAvatarSrc = user.avatarSrc;
     this.message.ownerEmail = user.email;
+    this.message.channelId = this.currentChannel.id;
+    this.message.channelName = this.currentChannel.name;
   }
 
 

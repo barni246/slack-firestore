@@ -262,7 +262,7 @@
         </div>
 
         <button class="message-send-btn flex-center" type="submit"
-            [disabled]="loading || (chatService.uploadedFileThreads === '')">
+            [disabled]="loading || !message.content && (chatService.uploadedFileThreads === '')">
             <img *ngIf="!loading && !chatService.uploadingInAnswer" class="message-send-icon"
                 src="assets/img/icons/arrow_send.png">
             <div *ngIf="loading || chatService.uploadingInAnswer" class="loading-icon"></div>

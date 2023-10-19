@@ -35,12 +35,12 @@ export class SearchServiceService {
    * Fetches data of type 'user', 'channel', and 'thread', then updates search results.
    */
   async generalSearch(): Promise<void> {
-    this.clearSearchResults();
+    await this.clearSearchResults();
     this.searchValue = this.search?.toLowerCase();
 
     await this.fetchData<User>('users', 'user');
     await this.fetchData<Channel>('channels', 'channel');
-    await this.fetchData<Thread>('threads', 'thread');
+    await this.fetchDataThreads();
 
     if (this.searchValue) {
       await this.updateSearchResults();
@@ -65,9 +65,34 @@ export class SearchServiceService {
 
 
   /**
+   * Fetches and stores thread data from all channels colletions.
+   */
+  async fetchDataThreads() {
+    const collRef = collection(this.firestore, 'channels');
+    const querySnapshot = await getDocs(collRef);
+
+    const fetchThreadsPromises = querySnapshot.docs.map(async (queryDocSnapshot) => {
+      const data = queryDocSnapshot.data() as Channel;
+
+      const channelId = data.id;
+      const threadRef = collection(collRef, channelId, 'threads');
+
+      const threadSnapshot = await getDocs(threadRef);
+      threadSnapshot.forEach((threadDocSnapshot) => {
+        const threadData = threadDocSnapshot.data() as Thread;
+        let type = 'thread';
+        this.resultList.push({ type: type, data: threadData });
+      });
+    });
+
+    await Promise.all(fetchThreadsPromises);
+  }
+
+
+  /**
    * Clears all search result arrays and resultList.
    */
-  clearSearchResults(): void {
+  async clearSearchResults() {
     this.searchResultsName = [];
     this.searchResultsEmail = [];
     this.searchResultsChannel = [];
@@ -168,7 +193,6 @@ export class SearchServiceService {
         const threadContent = threadData.content.toLowerCase();
 
         if (threadContent.includes(this.searchValue.toLowerCase())) {
-          threadData['channelId'] = channelId;
           this.searchResultsThreads.push(threadData);
         }
       }
@@ -213,12 +237,14 @@ export class SearchServiceService {
    * @param {any} currentThread - The thread to be opened.
    */
   async openThread(currentThread: any): Promise<void> {
-    const selectedThread = this.searchResultsThreads.find((thread) => thread.threadId === currentThread.threadId);
+    console.log(currentThread);
+    const selectedThread = this.searchResultsThreads.find((thread) => thread.id === currentThread.id);
     if (selectedThread) {
       const channelDocument = doc(this.channelCollection, selectedThread['channelId']);
       const channelDocRef = await getDoc(channelDocument);
-      const channel = channelDocRef.data() as Channel;
-      this.channelService.newChannel.next(channel);
+      const channelData = channelDocRef.data() as Channel;
+      this.channelService.newChannel.next(channelData);
+
       setTimeout(() => {
         const threadContentElement = document.getElementById(selectedThread.id);
         this.scrollToElement(threadContentElement);

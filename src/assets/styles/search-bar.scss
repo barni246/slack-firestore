@@ -111,6 +111,15 @@ $project-bg: #ECEEFE;
     }
 }
 
+.result-channel-name-for-msg {
+    font-size: 18px;
+    font-weight: 700;
+
+    @media (max-width: 1550px) or (max-height: 750px) {
+        font-size: 17px;
+    }
+}
+
 .search-open {
     border-bottom-left-radius: 0 !important;
     border-bottom-right-radius: 0 !important;

@@ -1,5 +1,7 @@
 export class Thread {
     id: any;
+    channelId: string;
+    channelName: string;
     content: string;
     date: any;
     ownerID: string;
@@ -10,10 +12,12 @@ export class Thread {
     amountOfAnswers: number;
     userReactions: { [key: string]: string } = {};
     editMessageContent: string;
-    uploadedFile:string;
+    uploadedFile: string;
 
     constructor(obj?: any) {
         this.id = obj && obj.id ? obj.id : '';
+        this.channelId = obj && obj.channelId ? obj.channelId : '';
+        this.channelName = obj && obj.channelName ? obj.channelName : '';
         this.content = obj && obj.content ? obj.content : '';
         this.date = obj && obj.date ? obj.date : '';
         this.ownerID = obj && obj.ownerID ? obj.ownerID : '';
@@ -30,6 +34,8 @@ export class Thread {
     public toJSON() {
         return {
             id: this.id,
+            channelId: this.channelId,
+            channelName: this.channelName,
             content: this.content,
             date: this.date,
             ownerID: this.ownerID,
