@@ -170,3 +170,40 @@
     bottom: 10px;
     right: 10px;
 }
+
+.big-loading-screen {
+    position: fixed;
+    z-index: 99999;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100vw;
+    background-color: #9a9df5;
+
+    .load {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        animation: rotate .45s linear infinite;
+        border: 12px solid transparent;
+        border-top-color: #535AF1;
+
+        @media (max-width: 1550px) or (max-height: 750px) {
+            width: 100px;
+            height: 100px;
+        }
+    }
+
+    .load-logo {
+        background-color: #ECEEFE;
+
+        border-radius: 50%;
+        padding: 17px;
+
+        img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+    }
+}

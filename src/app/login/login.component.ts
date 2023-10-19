@@ -120,7 +120,6 @@ export class LoginComponent {
 
     await this.updateLoginStatus(userDocRef);
     this.accountService.setLoggedInUser(userData);
-    await this.chatService.cleanupStorage();
     this.router.navigate(['/main']);
   }
 

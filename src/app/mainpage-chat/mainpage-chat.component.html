@@ -58,7 +58,7 @@
                         channelService.getFormattedTime(thread.date) }}</span>
                 </div>
 
-                <div *ngIf="thread.uploadedFile" class="file-container">
+                <div *ngIf="thread.uploadedFile" class="file-container pointer" (click)="openThreads(thread.id)">
                     <img class="thread-file" [src]="thread.uploadedFile"
                         [class.thread-file-reverse]="thread.ownerID === accountService.getLoggedInUser().id"
                         [class.img-border-complete]="!thread.content && !(inEditMessage === i)">

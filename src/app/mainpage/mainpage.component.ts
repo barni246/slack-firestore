@@ -7,6 +7,7 @@ import { ScreenServiceService } from '../screen-service.service';
 import { BannerServiceService } from '../banner-service.service';
 import { AccountServiceService } from '../account-service.service';
 import { User } from 'src/models/user.class';
+import { ChatServiceService } from '../chat-service.service';
 
 @Component({
   selector: 'app-mainpage',
@@ -34,7 +35,8 @@ export class MainpageComponent implements AfterViewInit, OnDestroy {
     private cdRef: ChangeDetectorRef,
     private screenService: ScreenServiceService,
     private bannerService: BannerServiceService,
-    private accountService: AccountServiceService) {
+    private accountService: AccountServiceService,
+    public chatService: ChatServiceService) {
     this.updateSidenavMode();
     this.initializeBanner();
     this.accountService.checkUserActivity(this.accountService.getLoggedInUser() as User);

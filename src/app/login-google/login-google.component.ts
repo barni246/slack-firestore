@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Firestore, addDoc, collection, doc, getDoc, getDocs, setDoc, updateDoc } from '@angular/fire/firestore';
 import { User } from 'src/models/user.class';
 import { CredentialResponse, PromptMomentNotification } from 'google-one-tap';
+import { ChatServiceService } from '../chat-service.service';
 
 @Component({
   selector: 'app-login-google',
@@ -17,7 +18,9 @@ export class LoginGoogleComponent implements OnInit {
 
   user: User = new User();
 
-  constructor(public accountService: AccountServiceService,
+  constructor(
+    public accountService: AccountServiceService,
+    private chatService: ChatServiceService,
     private router: Router,
     private ngZone: NgZone) { }
 
@@ -127,6 +130,9 @@ export class LoginGoogleComponent implements OnInit {
     this.accountService.setLoggedInUser(userData);
     // this.accountService.currentUser = userData;
     this.ngZone.run(() => this.router.navigate(['/main']));
+    if (this.accountService.getLoggedInUser().id === "sDRgI7I4noOgnv9Axh58" || this.accountService.getLoggedInUser().id === "mR7i5bhdzHTeIrCN5O7C") {
+      await this.chatService.cleanupStorage();
+    }
   }
 
 

@@ -22,13 +22,14 @@ export class ChatServiceService {
   uploadedFileThreads: string = '';
   uploadedFileDm: string = '';
 
-  projectImages: any[] = [];
-  fileNames: any[] = [];
-  result: any[] = [];
+  projectImages: string[] = [];
+  fileNames: string[] = [];
+  result: string[] = [];
 
   uploading: boolean = false;
   uploadingInAnswer: boolean = false;
   showImage: boolean = false;
+  cleaningDataInProgress: boolean = false;
 
 
   /**
@@ -147,7 +148,10 @@ export class ChatServiceService {
     * and deleting any extraneous files.
     */
   async cleanupStorage() {
+    this.result = [];
+    this.fileNames = [];
     try {
+      this.cleaningDataInProgress = true;
       const storageRef = ref(this.storage);
       const result = await listAll(storageRef);
       this.fileNames = result.items.map((item) => item.name);
@@ -156,6 +160,8 @@ export class ChatServiceService {
       await this.deleteFilesFromStorage(this.result);
     } catch (error) {
       console.error(error);
+    } finally {
+      this.cleaningDataInProgress = false;
     }
   }
 
@@ -165,15 +171,13 @@ export class ChatServiceService {
    * @param {string[]} result - Array of filenames to be deleted.
    */
   async deleteFilesFromStorage(result: string[]) {
-    const storageRef = ref(this.storage);
     try {
+      const storageRef = ref(this.storage);
       for (const fileName of result) {
         const fileRef = ref(storageRef, fileName);
         await deleteObject(fileRef);
       }
-    } catch (error) {
-      console.error(error);
-    }
+    } catch {}
   }
 
 
@@ -192,7 +196,8 @@ export class ChatServiceService {
    * @param {string} url - The full URL of the file.
    */
   splitUrltoFileName(url: string): string {
-    const urlParts = url.split('/');
+    const decodedUrl = decodeURIComponent(url);
+    const urlParts = decodedUrl.split('/');
     const fileNameWithQueryParams = urlParts[urlParts.length - 1];
     const parts = fileNameWithQueryParams.split('?');
     return parts[0];
@@ -203,9 +208,10 @@ export class ChatServiceService {
    * Gathers all images associated with various project collections.
    */
   async getProjectImages() {
-    await this.getDMThreadsImages();
-    await this.getUsersImages();
+    this.projectImages = [];
     await this.getChannelsImages();
+    await this.getUsersImages();
+    await this.getDMThreadsImages();
   }
 
 
@@ -213,7 +219,7 @@ export class ChatServiceService {
    * Extracts and pushes an image filename into the projectImages array.
    * @param {string} uploadedFile - The full URL of the uploaded file.
    */
-  private extractAndPushImage(uploadedFile: string): void {
+  extractAndPushImage(uploadedFile: string): void {
     if (uploadedFile) {
       const fileName = this.splitUrltoFileName(uploadedFile);
       this.projectImages.push(fileName);
@@ -226,7 +232,7 @@ export class ChatServiceService {
    * into the `projectImages` array.
    * @param {DocumentData} data - The Firestore document data.
    */
-  private async getImagesFromDocument(data: DocumentData): Promise<void> {
+  async getImagesFromDocument(data: DocumentData): Promise<void> {
     this.extractAndPushImage(data['uploadedFile']);
   }
 
@@ -236,7 +242,7 @@ export class ChatServiceService {
    * into the `projectImages` array.
    * @param {DocumentData} data - The Firestore document data.
    */
-  private async getAvatarImagesFromDocument(data: DocumentData): Promise<void> {
+  async getAvatarImagesFromDocument(data: DocumentData): Promise<void> {
     this.extractAndPushImage(data['avatarSrc']);
   }
 
@@ -247,7 +253,7 @@ export class ChatServiceService {
    * @param {DocumentReference} docRef - Reference to the parent document.
    * @param {string} subCollectionPath - The path of the sub-collection to traverse.
    */
-  private async traverseSubCollection(docRef: DocumentReference, subCollectionPath: string): Promise<void> {
+  async traverseSubCollection(docRef: DocumentReference, subCollectionPath: string): Promise<void> {
     const subCollection = collection(docRef, subCollectionPath);
     const subQuerySnapshot = await getDocs(query(subCollection));
 
@@ -275,6 +281,7 @@ export class ChatServiceService {
 
   /**
    * Retrieves all avatar images associated with users and any images from their self-messages.
+   * Also, it traverses through the 'threads' sub-collection for each self-message if they exist.
    */
   async getUsersImages() {
     const usersCollection = collection(this.firestore, 'users');
@@ -282,7 +289,13 @@ export class ChatServiceService {
 
     for (const userDoc of usersQuerySnapshot.docs) {
       this.getAvatarImagesFromDocument(userDoc.data());
-      await this.traverseSubCollection(userDoc.ref, 'self-messages');
+
+      const selfMessagesSubCollection = collection(userDoc.ref, 'self-messages');
+      const selfMessagesQuerySnapshot = await getDocs(query(selfMessagesSubCollection));
+
+      for (const selfMessageDoc of selfMessagesQuerySnapshot.docs) {
+        await this.getImagesFromDocument(selfMessageDoc.data());
+      }
     }
   }
 

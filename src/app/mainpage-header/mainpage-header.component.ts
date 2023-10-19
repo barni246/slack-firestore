@@ -155,7 +155,7 @@ export class MainpageHeaderComponent {
     });
   }
 
-  
+
   /**
    * Check if the email entered during account creation is valid and not already in use.
    */
@@ -225,13 +225,12 @@ export class MainpageHeaderComponent {
       isActive: false,
       loggedIn: false
     });
+    if (this.accountService.getLoggedInUser().id === "sDRgI7I4noOgnv9Axh58" || this.accountService.getLoggedInUser().id === "mR7i5bhdzHTeIrCN5O7C") {
+      await this.chatService.cleanupStorage();
+    }
     this.accountService.clearLoggedInUser();
-    await this.chatService.cleanupStorage();
-    this.router.navigate(['/']).then(() => {
-     
-      window.location.reload();
-     
-    });
+    this.router.navigate(['/']);
+    this.accountService.playIntro = false;
   }
 
 

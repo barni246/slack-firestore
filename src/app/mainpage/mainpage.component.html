@@ -43,3 +43,10 @@
     </app-success-banner>
     
 </div>
+
+<div *ngIf="chatService.cleaningDataInProgress" class="big-loading-screen flex-center">
+    <div class="load"></div>
+    <div class="load-logo flex-center p-absolute">
+        <img src="assets/img/logo/logo.png">
+    </div>
+</div>
