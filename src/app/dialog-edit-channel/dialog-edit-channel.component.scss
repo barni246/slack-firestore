@@ -1,5 +1,6 @@
 .content {
     min-width: 750px;
+    max-width: 800px;
     gap: 20px;
     padding-top: 10px;
 
@@ -109,7 +110,7 @@ b {
 
 .description-text {
     display: block;
-    word-break: break-all;
+    white-space: wrap;
     width: auto;
     max-height: 100px;
     overflow-y: auto;

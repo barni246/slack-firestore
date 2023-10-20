@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ChannelServiceService } from '../channel-service.service';
 import { Observable, Subscription, map, startWith, tap } from 'rxjs';
@@ -12,7 +12,8 @@ import { BannerServiceService } from '../banner-service.service';
 @Component({
   selector: 'app-dialog-channel-add-new-members',
   templateUrl: './dialog-channel-add-new-members.component.html',
-  styleUrls: ['./dialog-channel-add-new-members.component.scss']
+  styleUrls: ['./dialog-channel-add-new-members.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
   firestore: Firestore = inject(Firestore);
@@ -27,7 +28,6 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
   filteredUsers: Observable<any[]>;
 
   hasSuggestions: boolean = false;
-  @ViewChild('addMemberField') addMemberField: ElementRef;
 
   constructor(
     public dialog: MatDialog,
@@ -179,9 +179,9 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
    * @param user - The user selected
    */
   selectUser(user: any): void {
+    this.selectedUser = user;
     this.control.setValue(user);
     this.control.updateValueAndValidity();
-    this.selectedUser = user;
   }
 
 
@@ -229,20 +229,6 @@ export class DialogChannelAddNewMembersComponent implements OnInit, OnDestroy {
    */
   openChannelMembers() {
     this.dialog.open(DialogChannelMembersComponent);
-  }
-
-
-  /**
-   * If the click occurs outside of the
-   * addMemberField element, it clears the search 
-   * input field and triggers the generalSearch function.
-   */
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent) {
-    if (this.addMemberField.nativeElement && !this.addMemberField.nativeElement.contains(event.target as Node)) {
-      this.control.setValue('');
-      this.hasSuggestions = false;
-    }
   }
 
 

@@ -6,7 +6,7 @@
   <div class="search-main-container">
     <div class="p-relative">
       <div class="search-container pointer">
-        <div class="search-field d-flex ai-center" [class.search-open]="hasSuggestions" #addMemberField>
+        <div class="search-field d-flex ai-center" [class.search-open]="hasSuggestions">
           <input placeholder="Name eingeben" autocomplete="off" [formControl]="control" name="channelMemberName"
             [value]="displayUserName(control.value)" required>
 
