@@ -69,7 +69,6 @@
     z-index: 101;
     right: 0;
     bottom: 64px;
-    animation: container-none 3000ms forwards;
 
     .intro-logo-title {
         width: 625px;
@@ -291,4 +290,8 @@ footer {
     @media (max-width: 700px) {
         margin-top: 7px;
     }
+}
+
+.change-index-after-intro {
+    animation: container-none 2000ms forwards;
 }
